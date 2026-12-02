@@ -40,6 +40,11 @@
   #banner0 { left: 2%; } #banner1 { right: 2%; text-align: right; }
   .banner.hard { color: #ffb070; } .banner.soft { color: #a9d4ff; font-size: clamp(15px, 1.7vw, 22px); } .banner.feint { color: #c9a6ff; } .banner.mid { color: #f0e0c0; font-size: clamp(16px, 2vw, 26px); }
   #toast { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); padding: 7px 14px; font-size: 14px; opacity: 0; transition: opacity 0.25s; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* Bench 11.91: shown while the browser holds the sound back (it starts only after a click or key: a controller's
+     buttons don't count) */
+  #sndbadge { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); pointer-events: auto; display: none; padding: 4px 12px; font: inherit; font-size: 13px;
+    color: #f6dcb4; background: rgba(120,60,20,0.55); border: 1px solid rgba(240,200,150,0.45); border-radius: 6px; cursor: pointer; }
+  #sndbadge.show { display: block; }
   #menubtn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); pointer-events: auto; padding: 4px 12px; font: inherit; font-size: 13px; color: #efe7da; background: rgba(20,17,14,0.55); border: 1px solid rgba(239,231,218,0.25); border-radius: 6px; cursor: pointer; opacity: 0.75; }
   #menubtn:hover { opacity: 1; }
   #hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 14px; font-size: 13.5px; white-space: nowrap; transition: opacity 0.6s; }
@@ -58,7 +63,7 @@
   #title .tbox { position: relative; text-align: center; padding: 0 24px; }
   #title h1 { margin: 0; font-weight: 400; font-size: clamp(38px, 8.4vw, 108px); letter-spacing: 0.32em; padding-left: 0.32em; color: #efe4d2;
     text-shadow: 0 0 30px rgba(0,0,0,0.9); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-  body.titled #hud, body.titled #map, body.titled #trace, body.titled #body, body.titled #menubtn, body.titled #hint { visibility: hidden; }
+  body.titled #hud, body.titled #map, body.titled #trace, body.titled #body, body.titled #menubtn, body.titled #sndbadge, body.titled #hint { visibility: hidden; }
   #title .seal { display: inline-block; margin-bottom: clamp(14px, 3vh, 30px); writing-mode: vertical-rl; font-size: clamp(16px, 2.3vw, 28px); line-height: 1.1;
     color: #f4e9dc; background: #a8281f; padding: 0.35em 0.2em; border-radius: 3px; box-shadow: 0 0 0 2px rgba(168,40,31,0.35), 0 4px 18px rgba(0,0,0,0.6);
     font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", "Noto Serif JP", serif; transform: rotate(4deg); }
@@ -70,6 +75,8 @@
   #title .sub { letter-spacing: 0.5em; text-transform: uppercase; font-size: clamp(11px, 1.3vw, 15px); color: rgba(239,231,218,0.6); padding-left: 0.5em; }
   #title .press { margin-top: clamp(38px, 9vh, 90px); font-size: clamp(14px, 1.6vw, 19px); letter-spacing: 0.22em; color: #f0d9b8; animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  #title .tsnd { margin-top: 12px; font-size: 12.5px; color: rgba(240,200,150,0.75); display: none; }
+  #title .tsnd.show { display: block; }
   #title .tfoot { margin-top: 26px; font-size: 12px; color: rgba(239,231,218,0.42); letter-spacing: 0.04em; }
   #menu.open { display: flex; align-items: center; justify-content: center; }
   #menu .box { width: min(820px, 94vw); height: min(640px, 90vh); display: flex; flex-direction: column; position: relative; background: rgba(22, 18, 15, 0.94); border: 1px solid rgba(239,231,218,0.18); border-radius: 8px; }
@@ -126,6 +133,7 @@
   <div class="edge" aria-hidden="true"></div>
   <div class="sub">a duel of katana</div>
   <div class="press" id="tpress">press any button</div>
+  <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="tfoot">bench 11.91 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
@@ -177,7 +185,7 @@
 <div class="pane" id="pane-settings"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
-<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="prompt"></div><div id="toast" class="panel"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
+<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="prompt"></div><div id="toast" class="panel"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
 <script>
 // === SIM CORE START ===
 // Bench 05: two swordsmen, whole bodies, a sword with weight. A cut accelerates into its target and is
@@ -3494,8 +3502,6 @@ function fightLogSummary(rows) {
     inBuf: [], rs: 0, isPlayer: false, rtt: null, lastSnapAt: 0, roundN: null, menuKey: "", err: "" };
   const ui = { level: "skilled", mode: 0, slow: false, paused: false, trails: true, cam: "side", softRS: [false, false], menu: false, menuTab: "play", menuFocus: 0, panel: innerWidth < 1000 ? "compact" : "full", playT: 0 };
   ui.clash = "off";   // steel on steel is silent by default (Nathan, 1 Dec: leave the clash and slide sounds out)
-  ui.slideSnd = "new";   // bench 11.9: grit when slow, "shhhiiing" when fast; "11.8" (the singing voice only, for now) or "off"
-  try { const ss = localStorage.getItem("kd.slidesnd119"); if (["new", "11.8", "off"].includes(ss)) ui.slideSnd = ss; } catch (e) { /* storage unavailable */ }
   try { const pn = localStorage.getItem("kd.panel"); if (["full", "compact", "hidden"].includes(pn)) ui.panel = pn; const cl = localStorage.getItem("kd.clash"); if (["off", "deflect", "clang", "bright"].includes(cl)) ui.clash = cl; } catch (e) { /* storage unavailable */ }
   try { const lv = localStorage.getItem("kd.level"); if (LEVELS.includes(lv)) ui.level = lv; } catch (e) { /* storage unavailable */ }
   function setLevel(dir) { ui.level = LEVELS[clamp(LEVELS.indexOf(ui.level) + dir, 0, LEVELS.length - 1)]; try { localStorage.setItem("kd.level", ui.level); } catch (e) {} world.ai = [{}, {}]; say(`opponent: ${AI_LEVELS[ui.level].label}`); }
@@ -3862,6 +3868,7 @@ function fightLogSummary(rows) {
     const prev = padPrev[i], now = {};
     for (const n of [8, 9, 11, 12, 13, 14, 15, 17]) now[n] = b(n);
     const pressed = (n) => now[n] && !prev[n] && !ui.title;   // bench 11.9: on the title a press only starts the game
+    if (!sndOk() && p.buttons.some((bt) => bt && bt.pressed)) soundResume();   // bench 11.91: works once the page has had a click or key
     if (pressed(12)) toggleSoft(i);   // bench 11: soft right stick on D-pad up, slow motion on D-pad down (Square and Triangle are moves now)
     if (i === 0) { if (pressed(17)) toggleSound(); if (pressed(9)) toggleMenu(); if (pressed(11)) cycleCam(); if (pressed(8)) cyclePanel();   // bench 11.6: Options is the menu, Create the right panel
       if (net.role !== "guest") { if (pressed(13)) ui.slow = !ui.slow; if (pressed(14)) setLevel(-1); if (pressed(15)) setLevel(1); } }
@@ -4156,7 +4163,7 @@ function fightLogSummary(rows) {
       `<div class="row"><span>Wounds</span><span>${wounds(A)} <span class="dim">| them: ${wounds(B)}</span></span></div>` +
       `<div class="row"><span>Score</span><b>You ${world.score[0]} : ${world.score[1]} Them</b>&nbsp;<span class="dim">ai-uchi ${world.draws}</span></div>` +
       `<div class="sec">Last exchange</div><div>${ex}</div>${bl}` +
-      `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]}${MODES[ui.mode] === "pad2" && info.pads < 2 ? ' <span class="warn">(no second pad)</span>' : ""} &middot; Options: menu &middot; ${ui.cam} camera${ui.slow ? " &middot; slow 0.25x" : ""}${ui.paused ? " &middot; paused" : ""}${ui.softRS[0] ? " &middot; soft right stick" : ""} &middot; sound ${SND.on ? (SND.ctx ? "on" : "on, click to start") : "off"} &middot; ${info.pads ? info.pads + " pad" : "keyboard"}</div>`;
+      `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]}${MODES[ui.mode] === "pad2" && info.pads < 2 ? ' <span class="warn">(no second pad)</span>' : ""} &middot; Options: menu &middot; ${ui.cam} camera${ui.slow ? " &middot; slow 0.25x" : ""}${ui.paused ? " &middot; paused" : ""}${ui.softRS[0] ? " &middot; soft right stick" : ""} &middot; sound ${SND.on ? (sndOk() ? "on" : "on, click or press a key to start") : "off"} &middot; ${info.pads ? info.pads + " pad" : "keyboard"}</div>`;
   }
   // The stroke card: how hard the flick was, how much wind-up, and what the stick did to the stroke after it.
   const feel = (h) => (h > 0.65 ? "hard" : h < 0.3 ? "soft" : "medium");
@@ -4260,32 +4267,7 @@ function fightLogSummary(rows) {
         const g = C.createGain(); g.gain.value = 0; hp.connect(bp); bp.connect(g); g.connect(pan);
         const rg = C.createGain(); rg.gain.value = 0; rg.connect(pan);
         const rings = [1, 1.37, 1.83].map((r) => { const b = C.createBiquadFilter(); b.type = "bandpass"; b.Q.value = 90; b.frequency.value = 3000 * r; hp.connect(b); b.connect(rg); return { b, r }; });
-        // Bench 11.91: steel drawn on steel, modelled on Nathan's recording of a knife on a sharpener. What it has: the
-        // sound sits in two groups of resonances, about 1.15-1.42 kHz and 4.45-5.6 kHz (two thirds of its energy), with a
-        // softer hiss at 2.5-4 kHz; and it chatters, stick and slip, at about 20-30 times a second, unevenly (the
-        // "graaak"). So: one bank of narrow resonances (the steel), struck by two things: the chatter (bursts of noise
-        // at an uneven 25 a second, 4 s of them so no loop is heard) when slow, and smooth noise when fast. As the
-        // slide speeds up the chatter quickens and gives way to the smooth drive, and the "shhhiiing" (11.8's voice)
-        // rises on top: the same steel ringing under both.
-        const cl = Math.round(C.sampleRate * 4), cb = C.createBuffer(1, cl, C.sampleRate), cd = cb.getChannelData(0);
-        let cs = 11;
-        const cr = () => (cs = (cs * 16807) % 2147483647) / 2147483647;
-        for (let i = 0; i < cl; i++) cd[i] = (cr() * 2 - 1) * 0.16;   // friction between the slips: the steel never quite stops
-        for (let i0 = 0; i0 < cl;) {
-          const amp = 0.35 + 0.65 * Math.pow(cr(), 0.7), dec = C.sampleRate * (0.006 + 0.016 * cr()), atk = C.sampleRate * 0.0015;
-          for (let k = 0, K = Math.min(cl - i0, Math.round(dec * 4)); k < K; k++) cd[i0 + k] += (cr() * 2 - 1) * amp * Math.exp(-k / dec) * Math.min(1, k / atk);
-          i0 += Math.round((C.sampleRate / 25) * (0.6 + 0.8 * cr()));   // the next slip: on average 25 a second, never even
-        }
-        const chat = C.createBufferSource(); chat.buffer = cb; chat.loop = true; chat.start(0);
-        const cg = C.createGain(); cg.gain.value = 0; const ng = C.createGain(); ng.gain.value = 0;
-        const bankIn = C.createGain(); chat.connect(cg); cg.connect(bankIn); loop(1.1).connect(ng); ng.connect(bankIn);
-        const bg = C.createGain(); bg.gain.value = 0; bg.connect(pan);
-        // [Hz, Q, level]: the steel's resonances, as the recording shows them
-        const bank = [[300, 2, 0.35], [1160, 26, 0.95], [1310, 30, 1.25], [1420, 28, 0.85], [1900, 6, 0.3], [3000, 2.5, 0.75], [3500, 10, 0.4], [4450, 32, 0.5], [5020, 36, 0.62], [5600, 36, 0.42], [7200, 4, 0.25]].map(([f, q, lv]) => {
-          const b = C.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = q;
-          const gg = C.createGain(); gg.gain.value = lv * Math.sqrt(q) * 0.55; bankIn.connect(b); b.connect(gg); gg.connect(bg); return { b, f };
-        });
-        SND.slide = { g, bp, rg, rings, pan, v: 0, u: 0.5, on: false, t0: 0, chat, cg, ng, bg, bank };
+        SND.slide = { g, bp, rg, rings, pan, v: 0, u: 0.5, on: false, t0: 0 };   // bench 11.91: 11.8's voice, kept (Nathan)
       }
       { // the steel's bus: a soft saturator gives the clash its punch
         const sh = C.createWaveShaper(), n = 1024, curve = new Float32Array(n);
@@ -4296,12 +4278,44 @@ function fightLogSummary(rows) {
     } catch (e) { if (!offline) SND.on = false; }
   }
   addEventListener("pointerdown", () => soundStart()); addEventListener("keydown", () => soundStart());
+  // ---- bench 11.91: sound that starts, and stays on. A browser lets a page make sound only after a click or a key on
+  // it (a controller's buttons don't count), unless the game is the installed app or the site is trusted already. So
+  // the sound is made at load (it plays at once where allowed), every input tries to resume it, and while it is held
+  // back a badge says so (click it). Plugging in a controller by USB can add an audio device (a PS5 or Switch 2 pad
+  // has a headphone jack, the PS5 one a speaker) and Windows may move the sound to it: when devices change, the page
+  // re-attaches to the default output and says where to look if it went quiet.
+  const sndBadge = document.getElementById("sndbadge"), tSnd = document.getElementById("tsnd");
+  if (sndBadge) { sndBadge.tabIndex = -1; sndBadge.addEventListener("mousedown", (e) => e.preventDefault()); sndBadge.addEventListener("click", () => { sndBadge.blur(); soundStart(); soundTest(); }); }
+  const sndOk = () => !SND.on || (SND.ctx && SND.ctx.state === "running");
+  function soundResume() { try { if (SND.on && SND.ctx && SND.ctx.state !== "running" && SND.ctx.state !== "closed") SND.ctx.resume().catch(() => {}); } catch (e) { /* not now */ } }
+  let sndBadgeT = 0, devToldT = -1e9;
+  function soundBadge(now) {
+    if (now - sndBadgeT < 250) return; sndBadgeT = now;
+    const held = !sndOk();
+    if (sndBadge) sndBadge.classList.toggle("show", held && !ui.title);
+    if (tSnd) tSnd.classList.toggle("show", held);
+    if (held) soundResume();
+  }
+  function soundTest() {   // a short swish and a ring, so you know it works and where it comes out
+    if (!SND.ctx) return; const t = SND.ctx.currentTime + 0.03;
+    burst(t, 0.25, 1800, 0.8, 0.25, 0, "bandpass"); for (const [r, lv] of [[1, 1], [1.37, 0.6], [1.83, 0.4]]) tone(t + 0.22, 3000 * r, 0.6, 0.06 * lv, 0, "sine");
+  }
+  try {
+    addEventListener("gamepadconnected", soundResume);
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", () => {
+      if (!SND.ctx) return;
+      try { if (SND.ctx.setSinkId) SND.ctx.setSinkId("").catch(() => {}); } catch (e) { /* older browser */ }
+      soundResume();
+      const now = performance.now();
+      if (SND.on && now - devToldT > 60000) { devToldT = now; say("A device came or went: no sound? Windows may now play it through the controller (Sound settings, Output)"); }
+    });
+  } catch (e) { /* no media devices here */ }
   function soundMute() {
     if (!SND.ctx) return;
     const t = SND.ctx.currentTime;
     for (const w of SND.wind) { w.g.gain.setTargetAtTime(0, t, 0.02); w.wg.gain.setTargetAtTime(0, t, 0.02); }
     if (SND.grind) SND.grind.g.gain.setTargetAtTime(0, t, 0.02);
-    if (SND.slide) { SND.slide.g.gain.setTargetAtTime(0, t, 0.02); SND.slide.rg.gain.setTargetAtTime(0, t, 0.02); SND.slide.bg.gain.setTargetAtTime(0, t, 0.02); }
+    if (SND.slide) { SND.slide.g.gain.setTargetAtTime(0, t, 0.02); SND.slide.rg.gain.setTargetAtTime(0, t, 0.02); }
   }
   function panFor(p) { const r = V.norm(V.cross(V.sub(cam.look, cam.pos), [0, 1, 0])); return clamp(V.dot(V.sub(p, cam.look), r) / 2.5, -0.9, 0.9); }
   function burst(t, dur, freq, q, gain, p, type, dest) {   // a short filtered noise
@@ -4398,29 +4412,19 @@ function fightLogSummary(rows) {
   // rings on for a moment (the "iiing").
   function slideSound(t, mute, dtF) {
     const S = SND.slide; if (!S) return;
-    const bb = slideNow(), on = ui.slideSnd !== "off" && !mute && bb && bb.point && world.t - bb.tLast < 0.05;
+    const bb = slideNow(), on = !mute && bb && bb.point && world.t - bb.tLast < 0.05;
     const v = on ? bb.slideV || 0 : 0, u = on ? clamp((bb.along[0] + bb.along[1]) / 2, 0, 1) : S.u;
     const a = 1 - Math.exp(-Math.max(dtF, 1e-3) / 0.03);
     S.v += (v - S.v) * a; S.u += (u - S.u) * a;
-    // Bench 11.91: the steel's resonances sound at every speed, chattering when slow ("graaak"), smooth when fast; the
-    // singing voice ("shhhiiing") rises on top of them past about 1.5 m/s. Settings, Blades sliding: "11.8's shing
-    // only" keeps the old voice alone, for comparison.
-    const old = ui.slideSnd === "11.8", sing = old ? 1 : smooth(1.1, 2.8, S.v);
     const k = smooth(0.4, 3.5, S.v), f = 2600 + 2800 * S.u;
-    S.g.gain.setTargetAtTime(k * 0.5 * sing, t, 0.03); S.bp.frequency.setTargetAtTime(f, t, 0.04);
-    S.rg.gain.setTargetAtTime(k * 2.0 * sing, t, 0.04);
-    const steel = old ? 0 : smooth(0.1, 0.45, S.v) * (0.85 + 0.35 * smooth(1.2, 3.5, S.v)), chatter = 1 - smooth(1.0, 2.8, S.v);
-    S.bg.gain.setTargetAtTime(steel, t, 0.03);
-    S.cg.gain.setTargetAtTime(chatter * 1.0, t, 0.04); S.ng.gain.setTargetAtTime((1 - chatter) * 0.55, t, 0.04);
-    S.chat.playbackRate.setTargetAtTime(0.8 + 0.25 * Math.min(S.v, 2.5), t, 0.05);   // the slips come quicker as it speeds up
-    const sc = 0.97 + 0.06 * S.u;   // nearer the point, a touch higher
-    for (const r of S.bank) r.b.frequency.setTargetAtTime(r.f * sc, t, 0.06);
+    S.g.gain.setTargetAtTime(k * 0.55, t, 0.03); S.bp.frequency.setTargetAtTime(f, t, 0.04);
+    S.rg.gain.setTargetAtTime(k * 2.2, t, 0.04);
     for (const r of S.rings) r.b.frequency.setTargetAtTime(f * 0.85 * r.r, t, 0.05);
     if (on && bb.point) S.pan.pan.setTargetAtTime(panFor(bb.point), t, 0.05);
-    if (on && v > 0.25) { if (!S.on) { S.on = true; S.t0 = t; S.peak = 0; } S.peak = Math.max(S.peak || 0, v); }
+    if (on && v > 0.6) { if (!S.on) { S.on = true; S.t0 = t; } }
     else if (S.on && !on) {   // parted: the steel rings on
       S.on = false;
-      if (t - S.t0 > 0.12 && (old || S.peak > 1.4)) for (const [r, lv] of [[1, 1], [1.37, 0.6], [1.83, 0.4]]) tone(t, f * 0.85 * r, 0.45, 0.05 * lv, S.pan.pan.value, "sine");
+      if (t - S.t0 > 0.12) for (const [r, lv] of [[1, 1], [1.37, 0.6], [1.83, 0.4]]) tone(t, f * 0.85 * r, 0.45, 0.05 * lv, S.pan.pan.value, "sine");
     }
   }
   const tipPrevS = [null, null], tipPrevT = [0, 0], windS = [{ v: 0, al: 0, hk: 0.6 }, { v: 0, al: 0, hk: 0.6 }];
@@ -4752,7 +4756,7 @@ function fightLogSummary(rows) {
       `<span>Sound</span><div>${B_("sound", yes(SND.on))} <span class="dim">touchpad / N</span></div>` +
       `<span>Soft right stick</span><div>${B_("soft", yes(ui.softRS[0]))} <span class="dim">D-pad up / V: a less sensitive sword</span></div>` +
       `<span>Slash trails</span><div>${B_("trails", yes(ui.trails))} <span class="dim">T</span></div>` +
-      `<span>Blades sliding</span><div>${[["new", "steel (new)"], ["11.8", "11.8's shing only"], ["off", "off"]].map(([m, l]) => B_("slidesnd", (ui.slideSnd === m ? "&#10003; " : "") + l, { v: m })).join("")} <span class="dim">slow slides grate, fast ones sing</span></div>` +
+      `<span>Sound</span><div>${B_("sndtest", "Test the sound")} <span class="${sndOk() ? "ok" : "warn"}">${!SND.on ? "off (touchpad or N)" : sndOk() ? "playing" : "held back by the browser: click the page or press a key once"}</span><br><span class="dim">Nothing, though it says playing? A controller plugged in by USB can take over as the speaker: Windows, Sound settings, Output, pick your speakers or headphones.</span></div>` +
       `<span>Steel sound</span><div>${CLASH_KEYS.map((c) => B_("clash", (ui.clash === c ? "&#10003; " : "") + (c === "off" ? "off" : CLASH[c].label), { v: c })).join("")}</div>` +
       `<span>Right panel</span><div>${PANELS.map((p) => B_("panel", (ui.panel === p ? "&#10003; " : "") + p, { v: p })).join("")}</div>` +
       `<span style="align-self: start; padding-top: 9px">Fight log</span><div>${[["online", "online games"], ["all", "every fight"], ["off", "off"]].map(([m, l]) => B_("logmode", (LOG.mode === m ? "&#10003; " : "") + l, { v: m })).join("")}` +
@@ -4772,7 +4776,7 @@ function fightLogSummary(rows) {
   }
   function menuRender() {
     if (!ui.menu) return;
-    const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, ui.softRS[0], ui.trails, ui.cam, ui.clash, ui.slideSnd, SW2.status, pads().some((q) => q.sw2),
+    const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, SW2.status, pads().some((q) => q.sw2),
       world.score, world.draws, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
@@ -4804,9 +4808,9 @@ function fightLogSummary(rows) {
     else if (act === "soft") toggleSoft(0);
     else if (act === "trails") ui.trails = !ui.trails;
     else if (act === "sw2") sw2Connect();
+    else if (act === "sndtest") { if (!SND.on) { SND.on = true; } soundStart(); soundResume(); soundTest(); }
     else if (act === "appinst") appInstall();
     else if (act === "appdl") appDownload();   // (no button for it since bench 11.9)
-    else if (act === "slidesnd" && ["new", "11.8", "off"].includes(v)) { ui.slideSnd = v; try { localStorage.setItem("kd.slidesnd119", v); } catch (e) {} }
     else if (act === "logmode" && ["online", "all", "off"].includes(v)) { if (LOG.cur) logEnd(); LOG.mode = v; try { localStorage.setItem("kd.logmode", v); } catch (e) {} }
     else if (act === "logcopy") logCopy();
     else if (act === "logshow") LOG.show = !LOG.show;
@@ -4886,7 +4890,7 @@ function fightLogSummary(rows) {
     if (errN && now - errT > 4000) { err.style.display = "none"; errN = 0; errT = -1e9; }
   }
   function frameBody(now) {
-    sw2Diag(now);
+    sw2Diag(now); soundBadge(now);
     const dtF = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     info = gather(dtF);
     if (slowMo > 0 && hitStop <= 0) slowMo -= dtF;
@@ -4934,6 +4938,7 @@ function fightLogSummary(rows) {
   updateCamera(true);
   requestAnimationFrame(frame);
   sw2Init();
+  soundStart();   // bench 11.91: made now; it plays at once where the browser allows, otherwise at the first click or key
   window.__bench = { get world() { return world; }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     titleStart, get title() { return ui.title; },
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
