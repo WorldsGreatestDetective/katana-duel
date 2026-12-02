@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 11.7</title>
+<title>Katana duel, bench 11.71</title>
 <style>
   html, body { margin: 0; height: 100%; background: #1a1714; overflow: hidden; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #efe7da; }
   canvas#view { display: block; }
@@ -40,8 +40,12 @@
   #menubtn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); pointer-events: auto; padding: 4px 12px; font: inherit; font-size: 13px; color: #efe7da; background: rgba(20,17,14,0.55); border: 1px solid rgba(239,231,218,0.25); border-radius: 6px; cursor: pointer; opacity: 0.75; }
   #menubtn:hover { opacity: 1; }
   #hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 14px; font-size: 13.5px; white-space: nowrap; transition: opacity 0.6s; }
-  @media (max-height: 560px) { #map, #body { display: none; } }
-  @media (max-width: 760px) { #trace { display: none; } }
+  /* Bench 11.71: on a short or narrow window (a laptop at 125-150% scaling, a window beside another) the boxes shrink
+     instead of disappearing (11.7 hid the sword path and the body below 560 px, which a guest's window often is). */
+  @media (max-height: 620px) { #map { width: 140px; height: 140px; } #body { left: 164px; transform: scale(0.8); transform-origin: left bottom; } #trace { width: 240px; height: 69px; } }
+  @media (max-height: 440px) { #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 124px; bottom: 8px; transform: scale(0.62); } #trace { width: 200px; height: 57px; left: 8px; top: 8px; } }
+  @media (max-width: 760px) { #trace { width: 200px; height: 57px; } }
+  @media (max-width: 560px) { #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 124px; bottom: 8px; transform: scale(0.62); transform-origin: left bottom; } }
   /* The menu (Options / Esc). Offline it pauses the fight; online the fight goes on behind it. */
   #menu { position: absolute; inset: 0; z-index: 10; display: none; background: rgba(12, 10, 8, 0.55); }
   #menu.open { display: flex; align-items: center; justify-content: center; }
@@ -60,6 +64,7 @@
   #menu button.pad, #menu input.pad { outline: 2px solid #f0c896; outline-offset: 2px; }
   #menu input { font: inherit; font-size: 16px; width: 90px; color: #efe7da; background: rgba(0,0,0,0.35); border: 1px solid rgba(239,231,218,0.3); border-radius: 5px; padding: 4px 8px; text-transform: lowercase; letter-spacing: 0.1em; }
   #menu .dim { color: rgba(239,231,218,0.55); } #menu .ok { color: #b9d7a0; } #menu .warn { color: #f0b27a; }
+  #menu pre.logsum { white-space: pre-wrap; font: 11px/1.45 ui-monospace, Consolas, monospace; background: rgba(0,0,0,0.25); padding: 6px 8px; border-radius: 4px; max-height: 220px; overflow: auto; user-select: text; margin: 6px 0 0; }
   #menu .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.5; word-break: break-all; }
   #menu .sec { margin-top: 14px; color: rgba(239,231,218,0.6); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
   #menu .set { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 4px 12px; align-items: center; }
@@ -81,7 +86,7 @@
 <div id="body" class="panel"></div>
 <div id="err"></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 11.7 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 11.71 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -3315,6 +3320,79 @@ function netInputAt(pl, dtMs, nowMs) {
   BITS.forEach((key, n) => { out[key] = !!(bits & (1 << n)); });
   return out;
 }
+// ---------------------------------------------------------------- fight log (bench 11.71): what happened, cheaply
+// The page that runs a fight (the host, or a page playing alone) keeps one short line per round: who won, how long
+// it took, the strokes each side threw, the cuts that landed, what the blades did, the close-quarters moves, where
+// the fight was held (distance, centre, kamae). No frames, no poses: about half a kilobyte a round, in the
+// browser's local storage, capped. Fighter 0 is the host (or the player alone), fighter 1 the opponent; `me` says
+// which of the two kept the line (a guest keeps the host's lines with me = 1). Keys: b bench, d date, m online/ai,
+// o opponent, n round, dur s, res A/B/ai-uchi/none, sc score, k strokes by name, h [hard, soft], f [feints, morphs],
+// c cuts [t, by, region, grade, decisive, sen, with the body, tenouchi, m/s] (24 at most), bl blade meetings, q other
+// moves, s steps, w named techniques [label, by], z seconds at toma/issoku/chikama, ce seconds on centre, g kamae seconds.
+// fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
+// reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
+const FIGHT_LOG_V = 1;
+function fightLogParse(text) {
+  const out = [];
+  for (const line of String(text || "").split("\n")) {
+    if (!line.trim()) continue;
+    try { const r = JSON.parse(line); if (r && r.v === FIGHT_LOG_V && Array.isArray(r.k)) out.push(r); } catch (e) { /* a broken line is skipped */ }
+  }
+  return out;
+}
+function fightLogSummary(rows) {
+  if (!rows.length) return "Fight log: no rounds yet.";
+  const pc = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "-");
+  const add = (o, k, n) => { o[k] = (o[k] || 0) + (n === undefined ? 1 : n); };
+  const top = (o, n, fmt) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => `${k} ${fmt ? fmt(v) : v}`).join(", ") || "none";
+  // Every count is turned to the keeper's side: [mine, theirs].
+  const S = { n: rows.length, on: 0, res: { me: 0, them: 0, ai: 0, none: 0 }, dur: 0, durN: 0, z: [0, 0, 0], k: [{}, {}], hs: [[0, 0], [0, 0]], fm: [[0, 0], [0, 0]],
+    cut: [0, 0], deep: [0, 0], dec: [0, 0], reg: [{}, {}], sen: [{}, {}], ten: [0, 0], com: [0, 0], b: {}, q: [{}, {}], w: [{}, {}], g: [{}, {}], gT: [0, 0], ce: [0, 0], ceT: 0, d0: null, d1: null, opp: {} };
+  for (const r of rows) {
+    const me = r.me || 0, side = (i) => (i === me ? 0 : 1);
+    if (r.m === "online") S.on++;
+    add(S.opp, r.m === "online" ? "online" : "the computer (" + (r.o || "?") + ")");
+    if (r.res === "ai-uchi") S.res.ai++; else if (r.res === "A" || r.res === "B") S.res[side(r.res === "A" ? 0 : 1) === 0 ? "me" : "them"]++; else S.res.none++;
+    if (r.res) { S.dur += r.dur || 0; S.durN++; }
+    (r.z || []).forEach((x, i) => (S.z[i] += x));
+    for (let i = 0; i < 2; i++) {
+      const j = side(i);
+      for (const [name, n] of Object.entries(r.k[i] || {})) add(S.k[j], name, n);
+      if (r.h) { S.hs[j][0] += r.h[i][0]; S.hs[j][1] += r.h[i][1]; }
+      if (r.f) { S.fm[j][0] += r.f[i][0]; S.fm[j][1] += r.f[i][1]; }
+      for (const [k, n] of Object.entries((r.q && r.q[i]) || {})) add(S.q[j], k, n);
+      for (const [k, s] of Object.entries((r.g && r.g[i]) || {})) { add(S.g[j], k, s); S.gT[j] += s; }
+      if (r.ce) S.ce[j] += r.ce[i];
+    }
+    S.ceT += (r.z || []).reduce((a, b) => a + b, 0);
+    for (const c of r.c || []) {
+      const j = side(c[1]); S.cut[j]++;
+      if (c[3] === "deep") S.deep[j]++;
+      if (c[4]) S.dec[j]++;
+      add(S.reg[j], c[2]); if (c[5]) add(S.sen[j], c[5]);
+      if (c[6]) S.com[j]++; if (c[7]) S.ten[j]++;
+    }
+    for (const [k, n] of Object.entries(r.bl || {})) add(S.b, k, n);
+    for (const [label, by] of r.w || []) add(S.w[side(by)], label);
+    if (r.d) { if (!S.d0 || r.d < S.d0) S.d0 = r.d; if (!S.d1 || r.d > S.d1) S.d1 = r.d; }
+  }
+  const zT = S.z.reduce((a, b) => a + b, 0), two = (f) => `${f(0)} / ${f(1)}`;
+  const strokeNames = [...new Set([...Object.keys(S.k[0]), ...Object.keys(S.k[1])])].sort((a, b) => (S.k[1][b] || 0) + (S.k[0][b] || 0) - (S.k[1][a] || 0) - (S.k[0][a] || 0));
+  const L = [
+    `Katana duel fight log (bench ${rows[rows.length - 1].b}): ${S.n} rounds, ${S.d0 ? S.d0.slice(0, 10) : "?"} to ${S.d1 ? S.d1.slice(0, 10) : "?"}; against ${top(S.opp, 4)}. Numbers are mine / theirs.`,
+    `Results: I won ${S.res.me}, they won ${S.res.them}, ai-uchi ${S.res.ai}, unfinished ${S.res.none}. A finished round took ${S.durN ? (S.dur / S.durN).toFixed(1) : "-"} s on average.`,
+    `Distance (share of time): toma ${pc(S.z[0], zT)}, issoku-itto ${pc(S.z[1], zT)}, chikama ${pc(S.z[2], zT)}. On the other's centre: ${two((j) => pc(S.ce[j], S.ceT))}.`,
+    `Strokes: ${strokeNames.map((k) => `${k} ${S.k[0][k] || 0}/${S.k[1][k] || 0}`).join(", ") || "none"}. Hard ${two((j) => S.hs[j][0])}, soft ${two((j) => S.hs[j][1])}; feints ${two((j) => S.fm[j][0])}, morphs ${two((j) => S.fm[j][1])}.`,
+    `Cuts landed ${two((j) => S.cut[j])}: deep ${two((j) => S.deep[j])}, decisive ${two((j) => S.dec[j])}; with the body ${two((j) => pc(S.com[j], S.cut[j]))}, with tenouchi ${two((j) => pc(S.ten[j], S.cut[j]))}.`,
+    `Where my cuts landed: ${top(S.reg[0], 6)}. Theirs: ${top(S.reg[1], 6)}.`,
+    `Timing of my cuts: ${top(S.sen[0], 4)}. Theirs: ${top(S.sen[1], 4)}.`,
+    `Blades met: ${top(S.b, 8)}.`,
+    `Other moves (receives, close quarters, disarms), mine: ${top(S.q[0], 6)}. Theirs: ${top(S.q[1], 6)}.`,
+    `Named techniques, mine: ${top(S.w[0], 5)}. Theirs: ${top(S.w[1], 5)}.`,
+    `Kamae held, mine: ${top(S.g[0], 4, (s) => pc(s, S.gT[0]))}. Theirs: ${top(S.g[1], 4, (s) => pc(s, S.gT[1]))}.`,
+  ];
+  return L.join("\n");
+}
 // ---------------------------------------------------------------- page: input, cameras, readouts
 (() => {
   const cv = document.getElementById("view"), hud = document.getElementById("hud"), stageEl = document.getElementById("stage");
@@ -3658,7 +3736,95 @@ function netInputAt(pl, dtMs, nowMs) {
       tame: keys.has("Space"), switchLead: keys.has("KeyQ"), close: keys.has("KeyE"), low: keys.has("KeyG"), katate: keys.has("KeyY") };
   }
   const active = (x) => Math.hypot(...x.move) + Math.hypot(...x.sword) + (x.commit || 0) + (x.grip || 0) + (x.thrust || x.receive || x.tame || x.switchLead || x.close || x.low || x.katate ? 1 : 0) > 0;
-  function reset() { net.epoch++; lastWaza = null; world = newWorld(7); trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastStroke = lastStrokeEnd = null; lastEvents = 0; lastCut = lastBlade = lastBody = lastRecv = lastMeet = null; }
+  // ---- the fight log (bench 11.71; the format and the summary are in log.js). Kept by the page that runs the fight:
+  // the host (online games, by default), or a page alone (when set to all fights). Over a direct (p2p) connection
+  // the host also sends each finished line to its guests, so whoever played has the record. One line per round,
+  // about half a kilobyte; the browser keeps the newest 256 KB (some 500 rounds). Sampling every quarter second
+  // of world time is a few comparisons; nothing is kept per frame.
+  const LOG = { key: "kd.fightlog", cap: 256 * 1024, cur: null, world: null, lastEv: 0, sampT: 0, bindT: -1, mode: "online", sent: null, got: new Set(), show: false, clearArm: 0, note: "" };
+  try { const m = localStorage.getItem("kd.logmode"); if (["online", "all", "off"].includes(m)) LOG.mode = m; } catch (e) { /* storage unavailable */ }
+  const logActive = () => (LOG.mode === "all" ? net.role !== "guest" : LOG.mode === "online" ? net.role === "host" && !!net.player : false);
+  function logRead() { try { return localStorage.getItem(LOG.key) || ""; } catch (e) { return ""; } }
+  function logStore(rec) {
+    let text = logRead() + JSON.stringify(rec) + "\n";
+    while (text.length > LOG.cap) { const i = text.indexOf("\n"); text = i < 0 ? "" : text.slice(i + 1); }   // the oldest go first
+    try { localStorage.setItem(LOG.key, text); } catch (e) { /* storage full or off: this line is lost */ }
+    net.menuKey = null;
+  }
+  const r1 = (v) => Math.round(v * 10) / 10;
+  function logBegin() {
+    const online = net.role === "host";
+    LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1;
+    LOG.cur = { v: FIGHT_LOG_V, b: "11.71", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+      id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
+      n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}] };
+  }
+  function logEnd() {
+    const r = LOG.cur; LOG.cur = null;
+    if (!r || !(r.c.length || Object.keys(r.k[0]).length || Object.keys(r.k[1]).length)) return;   // nothing thrown: no line
+    if (!r.res) r.dur = r1(LOG.world.t - r.t0);
+    delete r.t0;
+    r.z = r.z.map(r1); r.ce = r.ce.map(r1); r.g = r.g.map((o) => { const x = {}; for (const k in o) x[k] = r1(o[k]); return x; });
+    logStore(r);
+    if (net.role === "host" && net.kind === "p2p") LOG.sent = { r, until: performance.now() + 4000, last: 0 };
+  }
+  const bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  function logEvent(r, e) {
+    const by = e.by === 1 ? 1 : 0;
+    if (e.type === "stroke") bump(r.k[by], e.raise ? "raise" : strokeName(e));
+    else if (e.type === "strokeEnd") {
+      if (e.why === "feint") r.f[by][0]++; else if (e.why === "morph") r.f[by][1]++;
+      else if (e.why === "done" && typeof e.h === "number") r.h[by][e.h >= 0.5 ? 0 : 1]++;
+    } else if (e.type === "cut") { if (r.c.length < 24) r.c.push([r1(e.t - r.t0), by, e.region, e.grade, e.decisive ? 1 : 0, e.sen || "", e.committed ? 1 : 0, e.tenouchi ? 1 : 0, r1(e.speed || 0)]); }
+    else if (e.type === "blade") { if (e.kind !== "bind" || e.t - LOG.bindT > 0.3) bump(r.bl, e.kind); if (e.kind === "bind") LOG.bindT = e.t; }   // a bind sends an event every step: count each bind once
+    else if (e.type === "cq") bump(r.q[by], e.kind);
+    else if (e.type === "receive") bump(r.q[by], "receive (" + (e.label || e.kind) + ")");
+    else if (e.type === "fend") bump(r.q[by], "fended off the neck");
+    else if (e.type === "step") bump(r.s[by], e.kind);
+    else if (e.type === "waza") { if (r.w.length < 20) r.w.push([e.label, by]); }
+  }
+  function logTick() {
+    if (!logActive()) { if (LOG.cur) logEnd(); return; }
+    if (LOG.cur && (LOG.world !== world || LOG.cur.n !== world.round.n)) logEnd();
+    if (!LOG.cur) logBegin();
+    const r = LOG.cur;
+    for (const e of world.events) if (e.id > LOG.lastEv) logEvent(r, e);
+    LOG.lastEv = world.nEvents;
+    if (world.round.state === "over" && !r.res) { r.res = world.round.result || "none"; r.dur = r1(world.t - r.t0); r.sc = world.score.slice(); }
+    while (world.t - LOG.sampT >= 0.25) {   // where the fight is held, while it is live
+      LOG.sampT += 0.25;
+      if (r.res) continue;
+      const d = separation(world); r.z[d > P.maai.toma ? 0 : d < P.maai.chikama ? 2 : 1] += 0.25;
+      for (let i = 0; i < 2; i++) {
+        if (onCentre(world, i) < 8) r.ce[i] += 0.25;
+        const f = world.f[i], k = f.guard >= 0 ? DETENTS[f.guard].name : "moving"; r.g[i][k] = (r.g[i][k] || 0) + 0.25;
+      }
+    }
+  }
+  function logFromHost(msg) {   // a guest keeps the host's line, from its own side (me = 1)
+    const r = msg && msg.r;
+    if (LOG.mode === "off" || !r || typeof r !== "object" || r.v !== FIGHT_LOG_V || typeof r.id !== "string" || LOG.got.has(r.id)) return;
+    let text = ""; try { text = JSON.stringify(r); } catch (e) { return; }
+    if (text.length > 8000 || !Array.isArray(r.k) || r.k.length !== 2) return;
+    LOG.got.add(r.id);
+    logStore(Object.assign(JSON.parse(text), { me: 1 }));
+  }
+  function logSummary() { return fightLogSummary(fightLogParse(logRead())); }
+  function logDownload() {
+    const text = logRead(); if (!text) { LOG.note = "Nothing to download yet."; return; }
+    try {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/x-ndjson" }));
+      a.download = `katana-duel-fights-${new Date().toISOString().slice(0, 10)}.jsonl`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000); LOG.note = "Downloaded.";
+    } catch (e) { LOG.note = "Couldn't download: " + String(e && e.message || e).slice(0, 80); }
+  }
+  async function logCopy() {
+    const text = logSummary();
+    try { await navigator.clipboard.writeText(text); LOG.note = "Summary copied: paste it to Claude."; }
+    catch (e) { LOG.show = true; LOG.note = "Couldn't copy here: select the summary below and copy it."; }
+    net.menuKey = null;
+  }
+  function reset() { if (LOG.cur) logEnd(); net.epoch++; lastWaza = null; world = newWorld(7); trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastStroke = lastStrokeEnd = null; lastEvents = 0; lastCut = lastBlade = lastBody = lastRecv = lastMeet = null; }
   function cycleMode() { ui.mode = (ui.mode + 1) % MODES.length; world.ai = [{}, {}]; }
   let padDt = 1 / 60;
   function gather(dt) {
@@ -3810,7 +3976,7 @@ function netInputAt(pl, dtMs, nowMs) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 11.7</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 11.71</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -3818,7 +3984,7 @@ function netInputAt(pl, dtMs, nowMs) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 11.7</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 11.71</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -4189,6 +4355,7 @@ function netInputAt(pl, dtMs, nowMs) {
     net.busy = false; net.menuKey = "";
   }
   function netLeave() {
+    if (LOG.cur) logEnd();
     if (net.link) net.link.leave();
     const was = net.role;
     Object.assign(net, { link: null, role: null, code: null, player: null, watchers: 0 });
@@ -4216,6 +4383,7 @@ function netInputAt(pl, dtMs, nowMs) {
       const snap = netFit(netSnapshot(world, ++net.seq, net.epoch, netEventsFor(world), net.guestIn ? net.guestIn.ack : null));
       L.send({ t: "s", pl: net.player, s: snap });
       if (L.busy) L.busy(!!net.player);
+      if (LOG.sent && now < LOG.sent.until && now - LOG.sent.last > 500) { LOG.sent.last = now; L.send({ t: "lg", r: LOG.sent.r }); }   // unreliable link: sent a few times
     }
   }
   // Guest: send the pad, take the host's snapshots, draw the fight a little behind the newest.
@@ -4224,6 +4392,7 @@ function netInputAt(pl, dtMs, nowMs) {
     net.inBuf.push(netInputOut(now, a)); while (net.inBuf.length > NET.inWindow) net.inBuf.shift();
     if (now - net.lastSend >= 1000 / NET.sendHz - 1) { net.lastSend = now; L.send({ t: "i", g: net.inBuf, rs: net.rs }); }
     for (const { msg } of L.recv()) {
+      if (msg && typeof msg === "object" && msg.t === "lg") { logFromHost(msg); continue; }
       if (!msg || typeof msg !== "object" || msg.t !== "s") continue;
       const s = netClean(msg.s, 0);
       if (!snapOk(s) || net.snaps.some((x) => x.s.k === s.k)) continue;
@@ -4307,6 +4476,7 @@ function netInputAt(pl, dtMs, nowMs) {
     if (net.err) on += `<div class="warn" style="margin-top:10px">${esc(net.err)}</div>`;
     const yes = (b) => (b ? "on" : "off");
     const host = net.role !== "guest";
+    const logText = logRead(), logLen = logText.length, logN = logText ? logText.split("\n").filter(Boolean).length : 0;
     const settings = `<div class="set">` +
       `<span>Camera</span><div>${B_("cam", ui.cam)} <span class="dim">R3 / C</span></div>` +
       `<span>Opponent</span><div>${MODES.map((m, i) => B_("mode", (ui.mode === i ? "&#10003; " : "") + MODE_TEXT[m], { v: i, disabled: !host })).join("")}</div>` +
@@ -4317,6 +4487,11 @@ function netInputAt(pl, dtMs, nowMs) {
       `<span>Slash trails</span><div>${B_("trails", yes(ui.trails))} <span class="dim">T</span></div>` +
       `<span>Steel sound</span><div>${CLASH_KEYS.map((c) => B_("clash", (ui.clash === c ? "&#10003; " : "") + (c === "off" ? "off" : CLASH[c].label), { v: c })).join("")}</div>` +
       `<span>Right panel</span><div>${PANELS.map((p) => B_("panel", (ui.panel === p ? "&#10003; " : "") + p, { v: p })).join("")}</div>` +
+      `<span style="align-self: start; padding-top: 9px">Fight log</span><div>${[["online", "online games"], ["all", "every fight"], ["off", "off"]].map(([m, l]) => B_("logmode", (LOG.mode === m ? "&#10003; " : "") + l, { v: m })).join("")}` +
+      `<br><span class="dim">${logN} rounds kept (${(logLen / 1024).toFixed(0)} KB, on this computer only; the newest ${LOG.cap / 1024} KB).</span> ` +
+      `${B_("logcopy", "Copy summary", { disabled: !logN })}${B_("logshow", LOG.show ? "Hide summary" : "Show summary", { disabled: !logN })}${B_("logdl", "Download log", { disabled: !logN })}` +
+      `${B_("logclear", performance.now() < LOG.clearArm ? "Press again to clear" : "Clear", { disabled: !logN })}` +
+      `${LOG.note ? `<br><span class="ok">${esc(LOG.note)}</span>` : ""}${LOG.show && logN ? `<pre class="logsum">${esc(logSummary())}</pre>` : ""}</div>` +
       `</div>${host ? "" : '<div class="dim" style="margin-top:8px">Online as the guest, the opponent and slow motion are the host\'s.</div>'}`;
     const seen = pads().some((q) => q.sw2);
     const sw2 = `<div class="sec">Switch 2 Pro Controller</div><div>${seen ? '<b class="ok">Connected.</b> ' : ""}Over a USB-C data cable, in Chrome or Edge: ` +
@@ -4361,6 +4536,14 @@ function netInputAt(pl, dtMs, nowMs) {
     else if (act === "soft") toggleSoft(0);
     else if (act === "trails") ui.trails = !ui.trails;
     else if (act === "sw2") sw2Connect();
+    else if (act === "logmode" && ["online", "all", "off"].includes(v)) { if (LOG.cur) logEnd(); LOG.mode = v; try { localStorage.setItem("kd.logmode", v); } catch (e) {} }
+    else if (act === "logcopy") logCopy();
+    else if (act === "logshow") LOG.show = !LOG.show;
+    else if (act === "logdl") logDownload();
+    else if (act === "logclear") {
+      if (performance.now() < LOG.clearArm) { try { localStorage.removeItem(LOG.key); } catch (e) {} LOG.clearArm = 0; LOG.note = "Cleared."; LOG.show = false; }
+      else { LOG.clearArm = performance.now() + 3000; setTimeout(() => { net.menuKey = null; }, 3100); }
+    }
     else if (act === "clash" && (CLASH[v] || v === "off")) { ui.clash = v; try { localStorage.setItem("kd.clash", v); } catch (e) {} if (SND.ctx && SND.on) clash(SND.ctx.currentTime + 0.01, 0.8, 0, 1); }
     net.menuKey = "";
   }
@@ -4432,6 +4615,7 @@ function netInputAt(pl, dtMs, nowMs) {
         acc -= P.dt;
       }
     }
+    if (net.role !== "guest") logTick();
     if (net.role === "host" && net.link) netHostFrame(now);
     takeEvents(); soundWind(pausedByMenu ? 0 : dtF); menuRender();
     if (toastT > 0) { toastT -= dtF; if (toastT <= 0) toast.style.opacity = 0; }
@@ -4461,6 +4645,7 @@ function netInputAt(pl, dtMs, nowMs) {
   requestAnimationFrame(frame);
   sw2Init();
   window.__bench = { get world() { return world; }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
+    log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
     stepWith(a, n, mode) { for (let k = 0; k < n; k++) { step(world, [a, typeof mode === "object" ? mode : dummyInput(world, 1, mode || "hold")], P.dt); sampleTrails(); takeEvents(); } },
     place(gap) { const sh = gap / 2 - P.startGap / 2; world.f[0].p = [0, gap / 2]; world.f[1].p = [0, -gap / 2]; world.f[0].feet.forEach((ft) => (ft.p[1] += sh)); world.f[1].feet.forEach((ft) => (ft.p[1] -= sh)); } };
 })();
