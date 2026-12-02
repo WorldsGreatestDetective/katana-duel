@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 11.8</title>
+<title>Katana duel, bench 11.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -51,6 +51,26 @@
   @media (max-width: 560px) { #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 124px; bottom: 8px; transform: scale(0.62); transform-origin: left bottom; } }
   /* The menu (Options / Esc). Offline it pauses the fight; online the fight goes on behind it. */
   #menu { position: absolute; inset: 0; z-index: 10; display: none; background: rgba(12, 10, 8, 0.55); }
+  /* Bench 11.9: the title. Ink and paper: the fight's own scene, darkened, behind a seal, the name and a blade's edge. */
+  #title { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; cursor: pointer;
+    background: radial-gradient(ellipse at 50% 46%, rgba(18,15,12,0.55) 0%, rgba(10,8,7,0.88) 62%, rgba(6,5,4,0.97) 100%); }
+  #title.show { display: flex; }
+  #title .tbox { position: relative; text-align: center; padding: 0 24px; }
+  #title h1 { margin: 0; font-weight: 400; font-size: clamp(38px, 8.4vw, 108px); letter-spacing: 0.32em; padding-left: 0.32em; color: #efe4d2;
+    text-shadow: 0 0 30px rgba(0,0,0,0.9); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  body.titled #hud, body.titled #map, body.titled #trace, body.titled #body, body.titled #menubtn, body.titled #hint { visibility: hidden; }
+  #title .seal { display: inline-block; margin-bottom: clamp(14px, 3vh, 30px); writing-mode: vertical-rl; font-size: clamp(16px, 2.3vw, 28px); line-height: 1.1;
+    color: #f4e9dc; background: #a8281f; padding: 0.35em 0.2em; border-radius: 3px; box-shadow: 0 0 0 2px rgba(168,40,31,0.35), 0 4px 18px rgba(0,0,0,0.6);
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS Mincho", "Noto Serif JP", serif; transform: rotate(4deg); }
+  #title .edge { height: 2px; margin: 18px auto 14px; width: min(68vw, 760px); position: relative; overflow: hidden;
+    background: linear-gradient(90deg, transparent, rgba(220,214,204,0.15) 8%, rgba(236,232,224,0.75) 50%, rgba(220,214,204,0.15) 92%, transparent); }
+  #title .edge::after { content: ""; position: absolute; top: -2px; width: 90px; height: 6px; left: -120px; border-radius: 3px;
+    background: radial-gradient(ellipse, rgba(255,250,240,0.95), rgba(255,250,240,0) 70%); animation: glint 3.6s ease-in-out infinite; }
+  @keyframes glint { 0%, 55% { left: -120px; } 85%, 100% { left: calc(100% + 30px); } }
+  #title .sub { letter-spacing: 0.5em; text-transform: uppercase; font-size: clamp(11px, 1.3vw, 15px); color: rgba(239,231,218,0.6); padding-left: 0.5em; }
+  #title .press { margin-top: clamp(38px, 9vh, 90px); font-size: clamp(14px, 1.6vw, 19px); letter-spacing: 0.22em; color: #f0d9b8; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+  #title .tfoot { margin-top: 26px; font-size: 12px; color: rgba(239,231,218,0.42); letter-spacing: 0.04em; }
   #menu.open { display: flex; align-items: center; justify-content: center; }
   #menu .box { width: min(820px, 94vw); height: min(640px, 90vh); display: flex; flex-direction: column; position: relative; background: rgba(22, 18, 15, 0.94); border: 1px solid rgba(239,231,218,0.18); border-radius: 8px; }
   #menu .top { display: flex; align-items: baseline; gap: 14px; padding: 14px 18px 0; flex-wrap: wrap; }
@@ -73,6 +93,18 @@
   #menu .set { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 4px 12px; align-items: center; }
   #menu .code { font-size: 34px; letter-spacing: 0.2em; color: #f6dcb4; }
   #menu .link { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; word-break: break-all; color: rgba(239,231,218,0.8); }
+  /* Bench 11.9: the Controls tab as groups of button chips, two columns when there is room. */
+  #menu .ctlgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 4px 26px; }
+  #menu .ctlgroup .sec { margin-top: 10px; }
+  #menu .ctl { display: grid; grid-template-columns: 118px 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(239,231,218,0.07); font-size: 13.5px; line-height: 1.42; }
+  #menu .ctl .keys { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  #menu kbd { font: 600 12px/1 ui-sans-serif, "Segoe UI", system-ui, sans-serif; padding: 4px 7px; border-radius: 5px; background: rgba(239,231,218,0.1); border: 1px solid rgba(239,231,218,0.22); color: #f6e7cf; white-space: nowrap; }
+  #menu kbd:empty { display: none; }
+  #menu .ctl .kb { font: 11px/1.2 ui-monospace, Consolas, monospace; color: rgba(239,231,218,0.5); }
+  #menu .ctlhead { margin-bottom: 2px; }
+  #menu details.sw2 { margin-top: 14px; border: 1px solid rgba(239,231,218,0.14); border-radius: 6px; padding: 6px 10px; }
+  #menu details summary { cursor: pointer; color: rgba(239,231,218,0.85); }
+  #menu details summary.pad, #menu details summary:focus-visible { outline: 2px solid #f0c896; outline-offset: 2px; }
   #menu table { border-collapse: collapse; width: 100%; } #menu td { padding: 3px 0; vertical-align: top; border-bottom: 1px solid rgba(239,231,218,0.08); }
   #menu td:first-child { width: 150px; color: rgba(239,231,218,0.65); padding-right: 10px; }
   #menu .legend b { color: #f0c896; font-weight: normal; }
@@ -88,39 +120,53 @@
 <canvas id="trace" class="panel" width="300" height="86"></canvas>
 <div id="body" class="panel"></div>
 <div id="err"></div>
+<div id="title" class="show"><div class="tbox">
+  <div class="seal" aria-hidden="true">皆殺し</div>
+  <h1>MINAGOROSHI</h1>
+  <div class="edge" aria-hidden="true"></div>
+  <div class="sub">a duel of katana</div>
+  <div class="press" id="tpress">press any button</div>
+  <div class="tfoot">bench 11.9 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+</div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 11.8 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 11.9 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
-<div class="pane" id="pane-controls"><div class="dim">PS5 controller, Switch 2 Pro Controller or keyboard. In this menu: D-pad to move, Cross (Switch: B) to choose, Circle (A) or Options (+) to close.</div>
+<div class="pane" id="pane-controls"><div class="dim ctlhead">PS5 or Switch 2 Pro controller (B A Y X sit where &#10005; &#9675; &#9633; &#9651; do), or keyboard.</div>
+<div class="ctlgrid">
+<div class="ctlgroup"><div class="sec">The sword</div>
+<div class="ctl"><div class="keys"><kbd>R stick</kbd><span class="kb">IJKL</span></div><div>Where the sword goes. Up jodan, up-right hasso, down-right waki, down gedan, up-left kasumi. <b>Flick</b> to cut: fast is hard, slow is soft; steer, drag or push it on the way.</div></div>
+<div class="ctl"><div class="keys"><kbd>R2</kbd><span class="kb">Shift</span></div><div>Commit: the body steps into the cut and it can't be changed. Without it, arms only: it stops where aimed and can turn into a feint.</div></div>
+<div class="ctl"><div class="keys"><kbd>R1</kbd><span class="kb">U</span></div><div>Tsuki, the thrust. <b>Alone:</b> the arms only, quick, and you can pull it back. <b>With R2 held:</b> committed: the body drives in behind the point, it reaches further, and it stays out. Close in or bound: tsuka-ate, the hilt.</div></div>
+<div class="ctl"><div class="keys"><kbd>L2</kbd><span class="kb">F</span></div><div>Tenouchi: squeeze as the cut lands to bite and stop dead. Loose, it runs on.</div></div>
+<div class="ctl"><div class="keys"><kbd>L1</kbd><span class="kb">O</span></div><div>Receive: tap as their cut comes (centred suriage, to a side a roof over the head, down low). Hold to block, flick to counter.</div></div>
+</div>
+<div class="ctlgroup"><div class="sec">Feet and body</div>
+<div class="ctl"><div class="keys"><kbd>L stick</kbd><span class="kb">WASD</span></div><div>Footwork, relative to the camera.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#10005;</kbd><span class="kb">Space</span></div><div>Hold for tame, let go for fumikomi, the driving step in. Tap with the left stick: hiraki-ashi forward-diagonal, tenkan to a side, hiki-ashi back.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#9633;</kbd><span class="kb">G</span></div><div>Hold: orimi, hips down (level cuts at the head pass over). Low and close, &#9675; shoots for the legs.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#9651;</kbd><span class="kb">Y</span></div><div>Hold: katate, one hand: longer reach, lighter cut, weaker grip.</div></div>
+<div class="ctl"><div class="keys"><kbd>L3</kbd><span class="kb">Q</span></div><div>Ayumi-ashi: change the lead foot.</div></div>
+</div>
+<div class="ctlgroup"><div class="sec">Close quarters</div>
+<div class="ctl"><div class="keys"><kbd>&#9675;</kbd><span class="kb">E</span></div><div>Tap: a kick (mae-geri). With the left stick to a side: sweep a foot. Hold near their hands: take the wrist. Without a sword, hold it near yours to pick it up.</div></div>
+<div class="ctl"><div class="keys"><kbd>bound</kbd><span class="kb"></span></div><div>Blades crossed at the guards (tsubazeriai): left stick forward pushes, give way and they fall in; the right stick well out cuts from the bind.</div></div>
+<div class="ctl"><div class="keys"><kbd>edge at neck</kbd><span class="kb"></span></div><div>Draw it along its length (step back) to finish. A fighter knocked down can't step or cut.</div></div>
+</div>
+<div class="ctlgroup"><div class="sec">The game</div>
+<div class="ctl"><div class="keys"><kbd>Options</kbd><span class="kb">Esc</span></div><div>This menu (alone it pauses; online the fight goes on). <b>L1 / R1</b> change tab.</div></div>
+<div class="ctl"><div class="keys"><kbd>R3</kbd><span class="kb">C</span></div><div>Camera: side, three-quarter, over the shoulder, overhead.</div></div>
+<div class="ctl"><div class="keys"><kbd>Create</kbd><span class="kb">X</span></div><div>Right panel: full, compact, hidden.</div></div>
+<div class="ctl"><div class="keys"><kbd>D-pad &larr; &rarr;</kbd><span class="kb">1 2 3</span></div><div>Opponent level. <span class="dim">M: opponent mode.</span></div></div>
+<div class="ctl"><div class="keys"><kbd>D-pad &uarr;</kbd><span class="kb">V</span></div><div>Soft right stick (less sensitive).</div></div>
+<div class="ctl"><div class="keys"><kbd>D-pad &darr;</kbd><span class="kb">Z</span></div><div>Slow motion (not as the guest).</div></div>
+<div class="ctl"><div class="keys"><kbd>Touchpad</kbd><span class="kb">N</span></div><div>Sound on or off.</div></div>
+<div class="ctl"><div class="keys"><kbd></kbd><span class="kb">R</span></div><div>Reset the round. <span class="dim">B / H: this menu at Online / Controls.</span></div></div>
+</div>
+</div>
 <div id="sw2box"></div>
-
-  <table>
-    <tr><td>Left stick / WASD</td><td>Footwork, relative to the camera</td></tr>
-    <tr><td>Right stick / IJKL</td><td>The sword's path: up jodan, up-right hasso, down-right waki, down gedan, up-left kasumi. Flick to cut: fast is hard, slow is soft; then steer, drag or push (see the left panel).</td></tr>
-    <tr><td>R2 / Shift</td><td>Commit: the body steps into the cut and follows through low; it can't be changed. Without it: arms only, stops where aimed, can become a feint.</td></tr>
-    <tr><td>L2 / F</td><td>Tenouchi: squeeze as the cut lands (bites, stops dead). Loose: runs on. Held all the way: slow.</td></tr>
-    <tr><td>Cross &#10005; / Space</td><td>Hold for tame, release for fumikomi. Tap with the left stick: diagonal forward, hiraki-ashi (off the line, turning to face); to a side, tenkan (a pivot out of their line); back, hiki-ashi. Held by the wrist, a sideways tap turns you out (tenkan).</td></tr>
-    <tr><td>R1 / U</td><td>Tsuki (thrust). Close in, or bound at the guards: tsuka-ate, the hilt to the face</td></tr>
-    <tr><td>Circle &#9675; / E</td><td>Close quarters (without a sword: hold it near the sword to pick it up). Tap: kick them back (mae-geri). Tap with the left stick to a side: sweep their nearest foot (it only takes a foot that is moving, or a body off balance). Hold: take their wrist; then the left stick tugs, and a tug when they are off balance throws them down</td></tr>
-    <tr><td>Bound at the guards</td><td>Blades crossed at the guards, pressing (tsubazeriai): the left stick forward pushes; give way as they push and they fall in; the right stick well out cuts from the bind</td></tr>
-    <tr><td>L1 / O</td><td>Receive: tap as their cut comes to turn it aside. Stick centred: suriage; left/right: a roof over the head; down: low. Hold to block; flick to counter. With their edge at your neck: fend it off.</td></tr>
-    <tr><td>L3 / Q</td><td>Ayumi-ashi: switch lead foot (okuri-ashi, the sliding step, is the default)</td></tr>
-    <tr><td>Square &#9633; / G</td><td>Hold: orimi, the level change (hips down; level cuts at the head pass over). Low and close, Circle shoots for the legs (morote-gari). A sprawl, or a cut coming down, stops it.</td></tr>
-    <tr><td>Triangle &#9651; / Y</td><td>Hold: katate, the left hand off the hilt. Longer reach, lighter cut, weaker grip (a hard beat on the flat can knock the sword out), a free hand for a longer grab.</td></tr>
-    <tr><td>R3 / C</td><td>Camera: side, three-quarter, over the shoulder, overhead</td></tr>
-    <tr><td>D-pad &uarr; / V</td><td>Soft right stick: less sensitive sword</td></tr>
-    <tr><td>D-pad &darr; / Z</td><td>Slow motion (not online as the guest)</td></tr>
-    <tr><td>Touchpad / N</td><td>Sound (click the page once to start it)</td></tr>
-    <tr><td>Create / X</td><td>Right panel: full, compact, hidden</td></tr>
-    <tr><td>M</td><td>Opponent mode (also in Settings)</td></tr>
-    <tr><td>D-pad &larr; &rarr; / 1 2 3</td><td>Opponent level: novice, skilled, master</td></tr>
-    <tr><td>Options / Esc</td><td>This menu. Alone it pauses the fight; online the fight goes on behind it.</td></tr>
-    <tr><td>R</td><td>Reset the round (online, as the guest: asks the host). Also under Play.</td></tr>
-    <tr><td>B / H</td><td>Open this menu at Online / at Controls</td></tr>
-  </table>
-  <p>Edge stuck at their neck: draw it along its length (step back) to finish. A fighter knocked down cannot step or cut; a cut on them cuts deep. Up then down is men; up-right to down-left is kesa-giri. Pair the controller, then press a button on it.</p></div>
+</div>
 <div class="pane legend" id="pane-strokes"><b>Hard or soft:</b> how fast you flick. A fast flick is a hard cut: quick, heavy, and past half way it commits itself. A slow push is a soft cut: lighter, and you can still steer it.<br>
 <b>Wind-up:</b> how far back the stick (and the sword) was when you flicked. From jodan or hasso the cut has more behind it than from chudan.<br>
 <b>Steering:</b> after the flick, move the stick sideways to bend the cut. Early and soft bends most; late or hard, hardly at all.<br>
@@ -281,7 +327,11 @@ const P = {
   slide: { strike: 4.5, bounce: 1.5, tsuba: 0.2, keep: 0.06, minV: 1.0, minT: 0.1 },
   restitution: 0.2, frictionEdge: 0.45, frictionSide: 0.08, heldKick: 12, heldDamp: 0.008,
   ext: { onset: 3, full: 8, tauOut: 0.05, tauBack: 0.3, reachFrom: [0, 1.38, -0.1], reachLen: 0.56 },
-  thrust: { reach: 0.3, out: 0.09, back: 0.22 },
+  thrust: { reach: 0.3, out: 0.09, back: 0.22,
+    // Bench 11.9: R1 with R2 held is a committed tsuki, as R2 commits a cut: the body drives in behind the point (the
+    // committed cut's step), the arms reach further (reach x over), and it can't be pulled back for dur s; then it
+    // comes back slower (backC s). R1 alone stays the arms-only thrust: quick, and it can be withdrawn.
+    committed: { over: 1.25, dur: 0.42, backC: 0.4 } },
   // L1: a receiving stroke, driven, with the side of the blade (shinogi) to the incoming cut. Tap to make it,
   // hold to stay there (a block). The stick picks it: up or centred suriage, left or right a roof over the head
   // that the cut slides off (ukenagashi), down a low receive.
@@ -1380,8 +1430,19 @@ function swordStep(f, w, inp, dt) {
   if (f.cut && f.cut.kind === "cut" && f.cut.h !== undefined) extT *= lerp(P.readable.softExt, 1, f.cut.h);   // bench 11: a soft cut is the arms only, elbows bent
   if (f.cut && f.cut.locked && cutU(f.cut, f.s) < 0.85) extT = Math.max(extT, f.ext);   // arms stay out through the cut, then come down into the finish
   f.ext += (extT - f.ext) * Math.min(1, dt / (extT > f.ext ? P.ext.tauOut : P.ext.tauBack));
-  const thrT = !limp && inp.thrust && !recv ? 1 : 0;
-  f.thrust += (thrT - f.thrust) * Math.min(1, dt / (thrT > f.thrust ? P.thrust.out : P.thrust.back));
+  // Bench 11.9: a committed tsuki (R1 pressed with R2 held, no cut under way): the body steps in, the point goes
+  // further, and it stays out to the end.
+  const TC = P.thrust.committed, thrPress = !!inp.thrust && !f.thrPrev;
+  f.thrPrev = !!inp.thrust;
+  if (thrPress && !limp && !recv && !f.cut && (inp.commit || 0) > 0.5 && !f.tsukiC) {
+    f.tsukiC = { t0: w.t };
+    startCommitStep(f, w, inp);
+    w.events.push({ id: ++w.nEvents, type: "stroke", t: w.t, by: w.f.indexOf(f), h: 1, wind: 0, raise: false, dir: [0, 0], tsuki: "committed", recovering: false });
+  }
+  const tc = f.tsukiC && w.t - f.tsukiC.t0 < TC.dur && !limp;
+  if (f.tsukiC && !tc) { if (!f.tsukiC.done) { f.tsukiC.done = true; f.tsukiC.end = w.t; } if (w.t - f.tsukiC.end > TC.backC) f.tsukiC = null; }
+  const thrT = tc ? TC.over : !limp && inp.thrust && !recv ? 1 : 0;
+  f.thrust += (thrT - f.thrust) * Math.min(1, dt / (thrT > f.thrust ? P.thrust.out : f.tsukiC ? TC.backC : P.thrust.back));
   // Give: the hands and wrists yield to a knock and spring back, stiffer and quieter with a firm grip.
   const fr = TAU * lerp(G.loose.spring, G.firm.spring, gq), k = fr * fr, cd = 2 * lerp(G.loose.damping, G.firm.damping, gq) * fr, gv = f.give;
   for (let i = 0; i < 3; i++) {
@@ -3276,7 +3337,7 @@ function netSwapEvent(e) {
 }
 function netSnapshot(w, seq, epoch, evs, ack) {
   const r = w.round;
-  return { v: NET.v, k: seq, ep: epoch, t: r3(w.t), ack: ack === undefined ? null : ack,
+  return { v: NET.v, bv: typeof BENCH_V === "string" ? BENCH_V : "", k: seq, ep: epoch, t: r3(w.t), ack: ack === undefined ? null : ack,
     r: { n: r.n, state: r.state, result: r.result || null }, sc: w.score.slice(), dr: w.draws || 0, bind: !!w.bind, bb: netSlideOut(w),
     f: w.f.map((f) => Object.assign({ P: netPoseFlat(pose(f)) }, netHud(f))), ev: evs || [] };   // flat: presence nests at most 8 deep
 }
@@ -3357,6 +3418,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
+const BENCH_V = "11.9";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -3432,8 +3494,8 @@ function fightLogSummary(rows) {
     inBuf: [], rs: 0, isPlayer: false, rtt: null, lastSnapAt: 0, roundN: null, menuKey: "", err: "" };
   const ui = { level: "skilled", mode: 0, slow: false, paused: false, trails: true, cam: "side", softRS: [false, false], menu: false, menuTab: "play", menuFocus: 0, panel: innerWidth < 1000 ? "compact" : "full", playT: 0 };
   ui.clash = "off";   // steel on steel is silent by default (Nathan, 1 Dec: leave the clash and slide sounds out)
-  ui.slideSnd = true;   // bench 11.8: the continuous slide ("shhhiiing") is on; Settings turns it off
-  try { if (localStorage.getItem("kd.slidesnd") === "off") ui.slideSnd = false; } catch (e) { /* storage unavailable */ }
+  ui.slideSnd = "new";   // bench 11.9: grit when slow, "shhhiiing" when fast; "11.8" (the singing voice only, for now) or "off"
+  try { const ss = localStorage.getItem("kd.slidesnd119"); if (["new", "11.8", "off"].includes(ss)) ui.slideSnd = ss; } catch (e) { /* storage unavailable */ }
   try { const pn = localStorage.getItem("kd.panel"); if (["full", "compact", "hidden"].includes(pn)) ui.panel = pn; const cl = localStorage.getItem("kd.clash"); if (["off", "deflect", "clang", "bright"].includes(cl)) ui.clash = cl; } catch (e) { /* storage unavailable */ }
   try { const lv = localStorage.getItem("kd.level"); if (LEVELS.includes(lv)) ui.level = lv; } catch (e) { /* storage unavailable */ }
   function setLevel(dir) { ui.level = LEVELS[clamp(LEVELS.indexOf(ui.level) + dir, 0, LEVELS.length - 1)]; try { localStorage.setItem("kd.level", ui.level); } catch (e) {} world.ai = [{}, {}]; say(`opponent: ${AI_LEVELS[ui.level].label}`); }
@@ -3515,7 +3577,7 @@ function fightLogSummary(rows) {
   // Some remote-control and on-screen keyboards send keys with no physical code (e.code ""): name them from e.key.
   const KEY_CODES = { " ": "Space", Escape: "Escape", Esc: "Escape", Enter: "Enter", Tab: "Tab", Shift: "ShiftLeft", ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight" };
   const codeOf = (e) => e.code || KEY_CODES[e.key] || (/^[a-z]$/i.test(e.key || "") ? "Key" + e.key.toUpperCase() : /^[0-9]$/.test(e.key || "") ? "Digit" + e.key : "");
-  addEventListener("keydown", (e0) => { const e = { code: codeOf(e0), target: e0.target, preventDefault: () => e0.preventDefault() }; if (!e.code) return; if (e.target && e.target.tagName === "INPUT" && e.code !== "Escape") return; if (e.code === "Tab" && !ui.menu) e.preventDefault(); if (!keys.has(e.code)) edge.add(e.code); keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener("keydown", (e0) => { if (ui.title) { if (!/^(Shift|Control|Alt|Meta)/.test(e0.key || "")) { e0.preventDefault(); titleStart(); } return; } const e = { code: codeOf(e0), target: e0.target, preventDefault: () => e0.preventDefault() }; if (!e.code) return; if (e.target && e.target.tagName === "INPUT" && e.code !== "Escape") return; if (e.code === "Tab" && !ui.menu) e.preventDefault(); if (!keys.has(e.code)) edge.add(e.code); keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
   addEventListener("keyup", (e) => keys.delete(codeOf(e)));
   addEventListener("blur", () => keys.clear());
 
@@ -3699,7 +3761,7 @@ function fightLogSummary(rows) {
   }
   // What the page sees of every controller, live in the Controls tab: for finding out why a pad doesn't work.
   function sw2Diag(now) {
-    if (!ui.menu || ui.menuTab !== "controls" || now - SW2.diagT < 120) return;
+    if (!ui.menu || ui.menuTab !== "controls" || !ui.sw2DiagOpen || now - SW2.diagT < 120) return;
     SW2.diagT = now;
     const el = document.getElementById("sw2diag"); if (!el) return;
     const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x)), hex = (a) => (a || []).map((x) => x.toString(16).padStart(2, "0")).join(" ");
@@ -3731,12 +3793,31 @@ function fightLogSummary(rows) {
   } catch (e) { /* no install events here */ }
   function appHtml() {
     if (APP.installed) return `<span class="ok">Playing the installed app.</span> <span class="dim">It updates itself when a new bench is published (restart it to get it).</span>`;
-    const dl = onWeb ? B_("appdl", "Download the game file") : "";
+    const dl = "";   // bench 11.9: the download is gone (the app does the job, and two ways confused)
     const inst = APP.prompt ? B_("appinst", "Install as an app", { cls: "big" }) : "";
     const how = onWeb ? (inst ? "" : `<span class="dim">To install: Chrome or Edge, the install icon at the right of the address bar (or menu, Cast, save and share, Install).</span> `) :
       `<span class="dim">This is a downloaded copy: it stays as it is. The newest is at ${esc(PUBLIC_URL)} (install it from there to stay current).</span>`;
-    return `${inst}${dl} ${how}<span class="dim">${onWeb ? "The app works offline, has its own window and updates itself; the file never updates." : ""}</span>${APP.note ? `<br><span class="ok">${esc(APP.note)}</span>` : ""}`;
+    return `${inst}${dl} ${how}<span class="dim">${onWeb ? "The app has its own window and works offline. A new bench loads the next time you open it, never in the middle of a fight." : ""}</span>${APP.note ? `<br><span class="ok">${esc(APP.note)}</span>` : ""}${updateHtml()}`;
   }
+  // Bench 11.9: a bench published while you play never swaps in mid-fight: the page you have runs to the end, and the
+  // new one loads the next time the game is opened (the app fetches the page fresh when it starts). The page only
+  // checks, now and then, whether a newer one is out, reading the first 2 KB of the published page, and says so.
+  const BENCH_TITLE = document.title, UPD = { newer: "", t: 0, busy: false };
+  async function updateCheck(force) {
+    if (!onWeb || UPD.busy || (!force && performance.now() - UPD.t < 10 * 60000)) return;
+    UPD.busy = true; UPD.t = performance.now();
+    try {
+      const r = await fetch(location.origin + location.pathname + "?check=" + Date.now(), { cache: "no-store", headers: { Range: "bytes=0-2047" } });
+      const m = /<title>([^<]*)<\/title>/.exec(await r.text());
+      if (m && m[1] !== BENCH_TITLE && /^Katana duel, bench /.test(m[1])) {
+        const was = UPD.newer; UPD.newer = m[1].replace(/^Katana duel, /, "");
+        if (!was) { say(`${UPD.newer} is out: it loads the next time you open the game`); net.menuKey = null; }
+      }
+    } catch (e) { /* offline, or the check failed: try later */ }
+    UPD.busy = false;
+  }
+  setInterval(() => updateCheck(false), 60000);
+  function updateHtml() { return UPD.newer ? `<br><span class="warn">${esc(UPD.newer)} is out. It loads the next time you open the game (close the app or tab, open it again).</span>` : ""; }
   async function appInstall() {
     if (!APP.prompt) return;
     try { APP.prompt.prompt(); const r = await APP.prompt.userChoice; APP.note = r && r.outcome === "accepted" ? "Installing..." : "Not installed."; } catch (e) { APP.note = "The browser didn't install it."; }
@@ -3780,7 +3861,7 @@ function fightLogSummary(rows) {
     const b = (n) => !!(p.buttons[n] && p.buttons[n].pressed), val = (n) => (p.buttons[n] ? p.buttons[n].value : 0);
     const prev = padPrev[i], now = {};
     for (const n of [8, 9, 11, 12, 13, 14, 15, 17]) now[n] = b(n);
-    const pressed = (n) => now[n] && !prev[n];
+    const pressed = (n) => now[n] && !prev[n] && !ui.title;   // bench 11.9: on the title a press only starts the game
     if (pressed(12)) toggleSoft(i);   // bench 11: soft right stick on D-pad up, slow motion on D-pad down (Square and Triangle are moves now)
     if (i === 0) { if (pressed(17)) toggleSound(); if (pressed(9)) toggleMenu(); if (pressed(11)) cycleCam(); if (pressed(8)) cyclePanel();   // bench 11.6: Options is the menu, Create the right panel
       if (net.role !== "guest") { if (pressed(13)) ui.slow = !ui.slow; if (pressed(14)) setLevel(-1); if (pressed(15)) setLevel(1); } }
@@ -3815,7 +3896,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1;
-    LOG.cur = { v: FIGHT_LOG_V, b: "11.8", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "11.9", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}] };
   }
@@ -3884,7 +3965,8 @@ function fightLogSummary(rows) {
     catch (e) { LOG.show = true; LOG.note = "Couldn't copy here: select the summary below and copy it."; }
     net.menuKey = null;
   }
-  function reset() { if (LOG.cur) logEnd(); net.epoch++; lastWaza = null; world = newWorld(7); trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastStroke = lastStrokeEnd = null; lastEvents = 0; lastCut = lastBlade = lastBody = lastRecv = lastMeet = null; }
+  function reset() { if (LOG.cur) logEnd(); net.epoch++; lastWaza = null; slowMo = 0; hitStop = 0;   // (bench 11.9: a slow-motion or hit-stop from the last fight no longer runs into the new one)
+    world = newWorld(7); trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastStroke = lastStrokeEnd = null; lastEvents = 0; lastCut = lastBlade = lastBody = lastRecv = lastMeet = null; }
   function cycleMode() { ui.mode = (ui.mode + 1) % MODES.length; world.ai = [{}, {}]; }
   let padDt = 1 / 60;
   function gather(dt) {
@@ -3929,6 +4011,7 @@ function fightLogSummary(rows) {
   // Big words over each fighter's side for each stroke: hard or soft, which cut, committed; a feint or morph.
   function strokeName(e) {
     if (e.raise) return "raise";
+    if (e.tsuki) return "committed tsuki";
     const d = e.dir || [0, -1];
     return d[1] < -0.8 ? "men" : d[1] < -0.3 ? (Math.abs(d[0]) > 0.35 ? "kesa" : "men") : Math.abs(d[1]) <= 0.3 ? "level cut" : "rising cut";
   }
@@ -4052,7 +4135,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 11.8</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 11.9</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -4060,7 +4143,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 11.8</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 11.9</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -4177,7 +4260,24 @@ function fightLogSummary(rows) {
         const g = C.createGain(); g.gain.value = 0; hp.connect(bp); bp.connect(g); g.connect(pan);
         const rg = C.createGain(); rg.gain.value = 0; rg.connect(pan);
         const rings = [1, 1.37, 1.83].map((r) => { const b = C.createBiquadFilter(); b.type = "bandpass"; b.Q.value = 90; b.frequency.value = 3000 * r; hp.connect(b); b.connect(rg); return { b, r }; });
-        SND.slide = { g, bp, rg, rings, pan, v: 0, u: 0.5, on: false, t0: 0 };
+        // Bench 11.9: under it, for slow slides, the grit: a blade dragged slowly across the steel. Grains of noise, short
+        // and uneven (3 s of them, so no loop is heard), through a low band: a low, scratchy "graaak". It runs faster
+        // and brighter as the slide speeds up, and gives way to the "shhhiiing" above about 2 m/s.
+        const gl = Math.round(C.sampleRate * 3), gb = C.createBuffer(1, gl, C.sampleRate), gd = gb.getChannelData(0);
+        let gs = 7, nextG = 0, gEnd = 0, gLen = 1, gAmp = 0;
+        const gr = () => (gs = (gs * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < gl; i++) {   // each grain: a sharp start, a quick fall
+          if (i >= nextG) { gLen = Math.round(C.sampleRate * (0.0015 + 0.006 * gr())); gEnd = i + gLen; gAmp = 0.25 + 0.75 * gr() * gr(); nextG = i + Math.round(C.sampleRate * (0.0008 + 0.009 * gr())); }
+          const inG = i < gEnd ? gAmp * ((gEnd - i) / gLen) : 0;
+          gd[i] = (gr() * 2 - 1) * (0.1 + inG);
+        }
+        const grit = C.createBufferSource(); grit.buffer = gb; grit.loop = true; grit.start(0);
+        const ghp = C.createBiquadFilter(); ghp.type = "highpass"; ghp.frequency.value = 160;
+        const gbp = C.createBiquadFilter(); gbp.type = "bandpass"; gbp.Q.value = 1.1; gbp.frequency.value = 700;
+        const glp = C.createBiquadFilter(); glp.type = "lowpass"; glp.frequency.value = 2600;
+        const gg = C.createGain(); gg.gain.value = 0;
+        grit.connect(ghp); ghp.connect(gbp); gbp.connect(glp); glp.connect(gg); gg.connect(pan);
+        SND.slide = { g, bp, rg, rings, pan, v: 0, u: 0.5, on: false, t0: 0, grit, gbp, glp, gg };
       }
       { // the steel's bus: a soft saturator gives the clash its punch
         const sh = C.createWaveShaper(), n = 1024, curve = new Float32Array(n);
@@ -4193,7 +4293,7 @@ function fightLogSummary(rows) {
     const t = SND.ctx.currentTime;
     for (const w of SND.wind) { w.g.gain.setTargetAtTime(0, t, 0.02); w.wg.gain.setTargetAtTime(0, t, 0.02); }
     if (SND.grind) SND.grind.g.gain.setTargetAtTime(0, t, 0.02);
-    if (SND.slide) { SND.slide.g.gain.setTargetAtTime(0, t, 0.02); SND.slide.rg.gain.setTargetAtTime(0, t, 0.02); }
+    if (SND.slide) { SND.slide.g.gain.setTargetAtTime(0, t, 0.02); SND.slide.rg.gain.setTargetAtTime(0, t, 0.02); SND.slide.gg.gain.setTargetAtTime(0, t, 0.02); }
   }
   function panFor(p) { const r = V.norm(V.cross(V.sub(cam.look, cam.pos), [0, 1, 0])); return clamp(V.dot(V.sub(p, cam.look), r) / 2.5, -0.9, 0.9); }
   function burst(t, dur, freq, q, gain, p, type, dest) {   // a short filtered noise
@@ -4290,19 +4390,27 @@ function fightLogSummary(rows) {
   // rings on for a moment (the "iiing").
   function slideSound(t, mute, dtF) {
     const S = SND.slide; if (!S) return;
-    const bb = slideNow(), on = ui.slideSnd && !mute && bb && bb.point && world.t - bb.tLast < 0.05;
+    const bb = slideNow(), on = ui.slideSnd !== "off" && !mute && bb && bb.point && world.t - bb.tLast < 0.05;
     const v = on ? bb.slideV || 0 : 0, u = on ? clamp((bb.along[0] + bb.along[1]) / 2, 0, 1) : S.u;
     const a = 1 - Math.exp(-Math.max(dtF, 1e-3) / 0.03);
     S.v += (v - S.v) * a; S.u += (u - S.u) * a;
+    // Bench 11.9: slow slides grate (the grit), fast ones sing (the "shhhiiing", as 11.8). Settings, Blades sliding
+    // can bring back 11.8's for comparison: the singing voice alone at every speed.
+    const old = ui.slideSnd === "11.8", sing = old ? 1 : smooth(1.0, 2.6, S.v);
     const k = smooth(0.4, 3.5, S.v), f = 2600 + 2800 * S.u;
-    S.g.gain.setTargetAtTime(k * 0.55, t, 0.03); S.bp.frequency.setTargetAtTime(f, t, 0.04);
-    S.rg.gain.setTargetAtTime(k * 2.2, t, 0.04);
+    S.g.gain.setTargetAtTime(k * 0.55 * sing, t, 0.03); S.bp.frequency.setTargetAtTime(f, t, 0.04);
+    S.rg.gain.setTargetAtTime(k * 2.2 * sing, t, 0.04);
+    const grit = old ? 0 : smooth(0.12, 0.5, S.v) * (1 - 0.85 * smooth(1.6, 3.2, S.v));
+    S.gg.gain.setTargetAtTime(grit * 1.3, t, 0.03);
+    S.gbp.frequency.setTargetAtTime(330 + 480 * Math.min(S.v, 2.5) + 200 * S.u, t, 0.05);
+    S.glp.frequency.setTargetAtTime(1200 + 900 * Math.min(S.v, 2.5), t, 0.05);
+    S.grit.playbackRate.setTargetAtTime(0.55 + 0.35 * Math.min(S.v, 2), t, 0.05);
     for (const r of S.rings) r.b.frequency.setTargetAtTime(f * 0.85 * r.r, t, 0.05);
     if (on && bb.point) S.pan.pan.setTargetAtTime(panFor(bb.point), t, 0.05);
-    if (on && v > 0.6) { if (!S.on) { S.on = true; S.t0 = t; } }
+    if (on && v > 0.25) { if (!S.on) { S.on = true; S.t0 = t; S.peak = 0; } S.peak = Math.max(S.peak || 0, v); }
     else if (S.on && !on) {   // parted: the steel rings on
       S.on = false;
-      if (t - S.t0 > 0.12) for (const [r, lv] of [[1, 1], [1.37, 0.6], [1.83, 0.4]]) tone(t, f * 0.85 * r, 0.45, 0.05 * lv, S.pan.pan.value, "sine");
+      if (t - S.t0 > 0.12 && (old || S.peak > 1.4)) for (const [r, lv] of [[1, 1], [1.37, 0.6], [1.83, 0.4]]) tone(t, f * 0.85 * r, 0.45, 0.05 * lv, S.pan.pan.value, "sine");
     }
   }
   const tipPrevS = [null, null], tipPrevT = [0, 0], windS = [{ v: 0, al: 0, hk: 0.6 }, { v: 0, al: 0, hk: 0.6 }];
@@ -4519,6 +4627,7 @@ function fightLogSummary(rows) {
       if (!snapOk(s) || net.snaps.some((x) => x.s.k === s.k)) continue;
       if (net.snaps.length && s.ep === net.snaps[net.snaps.length - 1].s.ep && s.k < net.snaps[0].s.k) continue;   // arrived too late to matter
       net.isPlayer = msg.pl === L.me;
+      if (typeof s.bv === "string" && s.bv !== (net.hostBench || "")) { net.hostBench = s.bv.slice(0, 12); net.menuKey = null; }
       net.snaps.push({ s, arr: now }); net.snaps.sort((x, y) => (x.s.ep === y.s.ep ? x.s.k - y.s.k : 0)); net.lastSnapAt = now;
       if (net.isPlayer && typeof s.ack === "number") { const rtt = now - s.ack; if (rtt >= 0 && rtt < 5000) net.rtt = net.rtt === null ? rtt : lerp(net.rtt, rtt, 0.1); }
     }
@@ -4548,7 +4657,12 @@ function fightLogSummary(rows) {
   }
   function netFoot() {
     if (net.role === "host") return `online: hosting <b>${esc(net.code)}</b>, ${net.player ? "your opponent is the online player" : "waiting for a player"}${net.watchers ? `, ${net.watchers} watching` : ""}`;
-    if (net.role === "guest") return `online: in <b>${esc(net.code)}</b> as ${net.isPlayer ? "the player" : "a watcher"}${net.rtt !== null ? `, your pad to your screen ~${Math.round(net.rtt + NET.viewDelay * 1000)} ms` : ""}${performance.now() - net.lastSnapAt > 2500 ? ' <span class="warn">(nothing from the host)</span>' : ""}`;
+    if (net.role === "guest" && net.hostBench && net.hostBench !== BENCH_V) return `<span class="warn">the host is on bench ${esc(net.hostBench)}, you on ${BENCH_V}: whoever is older, close the game and open it again</span> &middot; ` + netFootGuest();
+    if (net.role === "guest") return netFootGuest();
+    return "";
+  }
+  function netFootGuest() {
+    return `online: in <b>${esc(net.code)}</b> as ${net.isPlayer ? "the player" : "a watcher"}${net.rtt !== null ? `, your pad to your screen ~${Math.round(net.rtt + NET.viewDelay * 1000)} ms` : ""}${performance.now() - net.lastSnapAt > 2500 ? ' <span class="warn">(nothing from the host)</span>' : ""}`;
     return "";
   }
 
@@ -4558,7 +4672,28 @@ function fightLogSummary(rows) {
   const hintEl = document.getElementById("hint");
   { const mb = document.getElementById("menubtn");   // the menu for the mouse; it never keeps focus, so Space stays tame
     if (mb) { mb.tabIndex = -1; mb.addEventListener("mousedown", (e) => e.preventDefault()); mb.addEventListener("click", () => { mb.blur(); toggleMenu(); }); } }
-  function openMenu(tab) { ui.menu = true; ui.menuFresh = true; if (tab) ui.menuTab = tab; ui.menuFocus = 0; net.menuKey = ""; menuEl.classList.add("open"); hintEl.style.opacity = 0; ui.hinted = true; renderAgain(); }
+  // ---- bench 11.9: the title. Shown when the game opens (not when opening an invite link). Any button, key or click
+  // starts an idle fight: the opponent is the second controller (it stands still until one is there).
+  const titleEl = document.getElementById("title");
+  ui.title = !/^#join-/.test(location.hash || "");
+  if (!ui.title) titleEl.classList.remove("show"); else document.body.classList.add("titled");
+  const titlePrev = {};
+  function titleStart() {
+    if (!ui.title) return;
+    ui.title = false; titleEl.classList.remove("show"); document.body.classList.remove("titled"); ui.swallow = true;
+    ui.mode = MODES.indexOf("pad2"); world.ai = [{}, {}];
+    say(pads().length > 1 ? "The second controller has the other side" : "Plug in a second controller to fight a friend here; Options for the menu");
+    renderAgain(); hudT = 0;
+  }
+  function titlePads() {   // a button pressed on any controller (not one already held when the page opened)
+    for (const p of pads()) {
+      const prev = titlePrev[p.id + p.index], now = p.buttons.map((b) => !!(b && b.pressed));
+      titlePrev[p.id + p.index] = now;
+      if (prev && now.some((x, k) => x && !prev[k])) { titleStart(); return; }
+    }
+  }
+  titleEl.addEventListener("click", () => titleStart());
+  function openMenu(tab) { if (onWeb && performance.now() - UPD.t > 120000) updateCheck(true); ui.menu = true; ui.menuFresh = true; if (tab) ui.menuTab = tab; ui.menuFocus = 0; net.menuKey = ""; menuEl.classList.add("open"); hintEl.style.opacity = 0; ui.hinted = true; renderAgain(); }
   function closeMenu() { ui.menu = false; ui.swallow = true; menuEl.classList.remove("open"); if (document.activeElement && menuEl.contains(document.activeElement)) document.activeElement.blur(); renderAgain(); }
   function toggleMenu(tab) { if (ui.menu && (!tab || tab === ui.menuTab)) closeMenu(); else openMenu(tab); }
   const PANELS = ["full", "compact", "hidden"];
@@ -4607,7 +4742,7 @@ function fightLogSummary(rows) {
       `<span>Sound</span><div>${B_("sound", yes(SND.on))} <span class="dim">touchpad / N</span></div>` +
       `<span>Soft right stick</span><div>${B_("soft", yes(ui.softRS[0]))} <span class="dim">D-pad up / V: a less sensitive sword</span></div>` +
       `<span>Slash trails</span><div>${B_("trails", yes(ui.trails))} <span class="dim">T</span></div>` +
-      `<span>Blades sliding</span><div>${B_("slidesnd", ui.slideSnd ? "&#10003; on" : "off")} <span class="dim">a steady "shhhiiing" while the blades slide on each other</span></div>` +
+      `<span>Blades sliding</span><div>${[["new", "grit and shing"], ["11.8", "11.8's shing only"], ["off", "off"]].map(([m, l]) => B_("slidesnd", (ui.slideSnd === m ? "&#10003; " : "") + l, { v: m })).join("")} <span class="dim">slow slides grate, fast ones sing</span></div>` +
       `<span>Steel sound</span><div>${CLASH_KEYS.map((c) => B_("clash", (ui.clash === c ? "&#10003; " : "") + (c === "off" ? "off" : CLASH[c].label), { v: c })).join("")}</div>` +
       `<span>Right panel</span><div>${PANELS.map((p) => B_("panel", (ui.panel === p ? "&#10003; " : "") + p, { v: p })).join("")}</div>` +
       `<span style="align-self: start; padding-top: 9px">Fight log</span><div>${[["online", "online games"], ["all", "every fight"], ["off", "off"]].map(([m, l]) => B_("logmode", (LOG.mode === m ? "&#10003; " : "") + l, { v: m })).join("")}` +
@@ -4617,12 +4752,12 @@ function fightLogSummary(rows) {
       `${LOG.note ? `<br><span class="ok">${esc(LOG.note)}</span>` : ""}${LOG.show && logN ? `<pre class="logsum">${esc(logSummary())}</pre>` : ""}</div>` +
       `</div>${host ? "" : '<div class="dim" style="margin-top:8px">Online as the guest, the opponent and slow motion are the host\'s.</div>'}`;
     const seen = pads().some((q) => q.sw2);
-    const sw2 = `<div class="sec">Switch 2 Pro Controller</div><div>${seen ? '<b class="ok">Connected.</b> ' : ""}Over a USB-C data cable, in Chrome or Edge: ` +
-      `${B_("sw2", "Connect Switch 2 Pro", { cls: seen ? "" : "big" })} and pick it in the browser's list (once; after that it wakes on its own). ` +
-      `<span class="dim">Bluetooth doesn't work in a browser. B, A, Y, X stand for Cross, Circle, Square, Triangle; L, R, ZL, ZR for L1, R1, L2, R2 ` +
-      `(ZL and ZR are on or off, no half press); &minus; for Create, + for Options, Capture for the touchpad, the stick clicks for L3 and R3.</span></div>` +
+    // Bench 11.9: folded away unless wanted (the Controls tab was crowded); it opens itself once a Switch 2 is seen.
+    const sw2 = `<details class="sw2" id="sw2det"${ui.sw2Open || (SW2.status && !seen) ? " open" : ""}><summary>Switch 2 Pro Controller${seen ? ' <b class="ok">connected</b>' : ""}</summary>` +
+      `<div>Over a USB-C data cable, in Chrome or Edge: ${B_("sw2", "Connect Switch 2 Pro")} and pick it in the browser's list (once; after that it wakes on its own). ` +
+      `<span class="dim">Bluetooth doesn't work in a browser. L, R, ZL, ZR are L1, R1, L2, R2 (ZL and ZR on or off); &minus; Create, + Options, Capture the touchpad.</span></div>` +
       (SW2.status ? `<div>${SW2.status}</div>` : "") +
-      `<div class="sec">Controller check</div><div id="sw2diag" class="dim mono">&hellip;</div>`;
+      `<details id="sw2diagdet"${ui.sw2DiagOpen ? " open" : ""}><summary>Controller check (what the page sees)</summary><div id="sw2diag" class="dim mono">&hellip;</div></details></details>`;
     return { play, online: on, settings, sw2 };
   }
   function menuRender() {
@@ -4638,7 +4773,7 @@ function fightLogSummary(rows) {
     for (const [id] of TABS) document.getElementById("pane-" + id).classList.toggle("on", id === ui.menuTab);
     const nt = document.getElementById("netcode"); if (nt) { nt.value = val; if (focused) nt.focus(); }
     document.getElementById("mstate").textContent = net.role ? "online: the fight goes on" : "paused";
-    document.getElementById("mfoot").innerHTML = "Options / Esc closes &middot; D-pad moves, Cross chooses, Circle closes &middot; mouse and keyboard work too";
+    document.getElementById("mfoot").innerHTML = "<b>L1 / R1</b> change tab &middot; D-pad or left stick moves &middot; Cross chooses &middot; Circle or Options closes &middot; mouse and keyboard work too";
     padFocus(0);
   }
   function menuAct(act, v) {
@@ -4660,8 +4795,8 @@ function fightLogSummary(rows) {
     else if (act === "trails") ui.trails = !ui.trails;
     else if (act === "sw2") sw2Connect();
     else if (act === "appinst") appInstall();
-    else if (act === "appdl") appDownload();
-    else if (act === "slidesnd") { ui.slideSnd = !ui.slideSnd; try { localStorage.setItem("kd.slidesnd", ui.slideSnd ? "on" : "off"); } catch (e) {} }
+    else if (act === "appdl") appDownload();   // (no button for it since bench 11.9)
+    else if (act === "slidesnd" && ["new", "11.8", "off"].includes(v)) { ui.slideSnd = v; try { localStorage.setItem("kd.slidesnd119", v); } catch (e) {} }
     else if (act === "logmode" && ["online", "all", "off"].includes(v)) { if (LOG.cur) logEnd(); LOG.mode = v; try { localStorage.setItem("kd.logmode", v); } catch (e) {} }
     else if (act === "logcopy") logCopy();
     else if (act === "logshow") LOG.show = !LOG.show;
@@ -4679,23 +4814,41 @@ function fightLogSummary(rows) {
     menuAct(b.getAttribute("data-act"), b.getAttribute("data-v"));
   });
   menuEl.addEventListener("keydown", (e) => { if (e.target.id === "netcode" && e.key === "Enter") netJoin(e.target.value); });
+  menuEl.addEventListener("toggle", (e) => { if (e.target.id === "sw2det") ui.sw2Open = e.target.open; else if (e.target.id === "sw2diagdet") { ui.sw2DiagOpen = e.target.open; SW2.diagT = 0; } }, true);
   // The pad in the menu: D-pad moves between the buttons, Cross presses, Circle or Options closes.
   const menuPadPrev = {};
   function padFocus(d) {
-    const items = [...menuEl.querySelectorAll(`#mtabs button, .pane.on button:not([disabled]), .pane.on input`)];
+    // Bench 11.9: the tabs are changed with L1 / R1, so the pad's focus stays in the tab's own contents (11.8 put it
+    // on the first tab, which drew a second border around Play). The selected tab keeps its own highlight.
+    const items = [...menuEl.querySelectorAll(`.pane.on button:not([disabled]), .pane.on input, .pane.on summary`)].filter((el) => el.offsetParent !== null || !("offsetParent" in el));
     if (!items.length) return;
     ui.menuFocus = clamp((ui.menuFocus || 0) + d, 0, items.length - 1);
-    items.forEach((el, i) => el.classList.toggle("pad", i === ui.menuFocus && ui.padMenu));
+    // (11.8 passed `undefined` here before the pad was first used, and classList.toggle(name, undefined) flips the class
+    // instead of clearing it: that drew the stray border on the Play tab.)
+    items.forEach((el, i) => el.classList.toggle("pad", !!(i === ui.menuFocus && ui.padMenu)));
+    for (const el of menuEl.querySelectorAll(".pad")) if (!items.includes(el)) el.classList.remove("pad");
     if (ui.padMenu && d) { const el = items[ui.menuFocus]; if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" }); }
     return items[ui.menuFocus];
   }
+  function menuTabStep(d) {
+    const ids = TABS.map(([id]) => id), k = ids.indexOf(ui.menuTab);
+    ui.menuTab = ids[(k + d + ids.length) % ids.length]; ui.menuFocus = 0; net.menuKey = null; renderAgain();
+  }
+  const stickNav = { dir: 0, next: 0 };
   function menuPad(p) {
-    const now = {}; for (const n of [0, 1, 9, 12, 13, 14, 15]) now[n] = !!(p.buttons[n] && p.buttons[n].pressed);
+    const now = {}; for (const n of [0, 1, 4, 5, 9, 12, 13, 14, 15]) now[n] = !!(p.buttons[n] && p.buttons[n].pressed);
+    // The left stick moves like the D-pad: once when pushed, then repeating while held.
+    const ax = p.axes || [], sy = ax[1] || 0, sx = ax[0] || 0, sd = Math.abs(sy) > 0.6 ? Math.sign(sy) : Math.abs(sx) > 0.6 ? Math.sign(sx) : 0, tNow = performance.now();
+    let stickStep = 0;
+    if (sd !== stickNav.dir) { stickNav.dir = sd; stickNav.next = tNow + 380; stickStep = sd; } else if (sd && tNow > stickNav.next) { stickNav.next = tNow + 140; stickStep = sd; }
     if (ui.menuFresh) { ui.menuFresh = false; Object.assign(menuPadPrev, now); return; }   // the press that opened it is not a press in it
     const pr = (n) => now[n] && !menuPadPrev[n];
+    if (pr(4)) menuTabStep(-1);
+    if (pr(5)) menuTabStep(1);
+    if (stickStep) { ui.padMenu = true; padFocus(stickStep); }
     if (pr(12) || pr(14)) { ui.padMenu = true; padFocus(-1); }
     if (pr(13) || pr(15)) { ui.padMenu = true; padFocus(1); }
-    if (pr(0)) { ui.padMenu = true; const el = padFocus(0); if (el && el.tagName === "BUTTON") el.click(); else if (el && el.tagName === "INPUT") el.focus(); }
+    if (pr(0)) { ui.padMenu = true; const el = padFocus(0); if (el && (el.tagName === "BUTTON" || el.tagName === "SUMMARY")) el.click(); else if (el && el.tagName === "INPUT") el.focus(); }
     if (pr(1) || pr(9)) closeMenu();
     Object.assign(menuPadPrev, now);
   }
@@ -4727,7 +4880,8 @@ function fightLogSummary(rows) {
     const dtF = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     info = gather(dtF);
     if (slowMo > 0 && hitStop <= 0) slowMo -= dtF;
-    const pausedByMenu = ui.menu && !net.role;   // alone, the menu pauses the fight; online it goes on
+    if (ui.title) titlePads();
+    const pausedByMenu = (ui.menu && !net.role) || (ui.title && !net.role);   // alone, the menu (or the title) pauses the fight; online it goes on
     if (net.role === "guest") { if (hitStop > 0) hitStop -= dtF; netGuestFrame(dtF, now, info.inputs[0]); }
     else if (pausedByMenu) acc = 0;
     else if (hitStop > 0) hitStop -= dtF;
@@ -4771,6 +4925,7 @@ function fightLogSummary(rows) {
   requestAnimationFrame(frame);
   sw2Init();
   window.__bench = { get world() { return world; }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
+    titleStart, get title() { return ui.title; },
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
     stepWith(a, n, mode) { for (let k = 0; k < n; k++) { step(world, [a, typeof mode === "object" ? mode : dummyInput(world, 1, mode || "hold")], P.dt); sampleTrails(); takeEvents(); } },
     place(gap) { const sh = gap / 2 - P.startGap / 2; world.f[0].p = [0, gap / 2]; world.f[1].p = [0, -gap / 2]; world.f[0].feet.forEach((ft) => (ft.p[1] += sh)); world.f[1].feet.forEach((ft) => (ft.p[1] -= sh)); } };
