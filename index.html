@@ -37,6 +37,8 @@
   #banner0 { left: 2%; } #banner1 { right: 2%; text-align: right; }
   .banner.hard { color: #ffb070; } .banner.soft { color: #a9d4ff; font-size: clamp(15px, 1.7vw, 22px); } .banner.feint { color: #c9a6ff; } .banner.mid { color: #f0e0c0; font-size: clamp(16px, 2vw, 26px); }
   #toast { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); padding: 7px 14px; font-size: 14px; opacity: 0; transition: opacity 0.25s; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  #menubtn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); pointer-events: auto; padding: 4px 12px; font: inherit; font-size: 13px; color: #efe7da; background: rgba(20,17,14,0.55); border: 1px solid rgba(239,231,218,0.25); border-radius: 6px; cursor: pointer; opacity: 0.75; }
+  #menubtn:hover { opacity: 1; }
   #hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 14px; font-size: 13.5px; white-space: nowrap; transition: opacity 0.6s; }
   @media (max-height: 560px) { #map, #body { display: none; } }
   @media (max-width: 760px) { #trace { display: none; } }
@@ -58,6 +60,7 @@
   #menu button.pad, #menu input.pad { outline: 2px solid #f0c896; outline-offset: 2px; }
   #menu input { font: inherit; font-size: 16px; width: 90px; color: #efe7da; background: rgba(0,0,0,0.35); border: 1px solid rgba(239,231,218,0.3); border-radius: 5px; padding: 4px 8px; text-transform: lowercase; letter-spacing: 0.1em; }
   #menu .dim { color: rgba(239,231,218,0.55); } #menu .ok { color: #b9d7a0; } #menu .warn { color: #f0b27a; }
+  #menu .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.5; word-break: break-all; }
   #menu .sec { margin-top: 14px; color: rgba(239,231,218,0.6); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
   #menu .set { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 4px 12px; align-items: center; }
   #menu .code { font-size: 34px; letter-spacing: 0.2em; color: #f6dcb4; }
@@ -120,7 +123,7 @@
 <div class="pane" id="pane-settings"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
-<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
+<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="prompt"></div><div id="toast" class="panel"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
 <script>
 // === SIM CORE START ===
 // Bench 05: two swordsmen, whole bodies, a sword with weight. A cut accelerates into its target and is
@@ -3404,8 +3407,11 @@ function netInputAt(pl, dtMs, nowMs) {
   }
   function toggleSound() { SND.on = !SND.on; if (SND.on) soundStart(); else soundMute(); say(`sound ${SND.on ? "on" : "off"}${SND.on && !SND.ctx ? " (click the page to start it)" : ""}`); }
   const keys = new Set(), edge = new Set();
-  addEventListener("keydown", (e) => { if (e.target && e.target.tagName === "INPUT" && e.code !== "Escape") return; if (e.code === "Tab" && !ui.menu) e.preventDefault(); if (!keys.has(e.code)) edge.add(e.code); keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
-  addEventListener("keyup", (e) => keys.delete(e.code));
+  // Some remote-control and on-screen keyboards send keys with no physical code (e.code ""): name them from e.key.
+  const KEY_CODES = { " ": "Space", Escape: "Escape", Esc: "Escape", Enter: "Enter", Tab: "Tab", Shift: "ShiftLeft", ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight" };
+  const codeOf = (e) => e.code || KEY_CODES[e.key] || (/^[a-z]$/i.test(e.key || "") ? "Key" + e.key.toUpperCase() : /^[0-9]$/.test(e.key || "") ? "Digit" + e.key : "");
+  addEventListener("keydown", (e0) => { const e = { code: codeOf(e0), target: e0.target, preventDefault: () => e0.preventDefault() }; if (!e.code) return; if (e.target && e.target.tagName === "INPUT" && e.code !== "Escape") return; if (e.code === "Tab" && !ui.menu) e.preventDefault(); if (!keys.has(e.code)) edge.add(e.code); keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener("keyup", (e) => keys.delete(codeOf(e)));
   addEventListener("blur", () => keys.clear());
 
   // ---- cameras. Side: square on to the line between them, you on the left, pulled back as they part.
@@ -3438,15 +3444,24 @@ function netInputAt(pl, dtMs, nowMs) {
 
   // ---- input
   const padPrev = [{}, {}];
-  function pads() { try { return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter((p) => p && p.connected && p.axes.length >= 4).map(sw2Pad); } catch (e) { return []; } }
+  function pads() {
+    let gp = [];
+    try { gp = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter((p) => p && p.connected && p.axes.length >= 4); } catch (e) { /* no Gamepad API */ }
+    const hid = sw2HidPads();   // a Switch 2 Pro read directly (WebHID) comes first, and its Gamepad API copy is dropped
+    if (hid.length) gp = gp.filter((p) => !isSw2Id(p.id) && !/pro controller|nintendo/i.test(p.id || ""));
+    return hid.concat(gp.map(sw2Pad));
+  }
 
   // ---- the Nintendo Switch 2 Pro Controller (bench 11.7). Over USB-C it sends nothing until it is woken: a
-  // handshake of vendor commands on its USB interface 1, sent here with WebUSB (Chrome and Edge). After that the
-  // browser sees it as a plain HID pad (mapping "", 21 buttons, axes [LX, LY, -, RX, -, RY], +Y up, full tilt
-  // about 0.8, a small offset at rest), which sw2Pad turns into the standard layout the rest of the page reads.
+  // handshake of vendor commands on its USB interface 1, sent here with WebUSB (Chrome and Edge). After that it
+  // streams reports on its HID interface 0. Two ways in, so it works whatever the browser's gamepad layer makes of it:
+  //  - WebHID (preferred): the page reads those reports itself (the Pro report, 0x09: buttons in bytes 3-5, the
+  //    sticks as 12-bit values in bytes 6-11) and builds a standard pad from them (sw2HidPads).
+  //  - the Gamepad API: the browser may show it as a plain HID pad (mapping "", 21 buttons, axes [LX, LY, -, RX, -,
+  //    RY], +Y up, full tilt about 0.8), which sw2Pad turns into the standard layout. Used only without WebHID.
   // The command bytes and the button order are from SDL's Switch 2 driver (zlib licence, contributed by Valve).
   // Bluetooth is not covered: the pad pairs over its own BLE protocol, which browsers can't speak.
-  const SW2 = { vendorId: 0x057e, productId: 0x2069, status: "", centre: {}, woken: new Set() };
+  const SW2 = { vendorId: 0x057e, productId: 0x2069, status: "", centre: {}, woken: new Set(), usbErr: "", hid: new Map(), hidErr: "", diagT: 0 };
   const SW2_WAKE = [
     [0x07, 0x91, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00],
     [0x0c, 0x91, 0x00, 0x02, 0x00, 0x04, 0x00, 0x00, 0x27, 0x00, 0x00, 0x00],   // which features report
@@ -3462,7 +3477,41 @@ function netInputAt(pl, dtMs, nowMs) {
   // Raw button i -> standard button: B A Y X (bottom, right, left, top), R, ZR, +, R3, D-pad down right left up,
   // L, ZL, -, L3, Home, Capture (GR, GL and C are left out).
   const SW2_BUTTONS = [0, 1, 2, 3, 5, 7, 9, 11, 13, 15, 14, 12, 4, 6, 8, 10, 16, 17];
-  const isSw2 = (p) => p.mapping !== "standard" && /\b0?57e\b/i.test(p.id) && /\b2069\b/.test(p.id);
+  const isSw2Id = (id) => /0?57e/i.test(id || "") && /2069/.test(id || "");
+  const isSw2 = (p) => p.mapping !== "standard" && isSw2Id(p.id);
+  // One report from the HID interface into a standard pad. b: the report with its id first (as SDL reads it).
+  function sw2Report(st, b) {
+    if (b.length < 12 || b[0] !== 0x09) { st.other = (st.other || 0) + 1; return; }
+    const bits = b[3] | (b[4] << 8) | (b[5] << 16);
+    const lx = b[6] | ((b[7] & 0x0f) << 8), ly = (b[7] >> 4) | (b[8] << 4), rx = b[9] | ((b[10] & 0x0f) << 8), ry = (b[10] >> 4) | (b[11] << 4);
+    const ax = [lx, ly, rx, ry];
+    if (!st.centre && ax.every((a) => Math.abs(a - 2048) < 400)) {   // the rest position: two still readings near the middle
+      if (st.last && ax.every((a, i) => Math.abs(a - st.last[i]) < 24)) st.centre = ax.slice();
+      st.last = ax.slice();
+    }
+    const z = st.centre || [2048, 2048, 2048, 2048], n = (i, sgn) => clamp(sgn * (ax[i] - z[i]) / 1600, -1, 1);
+    const buttons = Array.from({ length: 18 }, () => ({ pressed: false, value: 0 }));
+    SW2_BUTTONS.forEach((std, i) => { if ((bits >> i) & 1) buttons[std] = { pressed: true, value: 1 }; });
+    st.pad = { id: "Switch 2 Pro Controller (WebHID)", index: -1, connected: true, mapping: "standard", sw2: true, hid: true, axes: [n(0, 1), n(1, -1), n(2, 1), n(3, -1)], buttons };
+    st.n++; st.t = performance.now(); st.bytes = b.slice(0, 16);
+  }
+  function sw2HidPads() { const out = []; for (const st of SW2.hid.values()) if (st.pad && performance.now() - st.t < 1500) out.push(st.pad); return out; }
+  async function sw2HidOpen(dev) {
+    if (SW2.hid.has(dev)) return;
+    const st = { n: 0, t: 0, pad: null, centre: null, last: null };
+    SW2.hid.set(dev, st);
+    try {
+      if (!dev.opened) await dev.open();
+      dev.addEventListener("inputreport", (e) => {
+        const v = e.data, b = new Array(v.byteLength + (e.reportId ? 1 : 0));
+        let k = 0; if (e.reportId) b[k++] = e.reportId;
+        for (let i = 0; i < v.byteLength; i++) b[k++] = v.getUint8(i);
+        sw2Report(st, b);
+      });
+      SW2.hidErr = "";
+    } catch (e) { SW2.hid.delete(dev); SW2.hidErr = String(e && e.message || e).slice(0, 140); }
+    renderAgainMenu();
+  }
   function sw2Pad(p) {
     if (!isSw2(p)) return p;
     const raw = (i) => (Number.isFinite(p.axes[i]) ? p.axes[i] : 0), ax = [raw(0), raw(1), raw(3), raw(5)];
@@ -3493,32 +3542,76 @@ function netInputAt(pl, dtMs, nowMs) {
         if (r.status !== "ok") throw new Error("a command was refused (" + r.status + ")");
         if (inn) await Promise.race([dev.transferIn(inn.endpointNumber, 64).catch(() => null), new Promise((res) => setTimeout(res, 60))]);   // its reply, if any
       }
-      SW2.woken.add(dev);
+      SW2.woken.add(dev); SW2.usbErr = "";
       SW2.status = '<b class="ok">Switch 2 Pro Controller woken</b>: press a button on it.';
     } catch (e) {
-      const m = String(e && e.message || e);
+      const m = String(e && e.message || e); SW2.usbErr = m.slice(0, 140);
       SW2.status = `<span class="warn">Couldn't wake it: ${esc(m.slice(0, 140))}.</span> ` +
         (/claim|access|security|denied|busy/i.test(m) ? "On Windows, Steam may have it (close Steam), or interface 1 needs the WinUSB driver (Zadig: List All Devices, the Pro Controller's Interface 1, WinUSB)." : "Unplug it, plug it in again and press Connect.");
     }
     renderAgainMenu();
   }
+  // Connect: wake it over WebUSB, then let the page read it over WebHID. Each asks the browser once; after that
+  // both happen on their own. A browser may want a fresh click for the second question: then Connect asks again.
   async function sw2Connect() {
-    if (!navigator.usb) { SW2.status = '<span class="warn">This browser has no WebUSB: use Chrome or Edge on a computer.</span>'; renderAgainMenu(); return; }
-    try { const dev = await navigator.usb.requestDevice({ filters: [{ vendorId: SW2.vendorId, productId: SW2.productId }] }); await sw2Wake(dev); }
-    catch (e) {
-      const m = String(e && e.message || e);
-      SW2.status = /No device selected/i.test(m) ? "No controller chosen." : /gesture|activation/i.test(m) ? "The browser wants a click for this: press Connect with the mouse (or Enter)." : `<span class="warn">${esc(m.slice(0, 140))}</span>`;
+    const filters = [{ vendorId: SW2.vendorId, productId: SW2.productId }];
+    const msg = (e) => String(e && e.message || e);
+    if (!navigator.usb && !navigator.hid) { SW2.status = '<span class="warn">This browser can\'t reach USB devices: use Chrome or Edge on a computer.</span>'; renderAgainMenu(); return; }
+    if (navigator.usb && !SW2.woken.size) {
+      try { const dev = await navigator.usb.requestDevice({ filters }); await sw2Wake(dev); }
+      catch (e) {
+        const m = msg(e); SW2.usbErr = m.slice(0, 140);
+        SW2.status = /No device selected/i.test(m) ? "No controller chosen." : /gesture|activation/i.test(m) ? "The browser wants a click for this: press Connect with the mouse." : `<span class="warn">${esc(m.slice(0, 140))}</span>`;
+        renderAgainMenu(); if (/No device selected/i.test(m)) return;
+      }
+    }
+    if (navigator.hid && !sw2HidPads().length && !SW2.hid.size) {
+      try {
+        const ds = await navigator.hid.requestDevice({ filters });
+        if (!ds.length) { SW2.status = "Woken, but not chosen for reading: press Connect again and pick it."; renderAgainMenu(); return; }
+        for (const d of ds) await sw2HidOpen(d);
+        SW2.status = SW2.hidErr ? `<span class="warn">Couldn't read it: ${esc(SW2.hidErr)}</span>` : '<b class="ok">Switch 2 Pro Controller connected</b>: press a button on it.';
+      } catch (e) {
+        const m = msg(e);
+        SW2.status = /gesture|activation/i.test(m) ? "One more step: press <b>Connect Switch 2 Pro</b> again and pick it in the list (the browser asks once more, to let the page read it)." : `<span class="warn">Couldn't read it: ${esc(m.slice(0, 140))}</span>`;
+      }
       renderAgainMenu();
     }
   }
-  function sw2Init() {   // a controller allowed before is woken on load and whenever it is plugged in
-    if (!navigator.usb) return;
+  function sw2Init() {   // a controller allowed before is woken and read on load and whenever it is plugged in
     const mine = (d) => d.vendorId === SW2.vendorId && d.productId === SW2.productId;
+    if (navigator.hid) try {
+      navigator.hid.getDevices().then((ds) => ds.filter(mine).forEach(sw2HidOpen)).catch(() => {});
+      navigator.hid.addEventListener("connect", (e) => { if (mine(e.device)) sw2HidOpen(e.device); });
+      navigator.hid.addEventListener("disconnect", (e) => { SW2.hid.delete(e.device); });
+    } catch (e) { /* WebHID unavailable here */ }
+    if (!navigator.usb) return;
     try {
       navigator.usb.getDevices().then((ds) => ds.filter(mine).forEach(sw2Wake)).catch(() => {});
       navigator.usb.addEventListener("connect", (e) => { if (mine(e.device)) sw2Wake(e.device); });
       navigator.usb.addEventListener("disconnect", (e) => { if (SW2.woken.delete(e.device)) { SW2.status = "Switch 2 Pro Controller unplugged."; renderAgainMenu(); } });
     } catch (e) { /* WebUSB unavailable here */ }
+  }
+  // What the page sees of every controller, live in the Controls tab: for finding out why a pad doesn't work.
+  function sw2Diag(now) {
+    if (!ui.menu || ui.menuTab !== "controls" || now - SW2.diagT < 120) return;
+    SW2.diagT = now;
+    const el = document.getElementById("sw2diag"); if (!el) return;
+    const f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : String(x)), hex = (a) => (a || []).map((x) => x.toString(16).padStart(2, "0")).join(" ");
+    const L = [];
+    L.push(`WebUSB (wake): ${navigator.usb ? (SW2.woken.size ? "woken" : "not woken") : "not in this browser"}${SW2.usbErr ? " | " + esc(SW2.usbErr) : ""}`);
+    let hs = navigator.hid ? (SW2.hid.size ? "" : "not connected") : "not in this browser";
+    for (const st of SW2.hid.values()) hs += `open, ${st.n} reports${st.other ? `, ${st.other} of another kind` : ""}${st.n ? `, last ${Math.round(now - st.t)} ms ago: ${hex(st.bytes)}` : ""}`;
+    L.push(`WebHID (read): ${esc(hs)}${SW2.hidErr ? " | " + esc(SW2.hidErr) : ""}`);
+    let gp = []; try { gp = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean); } catch (e) { /* none */ }
+    if (!gp.length) L.push("Gamepad API: no pads (press a button on one)");
+    for (const p of gp) {
+      const on = p.buttons.map((b, i) => (b.pressed ? i : -1)).filter((i) => i >= 0);
+      L.push(`Gamepad API ${p.index}: ${esc(String(p.id).slice(0, 60))} | mapping "${esc(p.mapping)}" | ${p.buttons.length} buttons, ${p.axes.length} axes | pressed [${on.join(",")}] | axes ${p.axes.map(f2).join(" ")}`);
+    }
+    const used = pads()[0];
+    L.push(`The fight reads: ${used ? esc(String(used.id).slice(0, 60)) + ` | sticks ${used.axes.map(f2).join(" ")} | pressed [${used.buttons.map((b, i) => (b.pressed ? i : -1)).filter((i) => i >= 0).join(",")}]` : "no pad (keyboard)"}`);
+    el.innerHTML = L.join("<br>");
   }
   function renderAgainMenu() { if (net) net.menuKey = null; if (typeof renderAgain === "function") renderAgain(); }
   function stick(x, y, soft) {
@@ -4173,6 +4266,8 @@ function netInputAt(pl, dtMs, nowMs) {
   // the fight goes on behind it (and your fighter stands still while you are in it). The pad works it too.
   const menuEl = document.getElementById("menu"), TABS = [["play", "Play"], ["online", "Online"], ["controls", "Controls"], ["strokes", "How strokes work"], ["settings", "Settings"]];
   const hintEl = document.getElementById("hint");
+  { const mb = document.getElementById("menubtn");   // the menu for the mouse; it never keeps focus, so Space stays tame
+    if (mb) { mb.tabIndex = -1; mb.addEventListener("mousedown", (e) => e.preventDefault()); mb.addEventListener("click", () => { mb.blur(); toggleMenu(); }); } }
   function openMenu(tab) { ui.menu = true; ui.menuFresh = true; if (tab) ui.menuTab = tab; ui.menuFocus = 0; net.menuKey = ""; menuEl.classList.add("open"); hintEl.style.opacity = 0; ui.hinted = true; renderAgain(); }
   function closeMenu() { ui.menu = false; ui.swallow = true; menuEl.classList.remove("open"); if (document.activeElement && menuEl.contains(document.activeElement)) document.activeElement.blur(); renderAgain(); }
   function toggleMenu(tab) { if (ui.menu && (!tab || tab === ui.menuTab)) closeMenu(); else openMenu(tab); }
@@ -4228,7 +4323,8 @@ function netInputAt(pl, dtMs, nowMs) {
       `${B_("sw2", "Connect Switch 2 Pro", { cls: seen ? "" : "big" })} and pick it in the browser's list (once; after that it wakes on its own). ` +
       `<span class="dim">Bluetooth doesn't work in a browser. B, A, Y, X stand for Cross, Circle, Square, Triangle; L, R, ZL, ZR for L1, R1, L2, R2 ` +
       `(ZL and ZR are on or off, no half press); &minus; for Create, + for Options, Capture for the touchpad, the stick clicks for L3 and R3.</span></div>` +
-      (SW2.status ? `<div>${SW2.status}</div>` : "");
+      (SW2.status ? `<div>${SW2.status}</div>` : "") +
+      `<div class="sec">Controller check</div><div id="sw2diag" class="dim mono">&hellip;</div>`;
     return { play, online: on, settings, sw2 };
   }
   function menuRender() {
@@ -4318,6 +4414,7 @@ function netInputAt(pl, dtMs, nowMs) {
     if (errN && now - errT > 4000) { err.style.display = "none"; errN = 0; errT = -1e9; }
   }
   function frameBody(now) {
+    sw2Diag(now);
     const dtF = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     info = gather(dtF);
     if (slowMo > 0 && hitStop <= 0) slowMo -= dtF;
@@ -4363,7 +4460,7 @@ function netInputAt(pl, dtMs, nowMs) {
   updateCamera(true);
   requestAnimationFrame(frame);
   sw2Init();
-  window.__bench = { get world() { return world; }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads },
+  window.__bench = { get world() { return world; }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     stepWith(a, n, mode) { for (let k = 0; k < n; k++) { step(world, [a, typeof mode === "object" ? mode : dummyInput(world, 1, mode || "hold")], P.dt); sampleTrails(); takeEvents(); } },
     place(gap) { const sh = gap / 2 - P.startGap / 2; world.f[0].p = [0, gap / 2]; world.f[1].p = [0, -gap / 2]; world.f[0].feet.forEach((ft) => (ft.p[1] += sh)); world.f[1].feet.forEach((ft) => (ft.p[1] -= sh)); } };
 })();
