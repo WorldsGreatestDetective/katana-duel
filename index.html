@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 11.91</title>
+<title>Katana duel, bench 12</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -134,10 +134,10 @@
   <div class="sub">a duel of katana</div>
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
-  <div class="tfoot">bench 11.91 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 12 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 11.91 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 12 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -158,7 +158,7 @@
 <div class="ctl"><div class="keys"><kbd>L3</kbd><span class="kb">Q</span></div><div>Ayumi-ashi: change the lead foot.</div></div>
 </div>
 <div class="ctlgroup"><div class="sec">Close quarters</div>
-<div class="ctl"><div class="keys"><kbd>&#9675;</kbd><span class="kb">E</span></div><div>Tap: a kick (mae-geri). With the left stick to a side: sweep a foot. Hold near their hands: take the wrist. Without a sword, hold it near yours to pick it up.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#9675;</kbd><span class="kb">E</span></div><div>Tap: a kick (mae-geri), to the body at about 1.5 m. With the left stick forward: a stepping kick, to about 1.9 m. With the stick to a side: sweep a foot. Hold near their hands: take the wrist. Without a sword, hold it near yours to pick it up.</div></div>
 <div class="ctl"><div class="keys"><kbd>bound</kbd><span class="kb"></span></div><div>Blades crossed at the guards (tsubazeriai): left stick forward pushes, give way and they fall in; the right stick well out cuts from the bind.</div></div>
 <div class="ctl"><div class="keys"><kbd>edge at neck</kbd><span class="kb"></span></div><div>Draw it along its length (step back) to finish. A fighter knocked down can't step or cut.</div></div>
 </div>
@@ -260,7 +260,11 @@ const P = {
   // --- Footwork. The left stick sets a target velocity in the fighter's frame.
   moveSpeed: { fwd: 1.7, back: 1.4, side: 1.3 }, moveAccel: 9, moveBrake: 14,
   yawRate: 7, yawGain: 12, minSeparation: 0.55, ringRadius: 6.5,
-  step: { trigger: 0.07, minDur: 0.13, maxDur: 0.28, lift: 0.018, liftSwitch: 0.06, follow: 0.4 },
+  step: { trigger: 0.07, minDur: 0.13, maxDur: 0.28, lift: 0.035, liftSwitch: 0.08, follow: 0.4, heelPeel: 0.55 },   // bench 12: the foot lifts, heel first (was 0.018, no peel)
+  // Bench 12: a living body. A step carries the hips: the weight goes over the standing foot (sway), the hip on the
+  // stepping side leads (yaw) and drops a little (roll), the shoulders turn back against it (counter) so the chest
+  // stays square, and the body settles as the foot lands (landDip, m/s into the hips' spring per 0.25 m of step).
+  living: { sway: 0.22, swayMax: 0.035, yaw: 0.3, yawMax: 0.09, counter: 0.8, roll: 0.05, landDip: 0.45, landLean: 0.5 },
   tame: { build: 0.45, dip: 0.05 },                  // s to full, m of pelvis drop
   lunge: { base: 1.8, extra: 1.5, dur: 0.18, lift: 0.11 },   // fumikomi: m/s, m/s at full tame, s, m of lead-foot lift
   // --- Sword. Dimensions of a typical katana.
@@ -606,19 +610,40 @@ function ik(S, H, l1, l2, hint) {                    // two-bone: joint position
   const perp = V.norm(V.sub(hint, V.scale(u, V.dot(hint, u))));
   return { joint: V.add(V.add(S, V.scale(u, a)), V.scale(perp, h)), end: V.add(S, V.scale(u, L)), short: Math.max(0, L0 - (l1 + l2)) };
 }
+// Bench 12: what a step does to the hips. The weight goes over the standing foot, the hip on the stepping side leads
+// and drops a little; the shoulders turn back against it (pose()). From the feet's swings, so it is part of the state.
+function gaitOffsets(f) {
+  const L = P.living, right = [Math.cos(f.yaw), -Math.sin(f.yaw)], fwd = [-Math.sin(f.yaw), -Math.cos(f.yaw)];
+  const g = { sway: [0, 0], yaw: 0, roll: 0 };
+  for (let i = 0; i < 2; i++) {
+    const sw = f.feet[i].swing;
+    if (!sw || sw.cq) continue;
+    const s = Math.sin(Math.PI * clamp(sw.t / sw.dur, 0, 1)), side = i ? 1 : -1, sup = f.feet[1 - i].p;
+    const lat = (sup[0] - f.p[0]) * right[0] + (sup[1] - f.p[1]) * right[1], sw2 = clamp(L.sway * lat, -L.swayMax, L.swayMax) * s;
+    g.sway[0] += right[0] * sw2; g.sway[1] += right[1] * sw2;
+    const ahead = (sw.to[0] - sw.from[0]) * fwd[0] + (sw.to[1] - sw.from[1]) * fwd[1];
+    g.yaw += side * clamp(L.yaw * ahead, -L.yawMax, L.yawMax) * s;
+    g.roll -= side * L.roll * s;
+  }
+  return g;
+}
 function pose(f) {                                   // world positions and frames of everything drawn and every hit volume
   if (f.netPose) return f.netPose;                   // bench 11.5: a guest's page draws the pose its host sent (never set in the sim)
   const B = P.body, S = P.sword, bd = f.bd, sp = swordPoseAt(f, f.s);
   const yawW = f.yaw;
+  // Bench 12: a kick poses its leg and moves the body behind it; a step moves the hips (gaitOffsets).
+  const kk = f.kick && f.kick.kind === "kick" ? f.kick : null, kph = kk ? kickPhase(kk) : null, kb = kph ? kickBody(kph) : { shift: 0, lean: 0, rise: 0 };
+  const gait = gaitOffsets(f);
   // Pelvis: turned by hanmi, sunk by drop and tame, never higher than the legs allow.
-  const pelvisYaw = yawW + bd.hanmi, qPelvis = yawQ(pelvisYaw);
-  const pelvisXZ = toWorld(f, [0, 0, 0.05 * bd.lean - bd.shift]);   // weight forward over the lead foot in a committed cut
-  let pelvisY = B.pelvisY - bd.drop;
+  const pelvisYaw = yawW + bd.hanmi + gait.yaw, qPelvis = Q.mul(yawQ(pelvisYaw), Q.axis([0, 0, 1], gait.roll));
+  const pelvisXZ = V.add(toWorld(f, [0, 0, 0.05 * bd.lean - bd.shift - kb.shift]), [gait.sway[0], 0, gait.sway[1]]);   // weight forward over the lead foot in a committed cut
+  let pelvisY = B.pelvisY - bd.drop + kb.rise;
   const ankles = f.feet.map((ft) => [ft.p[0], B.ankleY + B.heelRaise * ft.heel + (ft.swing ? ft.swing.h : 0), ft.p[1]]);
   const hipOff = [-B.hipX, B.hipX].map((x) => Q.rot(qPelvis, [x, -B.hipDown, 0]));
   // A foot far behind does not drag the body down: the hips sink at most 5 cm and the trailing foot rises instead.
   let need = pelvisY;
   for (let i = 0; i < 2; i++) {
+    if (kk && kk.foot === i && kph.up > 0.5) continue;   // a kicking leg is off the ground
     const hip = V.add([pelvisXZ[0], 0, pelvisXZ[2]], hipOff[i]), hd = Math.hypot(hip[0] - ankles[i][0], hip[2] - ankles[i][2]);
     const L = B.thigh + B.shin - 0.01;
     if (hd < L) need = Math.min(need, ankles[i][1] + Math.sqrt(L * L - hd * hd) + B.hipDown);
@@ -626,7 +651,7 @@ function pose(f) {                                   // world positions and fram
   pelvisY = Math.max(need, pelvisY - 0.05);
   const pelvis = [pelvisXZ[0], pelvisY, pelvisXZ[2]];
   // Chest: twisted over the hips and leaning forward.
-  const qChest = Q.mul(yawQ(pelvisYaw + bd.twist), Q.axis([1, 0, 0], -bd.lean));
+  const qChest = Q.mul(yawQ(pelvisYaw + bd.twist - P.living.counter * gait.yaw), Q.axis([1, 0, 0], -(bd.lean - kb.lean)));
   const neckBase = V.add(pelvis, Q.rot(qChest, [0, B.spine, 0]));
   // Sword and hands in the world.
   const qSword = Q.mul(yawQ(yawW), sp.q), tsuba = toWorld(f, sp.tsuba);
@@ -666,14 +691,31 @@ function pose(f) {                                   // world positions and fram
   const leg = [0, 1].map((i) => {
     const ft = f.feet[i], hip = V.add(pelvis, hipOff[i]), fwd = [-Math.sin(ft.yaw), 0, -Math.cos(ft.yaw)];
     const side = i ? 1 : -1, right = [Math.cos(ft.yaw), 0, -Math.sin(ft.yaw)];
+    if (kk && kk.foot === i) return kickLeg(f, kph, hip, ankles[i], ft, V.madd(fwd, right, side * 0.15));
     const r = ik(hip, ankles[i], B.thigh, B.shin, V.madd(fwd, right, side * 0.15));
-    return { hip, knee: r.joint, ankle: r.end, footYaw: ft.yaw, footPitch: ft.heel * 0.42 - (ft.swing ? ft.swing.toeUp : 0), planted: !ft.swing };
+    const pitch = ft.heel * 0.42 - (ft.swing ? ft.swing.toeUp : 0), pivot = kk ? -side * P.cq.kick.pivot * kph.up : 0;   // the standing heel turns as the hips go in
+    const fy = ft.yaw + pivot, fd = [-Math.sin(fy) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(fy) * Math.cos(pitch)];
+    return { hip, knee: r.joint, ankle: r.end, ball: V.add(r.end, V.add(V.scale(fd, 0.13), [0, -0.05, 0])), footYaw: fy, footPitch: pitch, planted: !ft.swing };
   });
   return {
     root: [f.p[0], 0, f.p[1]], pelvis, qPelvis, neckBase, qChest, neckTop, head, qHead, arm, leg,
     sword: f.noSword ? droppedSword(f, S) : { tsuba, q: qSword, tip: along(S.nagasa), kashira: along(-S.tsuka), blade: Q.rot(qSword, [0, 1, 0]), edge: Q.rot(qSword, [1, 0, 0]), omote: Q.rot(qSword, [0, 0, -1]) },
     reachShort: Math.max(arm[0].short, arm[1].short)
   };
+}
+// Bench 12: the kicking leg. Off the ground it is set by two angles in the plane of the kick (the thigh from
+// hanging, the knee's bend), chambered to extended; going up and coming down, the ankle is eased between the ground
+// and the chamber and the knee solved. The foot flexes back as the shin comes up, so the ball of the foot leads.
+function kickLeg(f, ph, hip, ground, ft, hint) {
+  const B = P.body, K = P.cq.kick, fwd = [-Math.sin(f.yaw), 0, -Math.cos(f.yaw)], up = [0, 1, 0];
+  const dirAt = (a) => V.add(V.scale(fwd, Math.sin(a)), V.scale(up, -Math.cos(a)));
+  const th = lerp(K.thighC, K.thighE, ph.ext) * DEG, bend = lerp(K.kneeC, K.kneeE, ph.ext) * DEG;
+  let knee = V.add(hip, V.scale(dirAt(th), B.thigh)), ankle = V.add(knee, V.scale(dirAt(th - bend), B.shin));
+  if (ph.up < 1) { const r = ik(hip, V.lerp(ground, ankle, ph.up), B.thigh, B.shin, V.lerp(hint, fwd, ph.up)); knee = r.joint; ankle = r.end; }
+  const shinA = Math.atan2(V.dot(V.sub(ankle, knee), fwd), -V.dot(V.sub(ankle, knee), up));   // the shin from hanging, forward +
+  const elev = ph.up * 0.9 * shinA + (1 - ph.up) * -(ft.heel * 0.42), fd = V.add(V.scale(fwd, Math.cos(elev)), V.scale(up, Math.sin(elev)));
+  const sole = V.add(V.scale(fwd, Math.sin(elev)), V.scale(up, -Math.cos(elev)));
+  return { hip, knee, ankle, ball: V.add(ankle, V.add(V.scale(fd, 0.12), V.scale(sole, 0.06))), footYaw: ft.yaw + wrap(f.yaw - ft.yaw) * ph.up, footPitch: -elev, planted: false };
 }
 function hitVolumes(f, ps) {                         // capsules [a, b, radius, region]
   const up = (p, d) => V.add(p, Q.rot(ps.qChest, [0, d, 0]));
@@ -1046,13 +1088,22 @@ function feetStep(f, w, dt) {
     sw.h = sw.lift * Math.sin(Math.PI * Math.min(1, u * (sw.stamp ? 1.15 : 1)));
     sw.toeUp = sw.stamp ? 0.25 * Math.sin(Math.PI * u) : 0;
     ft.heel = lerp(sw.heel0, tg[i].heel, e);
-    if (sw.ext) {                                    // a kick or sweep: out to the target and back
+    if (!sw.ext && !sw.stamp) ft.heel += St.heelPeel * Math.sin(Math.PI * Math.min(1, u * 1.4)) * (1 - 0.5 * u);   // bench 12: heel first, then the toes leave
+    if (sw.cq === "kick") {                          // bench 12: the leg is in the air (posed by kickPhase); it lands in its place
+      ft.p = tg[i].p.slice(); ft.yaw = tg[i].yaw; sw.h = 0; sw.toeUp = 0; ft.heel = 0;
+    } else if (sw.ext) {                                    // a kick or sweep: out to the target and back
       const k = Math.sin(Math.PI * u), l = sw.lat ? -Math.sin(TAU * u) : 0;
       ft.p = [ft.p[0] + sw.ext[0] * k + (sw.lat ? sw.lat[0] * l : 0), ft.p[1] + sw.ext[1] * k + (sw.lat ? sw.lat[1] * l : 0)];
       sw.toeUp = sw.cq === "kick" ? 0.5 * k : 0; ft.heel = sw.cq === "kick" ? 0 : ft.heel;
     }
     if (u >= 1) {
       if (sw.stamp) { f.stampT = w.t; w.events.push({ id: ++w.nEvents, type: "stamp", t: w.t, by: w.f.indexOf(f) }); }
+      // Bench 12: the body settles onto the foot as it lands, and a step forward carries the chest on a little.
+      if (!sw.ext || sw.cq === "kick") {
+        const L = P.living, len = Math.hypot(sw.to[0] - sw.from[0], sw.to[1] - sw.from[1]), k = sw.stamp ? 1.6 : sw.cq === "kick" ? 1 : Math.min(1.2, len / 0.25);
+        const ahead = (sw.to[0] - sw.from[0]) * -Math.sin(f.yaw) + (sw.to[1] - sw.from[1]) * -Math.cos(f.yaw);
+        f.bdV.drop += L.landDip * k; f.bdV.lean += L.landLean * clamp(ahead / 0.25, -1, 1) * Math.min(1, k);
+      }
       ft.swing = null;
     }
   }
@@ -1507,7 +1558,7 @@ function bodyStep(f, dt) {
     t.lean -= 0.22 * Math.max(0, sb[2]); t.shift -= 0.09 * Math.max(0, sb[2]); t.twist += 0.3 * sb[0]; t.drop += 0.06 * mag;
   }
   if (f.down && !f.disabled) { t.drop = P.cq.down.drop; t.lean = P.cq.down.lean; t.twist *= 0.3; t.hanmi *= 0.5; t.shift = -0.05; }
-  if (f.kick && f.kick.kind === "kick") { const k = Math.sin(Math.PI * Math.min(1, f.kick.t / f.kick.dur)); t.lean -= 0.12 * k; t.shift += 0.08 * k; }   // hips into the kick, shoulders back
+  // (Bench 12: the kick's body is posed with its leg, from kickPhase, in pose().)
   if (f.disabled) { t.drop = 0.32; t.lean = 0.5; t.twist *= 0.3; t.shift = 0.05; }
   // Second-order: the body moves into a stance with a little follow, not in a straight snap.
   const w0 = TAU * 3.2, z = 0.8;
@@ -2059,7 +2110,14 @@ function onCentre(w, i) {
 P.cq = {
   tapMax: 0.18,                                      // Circle released sooner than this: a kick or sweep; held longer: a grab
   bind: { dist: 1.3, tsuba: 0.5, guards: 0.36, low: 0.9, high: 1.45, pose: [0.25, 0.4], free: 0.55, contact: 0.06, along: 0.3, hold: 0.8, move: 0.5, kuzushi: 0.9, stumble: 0.5, stumbleV: 1.3, release: 0.15, press: 0.1, cool: 0.5 },
-  kick: { dur: 0.42, lift: 0.8, reach: 0.95, tol: 0.09, push: 1.9, pushFor: 0.26, kuzushi: 0.4, stopKick: 0.25, self: 0.08, miss: 0.25, cool: 0.35 },
+  // Bench 12: mae-geri as a person kicks (Nathan's reference, 30 fps): the knee rises with the foot under it
+  // (chamber), the shin snaps out and the hips go in behind it (extend), a moment there (hold), the shin folds back
+  // (recoil) and the foot is set down. The standing foot drags in a little as the knee rises (slide). Thigh and knee angles in degrees: the thigh from hanging, the knee's bend.
+  // The ball of the foot strikes. Tapped with the left stick forward it is a stepping kick: the standing foot slides
+  // in under the body first (step.dist) while the knee comes up, for the sword's distance.
+  kick: { chamber: 0.12, extend: 0.1, hold: 0.07, recoil: 0.12, down: 0.17, thighC: 85, kneeC: 105, thighE: 92, kneeE: 6,
+    shift: 0.22, lean: 0.2, rise: 0.025, pivot: 0.6, tol: 0.07, push: 2.3, pushFor: 0.28, kuzushi: 0.42, stopKick: 0.25,
+    self: 0.08, miss: 0.25, cool: 0.35, slide: 0.12, step: { dist: 0.42, chamber: 0.22 } },
   sweep: { dur: 0.32, lift: 0.05, reach: 0.95, tol: 0.17, okKuzushi: 0.3, them: 0.12, fail: 0.35, down: 1.1 },
   grab: { reach: 0.74, blend: 0.1, max: 2.2, freedom: 0.15, tug: 0.3, tugCool: 0.28, tugPush: 0.7, throwAt: 0.35, recover: 0.35, breakT: 0.4,
     oneHand: 0.65, throwV: 1.6, resist: 0.5, withThem: 1.5, miss: 0.1, range: 1.3, slip: 1.4 },
@@ -2127,17 +2185,43 @@ function tugOrThrow(w, i, dirB) {
   f.kuzushi = clamp(f.kuzushi + 0.05, 0, 1);
   cqEvent(w, "tug", i, { gain, kuzushi: o.kuzushi });
 }
+// Bench 12: where a kick is. up: 0 on the ground to 1 chambered; ext: 0 chambered to 1 extended (no further than
+// where the foot met them).
+function kickPhase(kk) {
+  const K = P.cq.kick, t = kk.t, e1 = kk.chamber, e2 = e1 + K.extend, e3 = e2 + K.hold, e4 = e3 + K.recoil;
+  let up = 1, ext = 0;
+  if (t < e1) up = smooth(0, 1, t / e1);
+  else if (t < e2) ext = smooth(0, 1, (t - e1) / K.extend);
+  else if (t < e3) ext = 1;
+  else if (t < e4) ext = 1 - smooth(0, 1, (t - e3) / K.recoil);
+  else up = 1 - smooth(0, 1, (t - e4) / K.down);
+  if (kk.extMax !== undefined) ext = Math.min(ext, kk.extMax);
+  return { up, ext, striking: t >= e1 && t < e3 };
+}
+const kickDur = (chamber) => chamber + P.cq.kick.extend + P.cq.kick.hold + P.cq.kick.recoil + P.cq.kick.down;
+// The body behind the kick: the hips go in, the shoulders back, the body rises on the standing leg.
+function kickBody(ph) { const K = P.cq.kick; return { shift: K.shift * (0.3 * ph.up + 0.7 * ph.ext), lean: K.lean * (0.4 * ph.up + 0.6 * ph.ext), rise: K.rise * ph.up }; }
 // Circle tapped: the lead foot kicks straight out at the body, or with the left stick to a side sweeps across
 // at their nearest foot. The swing is the foot's own, out and back to where it was.
-function startFoot(w, i, side) {
+function startFoot(w, i, side, stepIn) {
   const f = w.f[i], o = w.f[1 - i], K = P.cq;
   if (f.kick || f.lunge || f.down || w.t - f.cq.footT < K.kick.cool) return;
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0, ft = f.feet[li];
   const fwd = [-Math.sin(f.yaw), -Math.cos(f.yaw)], right = [Math.cos(f.yaw), -Math.sin(f.yaw)];
   let ext, lift, dur;
-  if (!side) {
-    const reach = Math.min(K.kick.reach, Math.max(0.35, separation(w) - 0.12));
-    ext = [f.p[0] + fwd[0] * reach - ft.p[0], f.p[1] + fwd[1] * reach - ft.p[1]]; lift = K.kick.lift; dur = K.kick.dur;
+  if (!side) {   // bench 12: the leg is posed from kickPhase (core-b); the foot's swing only holds its place
+    const ch = stepIn ? K.kick.step.chamber : K.kick.chamber;
+    dur = kickDur(ch); ext = [0, 0]; lift = 0;
+    ft.swing = { from: ft.p.slice(), to: ft.p.slice(), yaw0: ft.yaw, yaw1: ft.yaw, t: 0, dur, lift, h: 0, toeUp: 0, heel0: ft.heel, stamp: false, ext, lat: null, cq: "kick" };
+    f.kick = { t: 0, foot: li, kind: "kick", hit: false, dur, chamber: ch, side: 0, stepIn: !!stepIn };
+    {                                              // the standing foot slides in under the body as the knee comes up
+      const dist = stepIn ? K.kick.step.dist : K.kick.slide, sp = dist / ch, sup = f.feet[1 - li];
+      f.lunge = { t: 0, v: [fwd[0] * sp, fwd[1] * sp], dur: ch, step: "kick" };
+      startStep(f, 1 - li, [sup.p[0] + fwd[0] * dist, sup.p[1] + fwd[1] * dist], sup.yaw, 0.012, dist, false, ch);
+    }
+    f.cq.footT = w.t; w.bind = null;
+    cqEvent(w, "kick-start", i, stepIn ? { stepIn: true } : undefined);
+    return;
   } else {
     let j = 0, bd = 1e9;
     for (let k = 0; k < 2; k++) { const dd = Math.hypot(o.feet[k].p[0] - ft.p[0], o.feet[k].p[1] - ft.p[1]); if (dd < bd) { bd = dd; j = k; } }
@@ -2178,7 +2262,8 @@ function cqPre(w, inp, dt) {
     else if (rel) {
       if (w.t - c.pressT < K.tapMax) {
         const ls = Math.abs(c.ls[0]) > Math.abs(m[0]) ? c.ls : m;
-        startFoot(w, i, Math.abs(ls[0]) > 0.55 ? (ls[0] > 0 ? 1 : -1) : 0);
+        const sd = Math.abs(ls[0]) > 0.55 ? (ls[0] > 0 ? 1 : -1) : 0;
+        startFoot(w, i, sd, !sd && Math.max(c.ls[1], m[1]) > 0.55);   // bench 12: stick forward, a stepping kick
       } else if (f.grab) releaseGrab(w, i, "let go");
     }
     c.inPrev = !!raw.close;
@@ -2298,18 +2383,20 @@ function cqAfter(w, inp, dt) {
           cqEvent(w, kk.kind + "-miss", i);
         }
         f.kick = null;
-      } else if (!kk.hit && u > 0.3 && u < 0.75 && w.round.state === "fight") {
-        const foot = [ft.p[0], P.body.ankleY + sw.h, ft.p[1]];
-        if (kk.kind === "kick") {
+      } else if (!kk.hit && kk.kind === "kick" && w.round.state === "fight") {
+        // Bench 12: the ball of the foot, from the ankle, while it goes out and holds there.
+        const ph = kickPhase(kk);
+        if (ph.striking && ph.ext > 0.4) {
+          const L = pose(f).leg[kk.foot], foot = L.ball;
           const vols = hitVolumes(o, pose(o));
           let region = null;
           for (const [a, b, r, reg] of vols) {                 // the body if the foot finds it, else a thigh
-            if (reg !== "torso" && reg !== "leg") continue;
-            const q = closestSegSeg(foot, foot, a, b);
+            if (reg !== "torso" && (reg !== "leg" || ph.ext < 0.95)) continue;   // a thigh only where the foot stops: rising, it clears it
+            const q = closestSegSeg(L.ankle, foot, a, b);
             if (q.dist < r + K.kick.tol && region !== "torso") region = reg;
           }
           if (region) {
-            kk.hit = true;
+            kk.hit = true; kk.extMax = ph.ext;               // the leg goes no further than where it met them
             const vin = -(o.v[0] * n[0] + o.v[1] * n[1]);       // their body coming in
             const stop = vin > 0.5 || o.lunge || (o.cut && o.cut.kind === "cut" && (o.cut.locked || o.commit > 0.5));
             const k = region === "torso" ? 1 : 0.6;
@@ -2319,9 +2406,12 @@ function cqAfter(w, inp, dt) {
             if (stop && o.cut && o.cut.kind === "cut") o.brokenT = w.t;   // the body under the cut was stopped: its drive is spent
             if (o.grab) releaseGrab(w, 1 - i, "kicked off");
             f.kuzushi = clamp(f.kuzushi + K.kick.self, 0, 1); f.v[0] -= n[0] * 0.3; f.v[1] -= n[1] * 0.3;
-            cqEvent(w, "kick", i, { region, stop: !!stop, point: foot });
+            cqEvent(w, "kick", i, { region, stop: !!stop, point: foot, stepIn: kk.stepIn });
           }
-        } else {
+        }
+      } else if (!kk.hit && u > 0.3 && u < 0.75 && w.round.state === "fight") {
+        const foot = [ft.p[0], P.body.ankleY + sw.h, ft.p[1]];
+        {
           let j = -1;
           for (let k = 0; k < 2; k++) {
             const of = o.feet[k], oa = [of.p[0], P.body.ankleY + (of.swing ? of.swing.h : 0), of.p[1]];
@@ -3022,6 +3112,16 @@ const R3 = (() => {
     G.obi = lathe([[0.152, 0], [0.155, 0.06], [0.15, 0.1]], 26, 1, 0.72);
     G.hakamaTop = lathe([[0.155, 0], [0.18, -0.12], [0.2, -0.22]], 26, 1, 0.75);
     G.hakamaLeg = lathe([[0.11, 0], [0.13, -0.15], [0.16, -0.45], [0.19, -0.8], [0.2, -0.86], [0.17, -0.87]], 22, 1, 0.92);
+    // Bench 12: the hakama in two, bending at the knee, the lower part hanging as cloth does.
+    G.hakamaThigh = lathe([[0.115, 0], [0.135, -0.1], [0.148, -0.25], [0.152, -0.4], [0.148, -0.44]], 22, 1, 0.92);
+    G.hakamaShin = lathe([[0.148, 0.02], [0.158, -0.08], [0.172, -0.24], [0.192, -0.4], [0.2, -0.45], [0.172, -0.46]], 22, 1, 0.92);
+    G.hakamaKnee = ellipsoid(0.15, 0.13, 0.145, 12);
+    // Bench 12: the torso in two (the belly turns half as far as the chest), shoulders and elbows that round the joints.
+    G.belly = lathe([[0.135, 0], [0.14, 0.08], [0.15, 0.2], [0.156, 0.25]], 26, 1, 0.68);
+    G.chest = lathe([[0.15, 0.17], [0.165, 0.32], [0.165, 0.4], [0.13, B.spine - 0.02], [0.06, B.spine + 0.01]], 26, 1, 0.68);
+    G.shoulderCap = ellipsoid(0.072, 0.062, 0.07, 10);
+    G.elbow = ellipsoid(0.043, 0.043, 0.043, 8);
+    G.ear = ellipsoid(0.012, 0.026, 0.016, 6);
     G.sleeve = lathe([[0.058, 0.01], [0.062, -0.06], [0.066, -0.18], [0.06, -0.26], [0.046, -0.29]], 16, 1, 0.9);
     G.forearm = lathe(roundCap(0.042, 0.032, B.forearm, 5), 14);
     G.hand = ellipsoid(0.045, 0.05, 0.035, 8);
@@ -3051,14 +3151,21 @@ const R3 = (() => {
     const kim = cloth(out.kimono.map((x) => x * dim)), hak = cloth(out.hakama.map((x) => x * dim), 2), obi = cloth(out.obi);
     const fwd = Q.rot(ps.qPelvis, [0, 0, -1]);
     // Torso, collar, obi, hakama.
-    put("torso", ps.qChest, V.add(ps.pelvis, Q.rot(ps.qChest, [0, 0.02, 0])), kim);
+    // Bench 12: the belly turns and leans about half as far as the chest; the chest breathes (faster off balance).
+    const qBelly = slerp(ps.qPelvis, ps.qChest, 0.55), tb = (f.tNow || 0) + i * 1.7, br = 0.011 * Math.sin(tb * TAU * (0.27 + 0.35 * (f.kuzushi || 0)));
+    put("belly", qBelly, V.add(ps.pelvis, Q.rot(ps.qChest, [0, 0.02, 0])), kim);
+    put("chest", ps.qChest, V.add(ps.pelvis, Q.rot(ps.qChest, [0, 0.02, 0])), kim, [1 + br, 1, 1 + 1.6 * br]);
     put("collar", ps.qChest, V.add(ps.neckBase, Q.rot(ps.qChest, [0, -0.035, -0.005])), MAT.under);
     put("obi", ps.qPelvis, V.add(ps.pelvis, [0, 0.02, 0]), obi);
     put("hakamaTop", ps.qPelvis, V.add(ps.pelvis, [0, 0.06, 0]), hak);
     for (const l of ps.leg) {
-      const ankle = l.ankle, top = V.add(l.hip, [0, 0.03, 0]);
-      const d = V.sub(ankle, top), len = V.len(d);
-      put("hakamaLeg", alignY(V.scale(d, -1), fwd), top, hak, [1, len / 0.87, 1]);
+      // Bench 12: thigh and lower leg, bent at the knee; the lower part hangs toward the ground as the knee rises.
+      const ankle = l.ankle, top = V.add(l.hip, [0, 0.03, 0]), knee = l.knee, hint = V.add(fwd, [0, 0.4, 0]);
+      const dT = V.sub(knee, top), sh = V.sub(ankle, knee), shL = V.len(sh), shD = V.scale(sh, 1 / Math.max(1e-6, shL));
+      const drape = 0.35 * clamp(1 + shD[1], 0, 1), hang = V.norm(V.lerp(shD, [0, -1, 0], drape));
+      put("hakamaThigh", alignY(V.scale(dT, -1), hint), top, hak, [1, V.len(dT) / 0.44, 1]);
+      put("hakamaKnee", alignY(V.scale(V.add(V.norm(dT), shD), -1), hint), knee, hak);
+      put("hakamaShin", alignY(V.scale(hang, -1), hint), knee, hak, [1, (shL + 0.02) / 0.45, 1]);
       const fq = Q.mul(yawQ(l.footYaw), Q.axis([1, 0, 0], -l.footPitch));
       put("foot", fq, V.add(ankle, Q.rot(fq, [0, -0.035, -0.06])), MAT.tabi);
       put("sole", fq, V.add(ankle, Q.rot(fq, [0, -0.078, -0.06])), MAT.sole);
@@ -3068,6 +3175,8 @@ const R3 = (() => {
       const a = ps.arm[k];
       put("sleeve", alignY(V.sub(a.shoulder, a.elbow), fwd), V.add(a.shoulder, [0, 0.02, 0]), kim, [1, V.len(V.sub(a.elbow, a.shoulder)) / 0.27, 1]);
       segment("forearm", a.elbow, a.hand, MAT.skin, fwd);
+      put("elbow", ps.qChest, a.elbow, MAT.skin);
+      put("shoulderCap", ps.qChest, V.add(a.shoulder, Q.rot(ps.qChest, [(k ? 1 : -1) * -0.01, 0.012, 0])), kim);
       // On the hilt, the hands turn with the sword; with the sword knocked away they follow the forearm, open.
       const hq = ps.sword.dropped ? alignY(V.sub(a.hand, a.elbow), fwd) : Q.mul(ps.sword.q, Q.axis([0, 0, 1], k ? 0.2 : -0.2));
       put("hand", hq, a.hand, MAT.skin);
@@ -3080,6 +3189,7 @@ const R3 = (() => {
     // Head and neck.
     segment("neck", V.add(ps.neckBase, Q.rot(ps.qChest, [0, -0.04, 0])), ps.neckTop, MAT.skin, fwd);
     put("head", ps.qHead, ps.head, MAT.skin);
+    for (const sd of [-1, 1]) put("ear", ps.qHead, V.add(ps.head, Q.rot(ps.qHead, [sd * 0.087, -0.004, 0.012])), MAT.skin);
     put("hair", Q.mul(ps.qHead, Q.axis([1, 0, 0], 0.35)), V.add(ps.head, Q.rot(ps.qHead, [0, 0.0, 0.018])), MAT.hair);
     put("topknot", Q.mul(ps.qHead, Q.axis([1, 0, 0], -1.45)), V.add(ps.head, Q.rot(ps.qHead, [0, 0.112, 0.03])), MAT.hair);
     // The katana.
@@ -3426,7 +3536,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "11.91";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "12";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -3549,7 +3659,7 @@ function fightLogSummary(rows) {
   function cqText(e) {
     const me = e.by === 0, other = e.by === 1;
     switch (e.kind) {
-      case "kick": return me ? `Mae-geri to the ${e.region === "torso" ? "body" : "thigh"}: they are driven back${e.stop ? ", stopped coming in" : ""}` : `Their kick drives you back${e.stop ? " as you came in" : ""}`;
+      case "kick": return me ? `${e.stepIn ? "Stepping mae-geri" : "Mae-geri"} to the ${e.region === "torso" ? "body" : "thigh"}: they are driven back${e.stop ? ", stopped coming in" : ""}` : `Their kick drives you back${e.stop ? " as you came in" : ""}`;
       case "kick-miss": return me ? "Your kick fell short: off balance" : "";
       case "sweep": return me ? "Ashi-barai: their foot goes and they fall" : "Your foot is swept: you fall";
       case "sweep-fail": return me ? "Sweep met a planted foot: you wobble" : "Their sweep met your planted foot";
@@ -3903,7 +4013,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1;
-    LOG.cur = { v: FIGHT_LOG_V, b: "11.91", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "12", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}] };
   }
@@ -4142,7 +4252,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 11.91</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 12</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -4150,7 +4260,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 11.91</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 12</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
