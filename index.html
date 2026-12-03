@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 12.1</title>
+<title>Katana duel, bench 13</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -60,6 +60,13 @@
   #title { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; cursor: pointer;
     background: radial-gradient(ellipse at 50% 46%, rgba(18,15,12,0.55) 0%, rgba(10,8,7,0.88) 62%, rgba(6,5,4,0.97) 100%); }
   #title.show { display: flex; }
+  #title { transition: opacity 0.45s ease; }
+  #title.leaving { opacity: 0; pointer-events: none; }
+  #title .treplays { margin-top: 14px; }
+  #title .treplays button { font: inherit; font-size: 12px; letter-spacing: 0.08em; color: #efe4d2; background: rgba(0,0,0,0.35); border: 1px solid rgba(240,217,184,0.35); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  #banner .bsave { font-size: clamp(13px, 1.5vw, 17px); letter-spacing: 0.08em; margin-top: 8px; color: #f0d9b8; }
+  #banner .pbtn { display: inline-block; min-width: 1.5em; padding: 0 0.2em; border: 1px solid rgba(240,217,184,0.6); border-radius: 50%; }
+  .rrow { margin: 3px 0; }
   #title .tbox { position: relative; text-align: center; padding: 0 24px; }
   #title h1 { margin: 0; font-weight: 400; font-size: clamp(38px, 8.4vw, 108px); letter-spacing: 0.32em; padding-left: 0.32em; color: #efe4d2;
     text-shadow: 0 0 30px rgba(0,0,0,0.9); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
@@ -134,10 +141,11 @@
   <div class="sub">a duel of katana</div>
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
-  <div class="tfoot">bench 12.1 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="treplays" id="treplays"></div>
+  <div class="tfoot">bench 13 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 12.1 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 13 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -183,6 +191,7 @@
 <b>Recovery:</b> after a hard cut the sword takes a moment to come back. R2 and L2 work as in bench 8.<br>
 <b>Steel on steel (bench 11):</b> the blade has an edge, a back and two flats (omote, the left in chudan; ura, the right). Edges bite, flats slide. Rise into a falling men with the flat and it slides off (suriage). Beat a held blade on its flat (harai), press it down from on top (osae), wind round it (maki). A loose grip lets a knocked blade turn in your hands.</div>
 <div class="pane" id="pane-settings"></div>
+<div class="pane" id="pane-replays"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
 <div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="prompt"></div><div id="toast" class="panel"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
@@ -1938,6 +1947,7 @@ function contacts(w, prev, dt) {
       for (const [p, q2, r, region] of vols) {
         const c = closestSegSeg(seg[0], seg[1], p, q2), allow = region === (f.sink && f.sink.region) ? allowed : Math.min(allowed, 0.02);
         const d = r + P.sword.bladeR - c.dist - allow;
+        if (f.sink && region === f.sink.region && it === 0) { const pen = r + P.sword.bladeR - c.dist; if (pen > (f.sink.pen || 0)) f.sink.pen = pen; }   // bench 13: how far in it went (read by the page's wounds; no rule uses it)
         if (d > 0 && (!worst || d > worst.d)) worst = { c, d, region, allow };
       }
       if (!worst) {
@@ -3141,6 +3151,11 @@ const R3 = (() => {
     saya: { c: [0.06, 0.05, 0.05], s: 0.6, sh: 70, pat: 5 },
     ground: { c: [1, 1, 1], s: 0.02, sh: 4, pat: 3 },
     wound: { c: [0.38, 0.03, 0.03], s: 0.5, sh: 40, pat: 0 },
+    // Bench 13 (fx.js): torn cloth, bone, blood and prints on the ground, dust.
+    cloth: { c: [0.8, 0.76, 0.68], s: 0.03, sh: 4, pat: 0 },
+    bone: { c: [0.86, 0.82, 0.72], s: 0.25, sh: 20, pat: 0 },
+    decal: { c: [0.1, 0.08, 0.06], s: 0.25, sh: 40, pat: 0 },
+    dust: { c: [0.58, 0.48, 0.36], s: 0, sh: 1, pat: 0 },
     tasuki: { c: [0.85, 0.83, 0.78], s: 0.03, sh: 8, pat: 6 },
     under: { c: [0.86, 0.84, 0.80], s: 0.03, sh: 8, pat: 6 }
   };
@@ -3190,11 +3205,16 @@ const R3 = (() => {
     G.saya = lathe([[0.012, 0], [0.019, 0.02], [0.019, 0.70], [0.014, 0.76], [0.004, 0.77]], 12, 1, 0.55);
     G.wound = ellipsoid(0.03, 0.012, 0.05, 6);
     G.spark = ellipsoid(0.005, 0.03, 0.005, 4);
+    G.ball = ellipsoid(0.5, 0.5, 0.5, 10);   // bench 13: wounds and marks (scaled to their full size)
+    G.disc = ellipsoid(0.5, 0.5, 0.5, 12);   // flattened: blood and prints on the ground
+    G.puff = ellipsoid(0.5, 0.5, 0.5, 5);    // blood drops and dust
   }
 
   // ---- drawing
   const draws = [];
   function put(meshName, q, t, mat, s, colorOverride) { draws.push({ g: G[meshName], m: M.trs(q, t, s), mat, color: colorOverride }); }
+  // Bench 13: fx.js's marks, particles and decals (mat by name; alpha below 1 is drawn after, blended, unsorted by depth write).
+  function putFx(meshName, q, t, mat, s, colorOverride, alpha) { draws.push({ g: G[meshName], m: M.trs(q, t, s), mat: MAT[mat], color: colorOverride, fx: true, alpha: alpha === undefined ? 1 : alpha, pos: t }); }
   function segment(meshName, a, b, mat, hint, stretch) {   // a mesh built along +y from a toward b
     const d = V.sub(b, a), len = V.len(d);
     put(meshName, alignY(d, hint), a, mat, stretch ? [1, len / stretch, 1] : null);
@@ -3261,13 +3281,7 @@ const R3 = (() => {
     // Saya through the obi on the left hip, pointing back and down.
     const sayaQ = Q.mul(ps.qPelvis, alignY(V.norm([0.06, -0.42, 1]), [1, 0, 0]));
     put("saya", sayaQ, V.add(ps.pelvis, Q.rot(ps.qPelvis, [-0.17, 0.06, -0.1])), MAT.saya);
-    // Wounds.
-    for (const wd of f.wounds) {
-      if (wd.blunt) continue;                        // a bruise from the hilt: shown on the outline, not as a cut
-      if (wd.local) { const fr = wd.frame === "head" ? [ps.head, ps.qHead] : wd.frame === "pelvis" ? [ps.pelvis, ps.qPelvis] : [ps.neckBase, ps.qChest]; put("wound", fr[1], V.add(fr[0], Q.rot(fr[1], wd.local)), MAT.wound); continue; }
-      const p = toWorld(f, wd.at);
-      put("wound", yawQ(f.yaw), [p[0], wd.at[1], p[2]], MAT.wound);
-    }
+    // Wounds: bench 13 draws them where they landed, along the cut (fx.js).
   }
 
   // ---- slash blur
@@ -3299,9 +3313,10 @@ const R3 = (() => {
     const poses = world.f.map((f) => pose(f));
     world.f.forEach((f, i) => fighterDraws(f, i, poses[i]));
     for (const sp of opts.sparks || []) put("spark", alignY(sp.v, [0, 0, 1]), sp.p, MAT.spark, null, [1, 0.85 - 0.5 * sp.age / sp.life, 0.5 - 0.4 * sp.age / sp.life]);
+    if (opts.fx) { try { opts.fx.draw(world, poses, putFx); } catch (e) { /* presentation only: never stop the frame */ } }
     // Shadow pass: an orthographic box around the two fighters.
     const mid = V.scale(V.add(poses[0].pelvis, poses[1].pelvis), 0.5), lp = V.madd(mid, SUN, 8);
-    const shadowed = (d) => d.g !== G.ground && d.g !== G.spark;
+    const shadowed = (d) => d.g !== G.ground && d.g !== G.spark && !d.fx;
     const lightVP = M.mul(M.ortho(-4.5, 4.5, -4.5, 4.5, 1, 18), M.look(lp, mid, [0, 1, 0]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFB); gl.viewport(0, 0, SHADOW, SHADOW);
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
@@ -3321,7 +3336,7 @@ const R3 = (() => {
     gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, SUNCOL); gl.uniform3fv(u.uCam, cam.pos); gl.uniform3fv(u.uFog, FOG);
     gl.uniform1f(u.uFogD, 0.013); gl.uniform1f(u.uAlpha, 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.uShadow, 0); gl.uniform1f(u.uShadowTexel, 1 / SHADOW);
-    for (const d of draws) {
+    const drawOne = (d) => {
       const m = d.m, mat = d.mat;
       gl.uniformMatrix4fv(u.uModel, false, m);
       // Normal matrix: inverse transpose of the upper 3x3 (handles the stretched cloth).
@@ -3334,6 +3349,16 @@ const R3 = (() => {
       gl.uniform3fv(u.uColor, d.color || mat.c); gl.uniform3fv(u.uColor2, mat.c2 || mat.c);
       gl.uniform1f(u.uSpec, mat.s); gl.uniform1f(u.uShin, mat.sh); gl.uniform1i(u.uPat, mat.pat);
       gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0);
+    };
+    for (const d of draws) if (!(d.alpha < 1)) drawOne(d);
+    // Bench 13: the see-through ones (dust, blood and prints on the ground), far to near, blended, not writing depth.
+    const see = draws.filter((d) => d.alpha < 1 && d.alpha > 0.005);
+    if (see.length) {
+      const dist = (d) => V.len(V.sub(d.pos, cam.pos));
+      see.sort((a, b) => dist(b) - dist(a));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      for (const d of see) { gl.uniform1f(u.uAlpha, d.alpha); drawOne(d); }
+      gl.uniform1f(u.uAlpha, 1); gl.depthMask(true); gl.disable(gl.BLEND);
     }
     gl.bindVertexArray(null);
     // Slash blur, drawn over the scene without writing depth.
@@ -3371,6 +3396,313 @@ const R3 = (() => {
     return [(x / w * 0.5 + 0.5) * W, (1 - (y / w * 0.5 + 0.5)) * H];
   }
   return { init, render, project };
+})();
+// ==== bench 13: wounds, blood, dust and footprints. Presentation only: read from the fight, never written to it
+// (a replay draws the same, since it plays the same fight). Its own random numbers, not the fight's.
+//
+// A cut is left where it landed, along the line the blade lay on, on the part it struck (it moves with that part).
+// How deep it shows is how far the blade really went in (the fight's sink, `f.sink.pen`), at least what the grade
+// earned; how long, the width of the part cut at that depth, longer the more the blade lay along the limb and the
+// more oblique the blow; how wide, the depth. A deep cut opens dark, shows bone once it reaches it (each part's bone
+// depth below), and bleeds: a run down the body that lengthens, drops, a pool under a fighter cut down. A glance
+// tears the cloth. Blood leaves the cut along the blade's travel and outward, falls, and lands on what it meets: the
+// ground (a splash stretched along its flight), either body, either blade. The feel the page plays from here: a
+// short give as the blade enters flesh, a harder catch when it meets bone.
+//
+// Feet: a step lifts a puff from where it lands, more the faster it was; a slide (suriashi) drags a streak and a low
+// trail of dust; a stamp (fumikomi) throws a ring of it; a kick's landing, a lunge, a fall, more. On the trampled
+// earth they leave prints and drag marks; on the grass, little dust and no prints.
+const FX = (() => {
+  const BONE = { head: 0.012, neck: 0.03, torso: 0.055, "upper arm": 0.022, forearm: 0.018, leg: 0.035 };   // m in from the surface
+  const CAP = { parts: 200, ground: 110, prints: 60, body: 60, blade: 14, wounds: 12 };   // kept small: each is a draw call
+  const LIFT = { head: 0.009 };   // the head is drawn a little larger than its hit sphere (hair, ears): marks sit on what is drawn
+  let wounds = [], bodyMarks = [], ground = [], prints = [], parts = [], bladeBlood = [[], []], emitters = [];
+  let feel = { slow: 0, slowMin: 1, stop: 0, shake: 0, dir: null, bones: [], flesh: [] };
+  let seed = 9187, time = 0;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const rs = () => rnd() * 2 - 1;
+  const feetSeen = [[null, null], [null, null]], fallSeen = [false, false], slideAcc = [[0, 0], [0, 0]];
+
+  function alignY(d, hint) {
+    const y = V.norm(d);
+    let z = V.sub(hint || [0, 0, 1], V.scale(y, V.dot(hint || [0, 0, 1], y)));
+    if (V.len(z) < 1e-4) z = V.sub([1, 0, 0], V.scale(y, y[0]));
+    z = V.norm(z);
+    return Q.fromBasis(V.cross(y, z), y, z);
+  }
+  // A part's frame: the head's own; a limb or the torso along its axis, turned with the chest (arms, torso, neck) or
+  // the hips (legs). Volume order is hitVolumes': head, neck, torso x2, then each arm (upper, fore), then each leg.
+  function volFrame(ps, i, v) {
+    if (i === 0) return ps.qHead;
+    const ax = V.sub(v[1], v[0]);
+    return alignY(V.len(ax) > 1e-6 ? ax : [0, 1, 0], Q.rot(i >= 8 ? ps.qPelvis : ps.qChest, [0, 0, -1]));
+  }
+  function segParam(p, a, b) { const ab = V.sub(b, a), l2 = V.dot(ab, ab); return l2 < 1e-9 ? 0 : clamp(V.dot(V.sub(p, a), ab) / l2, 0, 1); }
+  // A world point, held to the nearest part of fighter fi's body: which part, where along it, which way out (part frame).
+  function attach(world, fi, p, ps) {
+    const f = world.f[fi]; ps = ps || pose(f);
+    const vs = hitVolumes(f, ps);
+    let best = null;
+    vs.forEach((v, i) => {
+      const t = segParam(p, v[0], v[1]), c = V.lerp(v[0], v[1], t), d = V.len(V.sub(p, c)) - v[2];
+      if (!best || d < best.d) best = { i, t, c, d, v };
+    });
+    const q = volFrame(ps, best.i, best.v);
+    let n = V.sub(p, best.c); n = V.len(n) > 1e-6 ? V.norm(n) : Q.rot(q, [0, 0, 1]);
+    return { fi, vol: best.i, t: best.t, n: Q.rot(Q.conj(q), n), r: best.v[2], region: best.v[3], gap: best.d };
+  }
+  function resolve(poses, world, a) {   // where an attached mark is now
+    const ps = poses[a.fi], v = hitVolumes(world.f[a.fi], ps)[a.vol], q = volFrame(ps, a.vol, v);
+    const n = Q.rot(q, a.n), lift = LIFT[v[3]] || 0;
+    return { q, n, p: V.madd(V.lerp(v[0], v[1], a.t), n, v[2] + lift), v, lift };
+  }
+  // A point carried onto the part's surface (so a mark follows the curve of a head or a limb instead of sticking out).
+  function onSurface(v, p, lift) {
+    const c = V.lerp(v[0], v[1], segParam(p, v[0], v[1]));
+    let n = V.sub(p, c); n = V.len(n) > 1e-6 ? V.norm(n) : [0, 1, 0];
+    return { p: V.madd(c, n, v[2] + (lift || 0)), n };
+  }
+  // A mark drawn as a chain of short pieces laid on the surface along dir, from s0 to s1 (m) about the point r.p.
+  // width(u) for u in 0..1 along it; layers are [width factor, thickness, lift, material, colour].
+  function chain(put, r, dir, s0, s1, pieces, width, layers) {
+    const step = (s1 - s0) / pieces;
+    for (let k = 0; k < pieces; k++) {
+      const a = onSurface(r.v, V.madd(r.p, dir, s0 + step * k), r.lift), b = onSurface(r.v, V.madd(r.p, dir, s0 + step * (k + 1)), r.lift);
+      const mid = onSurface(r.v, V.lerp(a.p, b.p, 0.5), r.lift), seg = V.sub(b.p, a.p), len = V.len(seg);
+      if (len < 1e-5) continue;
+      const q = alignY(mid.n, seg), w = width((k + 0.5) / pieces);
+      for (const [wf, th, lift, mat, col] of layers) put("ball", q, V.madd(mid.p, mid.n, lift), mat, [w * wf, th, len * 1.3], col);
+    }
+  }
+
+  function reset() { wounds = []; bodyMarks = []; ground = []; prints = []; parts = []; bladeBlood = [[], []]; emitters = []; feetSeen.forEach((x) => (x[0] = x[1] = null)); fallSeen[0] = fallSeen[1] = false; }
+
+  function spray(p, dir, n, speed, spread, size) {
+    for (let k = 0; k < n && parts.length < CAP.parts; k++) {
+      const d = V.norm(V.add(dir, [rs() * spread, rs() * spread * 0.8, rs() * spread])), sp = speed * (0.45 + 0.75 * rnd());
+      parts.push({ kind: "blood", p: p.slice(), v: V.scale(d, sp), age: 0, life: 3, size: size * (0.6 + 0.8 * rnd()), from: -1 });
+    }
+  }
+  function dust(p, n, speed, up, size, grass) {
+    for (let k = 0; k < n && parts.length < CAP.parts; k++) {
+      const a = rnd() * Math.PI * 2, sp = speed * (0.4 + 0.8 * rnd());
+      parts.push({ kind: "dust", p: [p[0] + rs() * 0.05, 0.02 + 0.03 * rnd(), p[2] + rs() * 0.05], v: [Math.cos(a) * sp, up * (0.4 + rnd()), Math.sin(a) * sp], age: 0,
+        life: 0.7 + 0.8 * rnd(), size: size * (0.7 + 0.6 * rnd()), grass });
+    }
+  }
+  const onEarth = (x, z) => Math.hypot(x, z) < 6.3;
+
+  // ---- a cut lands (the fight's "cut" event)
+  function onCut(world, e) {
+    const o = world.f[e.on], a = world.f[e.by], po = pose(o), pa = pose(a);
+    if (!pa.sword || !pa.sword.blade) return;
+    const at = attach(world, e.on, e.point, po);
+    const r = resolve([e.on === 0 ? po : null, e.on === 1 ? po : null], world, at);
+    const travel = pa.sword.edge, bladeDir = pa.sword.blade;
+    // The cut's line: the blade's line laid on the surface there.
+    let line = V.sub(bladeDir, V.scale(r.n, V.dot(bladeDir, r.n)));
+    if (V.len(line) < 1e-3) line = V.sub(travel, V.scale(r.n, V.dot(travel, r.n)));
+    line = V.norm(line);
+    const qv = r.q, lineC = Q.rot(Q.conj(qv), line);
+    const obliq = clamp(1 - (e.directness || 0), 0, 1), deep = e.grade === "deep", glance = e.grade === "glance";
+    const kind = e.kind === "thrust" || e.kind === "point" ? "stab" : glance ? "graze" : e.kind === "draw" ? "draw" : "cut";
+    // The part's axis against the blade: across it, a short deep gash; along it, a long slice.
+    const v = hitVolumes(o, po)[at.vol], axis = at.vol === 0 ? null : V.norm(V.sub(v[1], v[0]));
+    const across = axis ? Math.sqrt(Math.max(0, 1 - V.dot(axis, bladeDir) ** 2)) : 1;
+    const w = { at, line: lineC, region: at.region, grade: e.grade, kind, obliq, across, born: time, by: e.by,
+      depth: kind === "graze" ? 0.002 : kind === "stab" ? (deep ? 0.05 : 0.018) : deep ? 0.03 : 0.01, bone: false, decisive: e.decisive, speed: e.speed || 0 };
+    wounds.push(w);
+    if (wounds.length > CAP.wounds) wounds.shift();
+    // The blood.
+    const outDir = V.norm(V.add(V.scale(travel, kind === "stab" ? 0.15 : 0.6), V.scale(r.n, 0.55)));
+    const sp = Math.min(6, 1.2 + 0.22 * (e.closing || 4)), n = glance ? 2 : Math.round((deep ? 22 : 9) * (kind === "stab" ? 0.7 : 1));
+    spray(V.madd(r.p, r.n, 0.004), outDir, n, sp, 0.35, deep ? 0.012 : 0.009);
+    if (deep) emitters.push({ w, until: time + (at.region === "neck" ? 1.4 : 0.7), next: time + 0.12, pulse: at.region === "neck" ? 0.22 : 0.3, dir: outDir, sp: sp * 0.7 });
+    // On the blade that cut: along the part that went in.
+    if (!glance) { const bb = bladeBlood[e.by]; bb.push({ s: e.along || 0.75, len: deep ? 0.11 : 0.05, a: deep ? 1 : 0.7 }); if (bb.length > CAP.blade) bb.shift(); }
+    // The feel: flesh gives a little; the page slows the fight briefly (presentation only).
+    if (!glance) {
+      feel.slow = Math.max(feel.slow, deep ? 0.16 : 0.09); feel.slowMin = Math.min(feel.slowMin, deep ? 0.12 : 0.3);
+      feel.stop = Math.max(feel.stop, deep ? 0.025 : 0.012);
+      feel.shake = Math.max(feel.shake, deep ? 0.03 : 0.016); feel.dir = travel;
+      feel.flesh.push({ p: r.p, k: deep ? 1 : 0.55, stab: kind === "stab" });
+    }
+  }
+
+  // ---- every frame
+  function update(world, dt) {
+    time += dt;
+    const poses = world.f.map((f) => pose(f));
+    // Wounds deepen with the blade still in them; bone when reached (once).
+    for (const w of wounds) {
+      const f = world.f[w.by];
+      if (f.sink && f.sink.region === w.region && time - w.born < 0.5 && f.sink.pen > w.depth) w.depth = Math.min(f.sink.pen, w.at.r * 1.6);
+      if (!w.bone && w.kind !== "graze" && w.depth >= (BONE[w.region] || 0.04)) {
+        w.bone = true;
+        const r = resolve(poses, world, w.at);
+        feel.stop = Math.max(feel.stop, 0.04); feel.shake = Math.max(feel.shake, 0.035);
+        feel.bones.push({ p: r.p, k: clamp(w.depth / 0.09, 0.4, 1.2) });
+        for (let k = 0; k < 3 && parts.length < CAP.parts; k++) parts.push({ kind: "bone", p: r.p.slice(), v: V.scale(V.norm(V.add(r.n, [rs() * 0.5, 0.5, rs() * 0.5])), 1.2 + rnd()), age: 0, life: 1, size: 0.005 });
+      }
+    }
+    // Deep cuts go on bleeding in pulses for a moment (the neck longer and harder).
+    for (let k = emitters.length - 1; k >= 0; k--) {
+      const em = emitters[k];
+      if (time > em.until) { emitters.splice(k, 1); continue; }
+      if (time >= em.next) { em.next = time + em.pulse; const r = resolve(poses, world, em.w.at); spray(V.madd(r.p, r.n, 0.004), V.norm(V.add(r.n, V.scale(em.dir, 0.4))), 6, em.sp, 0.3, 0.01); }
+    }
+    // Drips from deep wounds, now and then, and a pool under a fighter cut down.
+    for (const w of wounds) if (w.grade === "deep" && rnd() < dt * 2.5 && parts.length < CAP.parts) {
+      const r = resolve(poses, world, w.at); parts.push({ kind: "blood", p: V.madd(r.p, r.n, 0.01), v: [rs() * 0.1, -0.2, rs() * 0.1], age: 0, life: 3, size: 0.007, from: w.at.fi });
+    }
+    world.f.forEach((f, i) => {
+      if (!f.disabled) return;
+      const ps = poses[i], g = ground.find((x) => x.pool === i);
+      if (g) { g.sx = Math.min(0.9, g.sx + dt * 0.05); g.sz = Math.min(0.7, g.sz + dt * 0.04); }
+      else if (wounds.some((w) => w.at.fi === i && w.grade === "deep")) ground.push({ pool: i, p: [ps.pelvis[0], 0.0025, ps.pelvis[2]], yaw: f.yaw, sx: 0.12, sz: 0.1, a: 0.92, col: [0.2, 0.01, 0.015], born: time });
+    });
+    // Particles: blood and bone fall and land on what they meet; dust drifts up and thins.
+    const vols = world.f.map((f, i) => hitVolumes(f, poses[i]));
+    const blades = world.f.map((f, i) => { const s = poses[i].sword; return s && s.blade ? [V.madd(s.tsuba, s.blade, 0.03), s.tip] : null; });
+    for (let k = parts.length - 1; k >= 0; k--) {
+      const pt = parts[k];
+      pt.age += dt;
+      if (pt.kind === "dust") {
+        pt.v = V.scale(pt.v, Math.exp(-2.2 * dt)); pt.v[1] += 0.12 * dt;
+        pt.p = V.madd(pt.p, pt.v, dt);
+        if (pt.age > pt.life) parts.splice(k, 1);
+        continue;
+      }
+      pt.v[1] -= 9.8 * dt; pt.v = V.scale(pt.v, Math.exp(-0.4 * dt));
+      const p0 = pt.p; pt.p = V.madd(pt.p, pt.v, dt);
+      let landed = false;
+      if (pt.p[1] <= 0.003) {   // the ground: a splash stretched along its flight
+        const hv = Math.hypot(pt.v[0], pt.v[2]);
+        if (pt.kind === "blood" && ground.length < CAP.ground * 2)
+          ground.push({ p: [pt.p[0], 0.002 + 0.0004 * (ground.length % 5), pt.p[2]], yaw: Math.atan2(-pt.v[0], -pt.v[2]), sx: pt.size * 1.6, sz: pt.size * (1.8 + hv * 0.9), a: 0.9, col: [0.3, 0.015, 0.02], born: time });
+        landed = true;
+      } else if (pt.kind === "blood" && pt.age > 0.02) {
+        for (let fi = 0; fi < 2 && !landed; fi++) {   // a body
+          if (fi === pt.from && pt.age < 0.08) continue;
+          for (const v of vols[fi]) {
+            const t = segParam(pt.p, v[0], v[1]), d = V.len(V.sub(pt.p, V.lerp(v[0], v[1], t)));
+            if (d < v[2] + 0.004) {
+              const at = attach(world, fi, pt.p, poses[fi]);
+              bodyMarks.push({ at, size: pt.size * (1.3 + 0.6 * rnd()), born: time, stretch: 1 + Math.min(2, V.len(pt.v) * 0.25), dir: V.norm(pt.v) });
+              if (bodyMarks.length > CAP.body) bodyMarks.shift();
+              landed = true; break;
+            }
+          }
+        }
+        for (let bi = 0; bi < 2 && !landed; bi++) {   // a blade
+          const b = blades[bi]; if (!b) continue;
+          const t = segParam(pt.p, b[0], b[1]);
+          if (V.len(V.sub(pt.p, V.lerp(b[0], b[1], t))) < 0.012) { bladeBlood[bi].push({ s: 0.04 + 0.96 * t, len: 0.012, a: 0.8 }); if (bladeBlood[bi].length > CAP.blade) bladeBlood[bi].shift(); landed = true; }
+        }
+      }
+      if (landed || pt.age > pt.life) parts.splice(k, 1);
+      void p0;
+    }
+    while (ground.length > CAP.ground) { const k = ground.findIndex((g) => g.pool === undefined); ground.splice(k < 0 ? 0 : k, 1); }
+    feetFx(world, dt, poses);
+  }
+
+  // ---- feet
+  function feetFx(world, dt, poses) {
+    world.f.forEach((f, i) => {
+      // A fall throws dust from under the body.
+      if (f.down && !fallSeen[i]) { const ps = poses[i]; dust([ps.pelvis[0], 0, ps.pelvis[2]], 16, 1.1, 0.5, 0.09, !onEarth(ps.pelvis[0], ps.pelvis[2])); }
+      fallSeen[i] = !!f.down;
+      const lunging = f.lunge && Math.hypot(f.lunge.v[0], f.lunge.v[1]) > 1.2;
+      f.feet.forEach((ft, k) => {
+        const sw = ft.swing, earth = onEarth(ft.p[0], ft.p[1]), seen = feetSeen[i][k];
+        if (sw) {
+          const len = Math.hypot(sw.to[0] - sw.from[0], sw.to[1] - sw.from[1]), speed = len / Math.max(0.05, sw.dur);
+          feetSeen[i][k] = { from: sw.from.slice(), to: sw.to.slice(), speed, stamp: !!sw.stamp, cq: sw.cq || null, lift: sw.lift || 0, yaw: sw.yaw1 !== undefined ? sw.yaw1 : ft.yaw };
+          // A slow step glides (suriashi): the foot drags a streak and a low trail of dust. A quicker one is lifted:
+          // it leaves a print and a puff where it lands (below).
+          if (!sw.cq && !sw.stamp && speed > 0.35 && speed < 1.1) {
+            slideAcc[i][k] += dt * speed;
+            if (slideAcc[i][k] > 0.06) {
+              slideAcc[i][k] = 0;
+              if (earth) { prints.push({ p: [ft.p[0], 0.0022, ft.p[1]], yaw: ft.yaw, sx: 0.09, sz: 0.13, a: 0.22, born: time, kind: "drag" }); if (prints.length > CAP.prints) prints.shift(); }
+              dust([ft.p[0], 0, ft.p[1]], earth ? 2 : 1, 0.25 + 0.15 * speed, 0.15, 0.05, !earth);
+            }
+          }
+        } else if (seen) {   // it has just landed
+          feetSeen[i][k] = null;
+          const p = [ft.p[0], 0, ft.p[1]], sp = seen.speed;
+          if (seen.stamp) {   // fumikomi: a ring of dust, a deep print
+            dust(p, earth ? 22 : 8, 0.9, 0.35, 0.1, !earth);
+            if (earth) prints.push({ p: [p[0], 0.0024, p[2]], yaw: ft.yaw, sx: 0.12, sz: 0.28, a: 0.6, born: time, kind: "stamp" });
+          } else if (seen.cq === "kick") {
+            dust(p, earth ? 10 : 4, 0.6, 0.3, 0.08, !earth);
+            if (earth) prints.push({ p: [p[0], 0.0024, p[2]], yaw: ft.yaw, sx: 0.11, sz: 0.27, a: 0.45, born: time, kind: "step" });
+          } else if (seen.cq) {   // a sweep's foot
+            dust(p, earth ? 8 : 3, 0.7, 0.2, 0.07, !earth);
+          } else {
+            const n = Math.round((earth ? 2 : 1) + (earth ? 6 : 2) * clamp(sp / 1.6, 0, 1) + (lunging ? 5 : 0));
+            dust(p, n, 0.25 + 0.35 * clamp(sp / 1.6, 0, 1), 0.2, 0.06 + 0.03 * clamp(sp / 1.6, 0, 1), !earth);
+            if (earth && sp >= 1.1) prints.push({ p: [p[0], 0.0023, p[2]], yaw: ft.yaw, sx: 0.1, sz: 0.25, a: clamp(0.18 + 0.2 * sp / 1.6, 0.18, 0.42), born: time, kind: "step" });
+          }
+          if (prints.length > CAP.prints) prints.splice(0, prints.length - CAP.prints);
+        }
+      });
+      if (lunging && rnd() < dt * 20) { const ft = f.feet[rnd() < 0.5 ? 0 : 1]; dust([ft.p[0], 0, ft.p[1]], 2, 0.5, 0.2, 0.07, !onEarth(ft.p[0], ft.p[1])); }
+    });
+  }
+
+  // ---- drawing: put(mesh, q, position, material, scale, colour, alpha)
+  const BLOOD = [0.3, 0.015, 0.02], DARK = [0.09, 0.004, 0.008], RAW = [0.55, 0.1, 0.09], BONEC = [0.86, 0.82, 0.72], CLOTH = [0.8, 0.76, 0.68];
+  function draw(world, poses, put) {
+    for (const w of wounds) {
+      const r = resolve(poses, world, w.at), line = Q.rot(r.q, w.line);
+      const q = alignY(r.n, line), dep = Math.max(0.002, w.depth), age = time - w.born;
+      if (w.kind === "graze") { put("ball", q, V.madd(r.p, r.n, 0.001), "cloth", [0.006, 0.004, 0.05 + 0.006 * w.speed], CLOTH); continue; }
+      if (w.kind === "stab") {   // a puncture: round, a dark hole in a raw rim
+        const sz = 0.012 + 0.25 * dep;
+        put("ball", q, r.p, "wound", [sz * 1.5, 0.006, sz * 1.7], RAW); put("ball", q, V.madd(r.p, r.n, 0.001), "wound", [sz * 0.8, 0.008, sz], DARK);
+      } else {
+        // Length: the part's width at that depth (a chord), longer the more the blade lay along the part and the
+        // more oblique the blow; a draw cut is long. Width (how far it gapes): the depth. Laid along the surface.
+        const rr = w.at.r, dd = Math.min(dep, rr), chordL = 2 * Math.sqrt(Math.max(0, 2 * rr * dd - dd * dd));
+        const L = clamp(chordL / Math.max(0.35, w.across) * (1 + 0.7 * w.obliq) * (w.kind === "draw" ? 1.6 : 1) + 0.02, 0.03, 0.42);
+        const wd = (0.004 + 0.32 * dep) * (1 - 0.35 * w.obliq) * (w.grade === "deep" ? 1 : 0.7);
+        const lens = (u) => Math.max(0.25, Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)));   // widest in the middle
+        const layers = [[1.9, 0.007, 0, "wound", RAW], [1, 0.009, 0.0012, "wound", DARK]];
+        if (w.bone) layers.push([0.32, 0.005, 0.0022, "bone", BONEC]);
+        chain(put, r, line, -L / 2, L / 2, 5, (u) => wd * lens(u), layers);
+      }
+      // Blood running down from it, lengthening, laid on the body: the deeper, the longer.
+      const down = V.sub([0, -1, 0], V.scale(r.n, -r.n[1]));
+      if (V.len(down) > 0.2 && w.grade !== "glance") {
+        const g = V.norm(down), run = Math.min(w.grade === "deep" ? 0.16 : 0.05, (w.grade === "deep" ? 0.02 : 0.008) + (w.grade === "deep" ? 0.06 : 0.015) * age);
+        chain(put, r, g, 0, run, 3, (u) => (w.grade === "deep" ? 0.011 : 0.006) * (1 - 0.5 * u), [[1, 0.005, 0.0008, "wound", BLOOD]]);
+      }
+    }
+    for (const m of bodyMarks) {
+      const r = resolve(poses, world, m.at), d = V.sub(m.dir, V.scale(r.n, V.dot(m.dir, r.n)));
+      put("ball", alignY(r.n, V.len(d) > 1e-3 ? d : [0, -1, 0]), V.madd(r.p, r.n, 0.0006), "wound", [m.size, 0.004, m.size * m.stretch], BLOOD);
+    }
+    world.f.forEach((f, i) => {   // blood on the blades, on the edge side
+      const s = poses[i].sword; if (!s || !s.blade || !bladeBlood[i].length) return;
+      const q = alignY(s.blade, s.edge);
+      for (const b of bladeBlood[i]) put("ball", q, V.madd(V.madd(s.tsuba, s.blade, b.s * P.sword.nagasa), s.edge, 0.007), "wound", [0.003, b.len, 0.011], BLOOD);
+    });
+    for (const g of ground) put("disc", Q.axis([0, 1, 0], g.yaw), g.p, "decal", [g.sx, 0.002, g.sz], g.col, g.a);
+    for (const pr of prints) {
+      const age = time - pr.born, fade = clamp(1 - (age - 25) / 15, 0, 1);
+      put("disc", Q.axis([0, 1, 0], pr.yaw), pr.p, "decal", [pr.sx, 0.002, pr.sz], [0.11, 0.085, 0.06], pr.a * fade);
+    }
+    for (const pt of parts) {
+      if (pt.kind === "dust") {
+        const k = pt.age / pt.life, s = pt.size * (0.6 + 2.2 * k);
+        put("puff", Q.id(), pt.p, "dust", [s, s * 0.75, s], pt.grass ? [0.48, 0.44, 0.3] : [0.62, 0.52, 0.39], (pt.grass ? 0.18 : 0.42) * (1 - k) * Math.min(1, pt.age * 12));
+      } else put("puff", alignY(V.len(pt.v) > 1e-3 ? pt.v : [0, 1, 0]), pt.p, pt.kind === "bone" ? "bone" : "wound", [pt.size, pt.size * (1 + Math.min(2.5, V.len(pt.v) * 0.3)), pt.size], pt.kind === "bone" ? BONEC : BLOOD);
+    }
+  }
+  function takeFeel() { const f = feel; feel = { slow: 0, slowMin: 1, stop: 0, shake: 0, dir: null, bones: [], flesh: [] }; return f; }
+  return { reset, onCut, update, draw, takeFeel, attach, get counts() { return { wounds: wounds.length, parts: parts.length, ground: ground.length, prints: prints.length, body: bodyMarks.length }; } };
 })();
 // ---------------------------------------------------------------- net (bench 11.5): two browsers, one fight
 // The host's page runs the fight. A guest's page sends its pad and draws what the host sends; it never steps
@@ -3595,7 +3927,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "12.1";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "13";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -4044,6 +4376,8 @@ function fightLogSummary(rows) {
     if (pressed(12)) toggleSoft(i);   // bench 11: soft right stick on D-pad up, slow motion on D-pad down (Square and Triangle are moves now)
     if (i === 0) { if (pressed(17)) toggleSound(); if (pressed(9)) toggleMenu(); if (pressed(11)) cycleCam(); if (pressed(8)) cyclePanel();   // bench 11.6: Options is the menu, Create the right panel
       if (net.role !== "guest") { if (pressed(13)) ui.slow = !ui.slow; if (pressed(14)) setLevel(-1); if (pressed(15)) setLevel(1); } }
+    if (i === 0 && b(3) && !padPrev[i].tri && world.round.state === "over" && !REC.play && !ui.menu && !ui.title) recSave();   // bench 13: Triangle saves the round
+    now.tri = b(3);
     padPrev[i] = now;
     const mv = stick(p.axes[0], -p.axes[1]);
     return { move: i === 0 ? toFighter(world.f[0], mv) : [mv[0], mv[1]], sword: smoothSword(i, stick(p.axes[2], -p.axes[3], ui.softRS[i]), padDt),
@@ -4075,7 +4409,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1;
-    LOG.cur = { v: FIGHT_LOG_V, b: "12.1", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "13", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}] };
   }
@@ -4103,6 +4437,107 @@ function fightLogSummary(rows) {
     else if (e.type === "step") bump(r.s[by], e.kind);
     else if (e.type === "waza") { if (r.w.length < 20) r.w.push([e.label, by]); }
   }
+  // ---- bench 13: round replays. The fight is deterministic, so a round is its start (the world as the round began)
+  // and what both sides pressed each step (and the opponent's dice, which it rolls outside the step). Inputs are kept
+  // to four decimals before the fight sees them, so the file holds exactly what was played; runs of the same input
+  // are stored once with a count. A 20 s round is some 50 to 150 KB of JSON. The newest rounds are kept in this
+  // browser on their own (the last 8, and any you saved, about 3.5 MB at most), and the round being fought is kept if
+  // the page is closed; saving (Triangle, or P, while the round's result shows) also downloads it. A replay plays back
+  // only in the bench it was made in (a later bench's rules differ); the file says which.
+  const REC = { key: "kd.replays", cap: 3.5 * 1024 * 1024, keepN: 8, cur: null, play: null, ver: 0, savedN: -1, note: "" };
+  const recJSON = (x) => JSON.stringify(x, (k, v) => (typeof v === "number" && !Number.isFinite(v) ? { $n: String(v) } : v));
+  const recParse = (s) => JSON.parse(s, (k, v) => (v && typeof v === "object" && !Array.isArray(v) && "$n" in v && Object.keys(v).length === 1 ? Number(v.$n) : v));
+  const q4 = (x) => Math.round((x || 0) * 1e4) / 1e4;
+  const BITS = ["thrust", "receive", "tame", "switchLead", "close", "low", "katate"];
+  function canonInput(x) {   // what the fight sees, and what a replay stores: the same numbers
+    return { move: [q4(x.move[0]), q4(x.move[1])], sword: [q4(x.sword[0]), q4(x.sword[1])], commit: q4(x.commit), grip: q4(x.grip),
+      thrust: !!x.thrust, receive: !!x.receive, tame: !!x.tame, switchLead: !!x.switchLead, close: !!x.close, low: !!x.low, katate: !!x.katate };
+  }
+  const packInput = (x) => { let b = 0; BITS.forEach((k, i) => { if (x[k]) b |= 1 << i; }); return [x.move[0], x.move[1], x.sword[0], x.sword[1], x.commit, x.grip, b]; };
+  const unpackInput = (a) => { const x = { move: [a[0], a[1]], sword: [a[2], a[3]], commit: a[4], grip: a[5] }; BITS.forEach((k, i) => (x[k] = !!(a[6] & (1 << i)))); return x; };
+  function recStart() {
+    if (net.role === "guest" || REC.play) { REC.cur = null; return; }
+    REC.cur = { n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MODES[ui.mode], when: new Date().toISOString() };
+  }
+  function recStep(inputs) {   // before the step: inputs[] already canonical
+    const c = REC.cur; if (!c) return;
+    const row = [packInput(inputs[0]), packInput(inputs[1]), world.rng], k = JSON.stringify(row);
+    if (k === c.last) c.runs[c.runs.length - 1][0]++; else { c.runs.push([1, row[0], row[1], row[2]]); c.last = k; }
+    c.steps++;
+  }
+  function recResult() { const r = world.round; return r.state === "over" ? (r.result === "ai-uchi" ? "ai-uchi" : r.result === "A" ? "you" : "them") : "unfinished"; }
+  function recFile(c) {
+    return { format: "katana-duel-replay", bench: BENCH_V, round: c.n, when: c.when, result: c.result || recResult(), seconds: +(c.steps * P.dt).toFixed(2),
+      opponent: c.mode + (c.mode === "pad2" ? "" : " " + c.level), snap: c.snap, runs: c.runs };
+  }
+  function recIndex() { try { return JSON.parse(localStorage.getItem(REC.key) || "[]"); } catch (e) { return []; } }
+  function recPut(file, kept) {   // into this browser's store; drops the oldest unsaved rounds past keepN or the size cap
+    try {
+      const text = recJSON(file), id = "r" + Date.now().toString(36) + Math.floor(performance.now() % 1000);
+      let idx = recIndex();
+      localStorage.setItem("kd.replay." + id, text);
+      idx.push({ id, kept: !!kept, bytes: text.length, when: file.when, round: file.round, result: file.result, seconds: file.seconds, bench: file.bench });
+      const drop = (e) => { try { localStorage.removeItem("kd.replay." + e.id); } catch (er) {} };
+      while (idx.filter((e) => !e.kept).length > REC.keepN) { const k = idx.findIndex((e) => !e.kept); drop(idx[k]); idx.splice(k, 1); }
+      while (idx.reduce((a, e) => a + e.bytes, 0) > REC.cap && idx.length > 1) { const k = Math.max(0, idx.findIndex((e) => !e.kept)); drop(idx[k]); idx.splice(k, 1); }
+      localStorage.setItem(REC.key, JSON.stringify(idx)); REC.ver++; net.menuKey = null;
+      return id;
+    } catch (e) { REC.note = "This browser's storage is full: download the saved rounds, then delete some"; return null; }
+  }
+  function recKeepCurrent(why) {   // the round being fought, kept (unsaved) when it ends, the page closes or the fight is reset
+    const c = REC.cur; if (!c || c.steps < 120 || c.stored) return;
+    c.stored = true; c.result = recResult(); recPut(recFile(c), false);
+  }
+  function download(name, text) {
+    if (typeof URL === "undefined" || !URL.createObjectURL || typeof Blob === "undefined") return;   // (not in a headless check)
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  const recName = (f) => `katana-duel_${(f.when || "").slice(0, 19).replace(/[:T]/g, "-")}_round${f.round}_${f.result}.kdr.json`;
+  function recSave() {   // Triangle or P while the round's result shows: keep it for good, and download it
+    const c = REC.cur; if (!c || REC.savedN === c.n) return;
+    REC.savedN = c.n; c.result = recResult();
+    const f = recFile(c), text = recJSON(f);
+    if (!c.stored) { c.stored = true; recPut(f, true); }
+    else { const idx = recIndex(), e = idx[idx.length - 1]; if (e) { e.kept = true; localStorage.setItem(REC.key, JSON.stringify(idx)); } }
+    download(recName(f), text);
+    say(`Round ${c.n} saved: downloaded, and kept in this browser (Menu, Replays)`);
+  }
+  function recDownloadAll() {
+    const items = recIndex().map((e) => { try { return recParse(localStorage.getItem("kd.replay." + e.id)); } catch (er) { return null; } }).filter(Boolean);
+    if (!items.length) { say("No saved rounds yet"); return; }
+    download(`katana-duel_replays_${new Date().toISOString().slice(0, 10)}.kdr.json`, recJSON({ format: "katana-duel-replays", items }));
+  }
+  function recWatch(file) {
+    if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
+    if (file.bench !== BENCH_V) say(`Made in bench ${file.bench}: this is ${BENCH_V}, so it may play out differently`);
+    recKeepCurrent("watch");
+    if (LOG.cur) logEnd();
+    world = recParse(file.snap); world.events = world.events || [];
+    REC.play = { file, run: 0, inRun: 0, done: false }; REC.cur = null;
+    trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastEvents = world.nEvents; slowMo = hitStop = 0;
+    FX.reset();
+    if (ui.title) titleStart(); if (ui.menu) closeMenu();
+    say(`Replay: round ${file.round}, ${file.seconds} s (Options or Esc for the menu; R ends it)`);
+  }
+  function replayStep() {   // one step of the replay; false when it has ended
+    const pl = REC.play, run = pl.file.runs[pl.run];
+    if (!run) { if (!pl.done) { pl.done = true; say("End of the replay: Menu, Replays to watch it again; R to fight"); net.menuKey = null; } return false; }
+    world.rng = run[3];
+    step(world, [unpackInput(run[1]), unpackInput(run[2])], P.dt);
+    if (++pl.inRun >= run[0]) { pl.run++; pl.inRun = 0; }
+    return true;
+  }
+  function recWatchStored(id) { try { recWatch(recParse(localStorage.getItem("kd.replay." + id))); } catch (e) { say("Couldn't read that replay"); } }
+  function recDelete(id) { const idx = recIndex().filter((e) => e.id !== id); try { localStorage.removeItem("kd.replay." + id); localStorage.setItem(REC.key, JSON.stringify(idx)); } catch (e) {} REC.ver++; net.menuKey = null; }
+  function recOpenFile() {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,.kdr,application/json";
+    inp.onchange = () => { const fl = inp.files && inp.files[0]; if (!fl) return; fl.text().then((t) => {
+      try { const d = recParse(t); if (d.format === "katana-duel-replays") { d.items.forEach((f) => recPut(f, true)); say(`${d.items.length} rounds added to Replays`); } else recWatch(d); }
+      catch (e) { say("Couldn't read that file"); } }); };
+    inp.click();
+  }
+  addEventListener("pagehide", () => recKeepCurrent("close"));
   function logTick() {
     if (!logActive()) { if (LOG.cur) logEnd(); return; }
     if (LOG.cur && (LOG.world !== world || LOG.cur.n !== world.round.n)) logEnd();
@@ -4144,7 +4579,7 @@ function fightLogSummary(rows) {
     catch (e) { LOG.show = true; LOG.note = "Couldn't copy here: select the summary below and copy it."; }
     net.menuKey = null;
   }
-  function reset() { if (LOG.cur) logEnd(); net.epoch++; lastWaza = null; slowMo = 0; hitStop = 0;   // (bench 11.9: a slow-motion or hit-stop from the last fight no longer runs into the new one)
+  function reset() { if (LOG.cur) logEnd(); recKeepCurrent("reset"); REC.cur = null; if (REC.play) { REC.play = null; say("Replay ended"); } FX.reset(); net.epoch++; lastWaza = null; slowMo = 0; hitStop = 0;   // (bench 11.9: a slow-motion or hit-stop from the last fight no longer runs into the new one)
     world = newWorld(7); trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastStroke = lastStrokeEnd = null; lastEvents = 0; lastCut = lastBlade = lastBody = lastRecv = lastMeet = null; }
   function cycleMode() { ui.mode = (ui.mode + 1) % MODES.length; world.ai = [{}, {}]; }
   let padDt = 1 / 60;
@@ -4154,6 +4589,7 @@ function fightLogSummary(rows) {
       if (c === "Escape") toggleMenu(); if (c === "KeyB") toggleMenu("online"); if (c === "KeyH") toggleMenu("controls"); if (c === "KeyX") cyclePanel();
       if (ui.menu) continue;   // the rest are for the fight
       if (c === "KeyR") askReset();
+      if (c === "KeyP" && world.round.state === "over" && !REC.play) recSave();
       if (net.role !== "guest") { if (c === "KeyM") cycleMode(); if (c === "KeyZ") ui.slow = !ui.slow; }
       if (c === "KeyT") ui.trails = !ui.trails; if (c === "KeyC") cycleCam(); if (c === "KeyV") toggleSoft(0); if (c === "KeyN") toggleSound();
       if (net.role !== "guest" && c === "Digit1") { ui.level = "skilled"; setLevel(-1); } if (net.role !== "guest" && c === "Digit2") { ui.level = "novice"; setLevel(1); } if (net.role !== "guest" && c === "Digit3") { ui.level = "skilled"; setLevel(1); }
@@ -4171,7 +4607,7 @@ function fightLogSummary(rows) {
     let b;
     if (net.role === "guest") b = IDLE;                                   // a guest's page never steps the fight
     else if (net.role === "host" && net.player) b = netInputAt(net.guestIn, (dt || 1 / 60) * 1000, performance.now()) || IDLE;   // the friend's pad
-    else b = mode === "pad2" ? (ps[1] ? padInput(ps[1], 1) : IDLE) : dummyInput(world, 1, mode);
+    else b = REC.play ? IDLE : mode === "pad2" ? (ps[1] ? padInput(ps[1], 1) : IDLE) : dummyInput(world, 1, mode);   // bench 13: a replay plays its own
     return { inputs: [a, b], pads: ps.length };
   }
 
@@ -4223,6 +4659,18 @@ function fightLogSummary(rows) {
   // ---- readouts
   let lastWaza = null, lastEvents = 0, lastCut = null, lastBlade = null, lastBody = null, lastRecv = null, lastMeet = null, hitStop = 0, shake = 0;
   const sparks = [];
+  // Bench 13: flesh gives. A cut that wounds slows the fight for a moment (to slowMin, easing back over dur), with a
+  // short catch first; bone is a harder catch. All presentation: the fight's steps are only spaced out in time.
+  const flesh = { t: 1, dur: 0, min: 1 };
+  let shakeDir = null;
+  function fleshScale() { if (flesh.t >= flesh.dur) return 1; const u = flesh.t / flesh.dur; return flesh.min + (1 - flesh.min) * u * u * (3 - 2 * u); }
+  function applyFeel() {
+    const fe = FX.takeFeel();
+    if (fe.slow > 0) { flesh.t = 0; flesh.dur = fe.slow; flesh.min = fe.slowMin; }
+    if (fe.stop > 0) hitStop = Math.max(hitStop, fe.stop);
+    if (fe.shake > 0) { shake = Math.max(shake, fe.shake); if (fe.dir) shakeDir = V.norm(fe.dir); }
+    for (const b of fe.bones) soundBone(b.p, b.k);
+  }
   // Hit-stop, shake and sparks are presentation only: the simulation is paused for a few frames, not changed.
   function takeEvents() {
     for (const e of world.events) {
@@ -4243,7 +4691,9 @@ function fightLogSummary(rows) {
       if (e.type === "blade" && (e.kind === "receive" || e.kind === "kiriotoshi")) lastMeet = e;
       if (e.type === "cut") {
         lastCut = e;
-        if (e.grade !== "glance") { hitStop = Math.max(hitStop, e.grade === "deep" ? 0.09 : 0.05); shake = Math.max(shake, e.grade === "deep" ? 0.035 : 0.02); }
+        // Bench 13: the wound, the blood and the feel come from fx.js (a short catch, then the blade slowed through
+        // flesh; harder when it meets bone), in place of 12's flat pause.
+        try { FX.onCut(world, e); } catch (er) { /* presentation only */ }
       } else if (e.type === "blade" && e.kind === "clash") {
         lastBlade = e;
         if (e.closing > 3) {
@@ -4314,7 +4764,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 12.1</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 13</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -4322,7 +4772,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 12.1</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 13</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -4545,6 +4995,21 @@ function fightLogSummary(rows) {
     const pan = C.createStereoPanner(); pan.pan.value = p;
     src.connect(f); f.connect(g); g.connect(pan); pan.connect(dest || SND.master); src.start(t, (t * 7.3) % 1.5); src.stop(t + dur + 0.05);
   }
+  // Bench 13: noise through a band that sweeps from f0 to f1 (a slice through flesh).
+  function sweep(t, dur, f0, f1, q, gain, p) {
+    const C = SND.ctx, src = C.createBufferSource(); src.buffer = SND.noise;
+    const f = C.createBiquadFilter(); f.type = "bandpass"; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = C.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    const pan = C.createStereoPanner(); pan.pan.value = p;
+    src.connect(f); f.connect(g); g.connect(pan); pan.connect(SND.master); src.start(t, (t * 5.1) % 1.5); src.stop(t + dur + 0.05);
+  }
+  // Bench 13: the blade meeting bone: a hard dry crack, a short knock, a low thump of the body taking it.
+  function soundBone(p, k) {
+    if (!sndOk()) return;
+    const t = SND.ctx.currentTime + 0.005, pn = panFor(p);
+    burst(t, 0.035, 3400, 2.5, 0.55 * k, pn); burst(t + 0.004, 0.05, 1700, 3, 0.35 * k, pn);
+    tone(t, 1150, 0.05, 0.12 * k, pn, "square"); tone(t + 0.01, 64, 0.16, 0.4 * k, pn, "sine");
+  }
   function tone(t, freq, dur, gain, p, type, dest, glide) {   // glide: start this much sharp, settle in 25 ms
     const C = SND.ctx, o = C.createOscillator(); o.type = type || "sine";
     o.frequency.setValueAtTime(freq * (1 + (glide || 0)), t); if (glide) o.frequency.exponentialRampToValueAtTime(freq, t + 0.025);
@@ -4592,9 +5057,18 @@ function fightLogSummary(rows) {
       } else if (sv > 0.5 && t - SND.lastScrape > 0.12) {   // pressed, sliding
         SND.lastScrape = t; slide(t, 0.18, sv, 0.05 * clamp(sv / 3, 0.3, 1), p);
       }
-    } else if (e.type === "cut") {                      // a cut landing: a dull thud and a short tearing hiss
-      const k = e.grade === "deep" ? 1 : e.grade === "shallow" ? 0.6 : 0.3, p = panFor(e.point);
-      tone(t, 95, 0.16, 0.5 * k, p, "triangle"); burst(t, 0.12 + 0.1 * k, 1800, 0.7, 0.5 * k, p);
+    } else if (e.type === "cut") {
+      // Bench 13: steel through flesh. The edge's slice (a tearing hiss falling in pitch), the wet give of the body
+      // (low, soft, a little late), a dull thud of weight behind it; a glance is cloth tearing. Bone is its own
+      // crack, when the blade reaches it (soundBone, from fx.js).
+      const k = e.grade === "deep" ? 1 : e.grade === "shallow" ? 0.6 : 0.25, p = panFor(e.point), stab = e.kind === "thrust" || e.kind === "point";
+      if (e.grade === "glance") { burst(t, 0.07, 3200, 1.4, 0.18, p); burst(t + 0.01, 0.05, 1500, 1.1, 0.1, p); }
+      else {
+        sweep(t, stab ? 0.08 : 0.1 + 0.08 * k, stab ? 1400 : 3800, stab ? 700 : 900, 0.9, 0.42 * k, p);   // the slice
+        burst(t + 0.012, 0.16 + 0.12 * k, 420, 0.8, 0.5 * k, p, "lowpass");                                  // the wet give
+        burst(t + 0.03, 0.09, 260, 1.6, 0.25 * k, p);                                                      // a squelch
+        tone(t, 82, 0.14 + 0.06 * k, 0.45 * k, p, "triangle");                                             // the weight
+      }
     } else if (e.type === "cq") {                       // bodies: kicks, falls, the hilt, the hand on the wrist, the guards grinding
       const f = world.f[e.by >= 0 ? e.by : 0], p = panFor([f.p[0], 1, f.p[1]]);
       if (e.kind === "kick" || e.kind === "pommel") { tone(t, e.kind === "kick" ? 80 : 150, 0.12, 0.55, p, "triangle"); burst(t, 0.07, 600, 0.7, 0.35, p, "lowpass"); }
@@ -4902,7 +5376,7 @@ function fightLogSummary(rows) {
 
   // ---- the menu (Options / Esc). Tabs: Play, Online, Controls, Strokes, Settings. Alone, it pauses the fight; online
   // the fight goes on behind it (and your fighter stands still while you are in it). The pad works it too.
-  const menuEl = document.getElementById("menu"), TABS = [["play", "Play"], ["online", "Online"], ["controls", "Controls"], ["strokes", "How strokes work"], ["settings", "Settings"]];
+  const menuEl = document.getElementById("menu"), TABS = [["play", "Play"], ["online", "Online"], ["controls", "Controls"], ["strokes", "How strokes work"], ["settings", "Settings"], ["replays", "Replays"]];
   const hintEl = document.getElementById("hint");
   { const mb = document.getElementById("menubtn");   // the menu for the mouse; it never keeps focus, so Space stays tame
     if (mb) { mb.tabIndex = -1; mb.addEventListener("mousedown", (e) => e.preventDefault()); mb.addEventListener("click", () => { mb.blur(); toggleMenu(); }); } }
@@ -4914,7 +5388,9 @@ function fightLogSummary(rows) {
   const titlePrev = {};
   function titleStart() {
     if (!ui.title) return;
-    ui.title = false; titleEl.classList.remove("show"); document.body.classList.remove("titled"); ui.swallow = true;
+    // Bench 13: the title fades out (0.45 s) rather than vanishing.
+    ui.title = false; titleEl.classList.add("leaving"); document.body.classList.remove("titled"); ui.swallow = true;
+    setTimeout(() => { titleEl.classList.remove("show", "leaving"); }, 460);
     ui.mode = MODES.indexOf("pad2"); world.ai = [{}, {}];
     say(pads().length > 1 ? "The second controller has the other side" : "Plug in a second controller to fight a friend here; Options for the menu");
     renderAgain(); hudT = 0;
@@ -4927,6 +5403,12 @@ function fightLogSummary(rows) {
     }
   }
   titleEl.addEventListener("click", () => titleStart());
+  {   // bench 13: saved replays, reachable from the title
+    const tr = document.getElementById("treplays"), n = recIndex().length;
+    if (tr && n) { tr.innerHTML = `<button id="trdl">Download saved round replays (${n})</button> <button id="trmenu">Replays&hellip;</button>`;
+      document.getElementById("trdl").addEventListener("click", (e) => { e.stopPropagation(); recDownloadAll(); });
+      document.getElementById("trmenu").addEventListener("click", (e) => { e.stopPropagation(); titleStart(); openMenu("replays"); }); }
+  }
   function openMenu(tab) { if (onWeb && performance.now() - UPD.t > 120000) updateCheck(true); ui.menu = true; ui.menuFresh = true; if (tab) ui.menuTab = tab; ui.menuFocus = 0; net.menuKey = ""; menuEl.classList.add("open"); hintEl.style.opacity = 0; ui.hinted = true; renderAgain(); }
   function closeMenu() { ui.menu = false; ui.swallow = true; menuEl.classList.remove("open"); if (document.activeElement && menuEl.contains(document.activeElement)) document.activeElement.blur(); renderAgain(); }
   function toggleMenu(tab) { if (ui.menu && (!tab || tab === ui.menuTab)) closeMenu(); else openMenu(tab); }
@@ -4994,17 +5476,25 @@ function fightLogSummary(rows) {
       `<span class="dim">Bluetooth doesn't work in a browser. L, R, ZL, ZR are L1, R1, L2, R2 (ZL and ZR on or off); &minus; Create, + Options, Capture the touchpad.</span></div>` +
       (SW2.status ? `<div>${SW2.status}</div>` : "") +
       `<details id="sw2diagdet"${ui.sw2DiagOpen ? " open" : ""}><summary>Controller check (what the page sees)</summary><div id="sw2diag" class="dim mono">&hellip;</div></details></details>`;
-    return { play, online: on, settings, sw2 };
+    // Bench 13: replays kept in this browser.
+    const idx = recIndex().slice().reverse(), fmt = (e) => `${(e.when || "").slice(5, 16).replace("T", " ")} &middot; round ${e.round} &middot; ${e.result === "you" ? "your ippon" : e.result === "them" ? "their ippon" : e.result} &middot; ${e.seconds} s${e.bench !== BENCH_V ? ` &middot; <span class="dim">bench ${esc(e.bench)}</span>` : ""}`;
+    const replays = `<div class="sec">Round replays</div>` +
+      `<div class="dim">The last ${REC.keepN} rounds are kept here on their own, and the one you are fighting if you close the page. When a round ends, <b>&#9651;</b> (P) saves it for good and downloads it.</div>` +
+      (REC.play ? `<div>${B_("replaystop", "End the replay (back to the fight)")} ${B_("replayagain", "Watch it again")}</div>` : "") +
+      `<div>${B_("recall", `Download all saved rounds (${idx.length})`, { disabled: !idx.length })} ${B_("recopen", "Open a replay file")}</div>` +
+      (idx.length ? idx.map((e) => `<div class="rrow">${e.kept ? "&#9733; " : ""}${fmt(e)} ${B_("recwatch", "Watch", { v: e.id })} ${B_("recdl", "Download", { v: e.id })} ${B_("recdel", "Delete", { v: e.id })}</div>`).join("") : `<div class="dim">No rounds kept yet.</div>`) +
+      (REC.note ? `<div class="ok">${esc(REC.note)}</div>` : "");
+    return { play, online: on, settings, sw2, replays };
   }
   function menuRender() {
     if (!ui.menu) return;
     const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, SW2.status, pads().some((q) => q.sw2), sndOutName, sndOuts.length,
-      world.score, world.draws, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
+      world.score, world.draws, REC.ver, !!REC.play, REC.play && REC.play.done, REC.note, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
     document.getElementById("mtabs").innerHTML = TABS.map(([id, label]) => `<button data-act="tab" data-v="${id}" class="${ui.menuTab === id ? "on" : ""}">${label}</button>`).join("");
     const panes = menuPanes(), typed = document.getElementById("netcode"), val = typed ? typed.value : (/^#join-([a-z0-9]{3,8})$/.exec(location.hash || "") || [])[1] || "", focused = typed && document.activeElement === typed;
-    for (const id of ["play", "online", "settings"]) document.getElementById("pane-" + id).innerHTML = panes[id];
+    for (const id of ["play", "online", "settings", "replays"]) document.getElementById("pane-" + id).innerHTML = panes[id];
     document.getElementById("sw2box").innerHTML = panes.sw2;
     for (const [id] of TABS) document.getElementById("pane-" + id).classList.toggle("on", id === ui.menuTab);
     const nt = document.getElementById("netcode"); if (nt) { nt.value = val; if (focused) nt.focus(); }
@@ -5042,6 +5532,13 @@ function fightLogSummary(rows) {
       else { LOG.clearArm = performance.now() + 3000; setTimeout(() => { net.menuKey = null; }, 3100); }
     }
     else if (act === "sndpick") soundPick();
+    else if (act === "recall") recDownloadAll();
+    else if (act === "recopen") recOpenFile();
+    else if (act === "recwatch") recWatchStored(v);
+    else if (act === "recdel") recDelete(v);
+    else if (act === "recdl") { try { const f = recParse(localStorage.getItem("kd.replay." + v)); download(recName(f), recJSON(f)); } catch (e) { say("Couldn't read that replay"); } }
+    else if (act === "replaystop") { REC.play = null; reset(); closeMenu(); }
+    else if (act === "replayagain") { const f = REC.play && REC.play.file; if (f) recWatch(f); }
     else if (act === "sndsink") { const d = sndOuts.find((o) => o.id === v); soundChoose(v, d ? d.label : ""); }
     else if (act === "clash" && (CLASH[v] || v === "off")) { ui.clash = v; try { localStorage.setItem("kd.clash", v); } catch (e) {} if (SND.ctx && SND.on) clash(SND.ctx.currentTime + 0.01, 0.8, 0, 1); }
     net.menuKey = "";
@@ -5124,39 +5621,54 @@ function fightLogSummary(rows) {
     else if (pausedByMenu) acc = 0;
     else if (hitStop > 0) hitStop -= dtF;
     else if (!ui.paused) {
-      acc += dtF * (ui.slow ? 0.25 : 1) * (slowMo > 0 ? 0.3 : 1);   // a decisive cut plays slowly for half a second (page only)
+      acc += dtF * (ui.slow ? 0.25 : 1) * (slowMo > 0 ? 0.3 : 1) * fleshScale();   // a decisive cut plays slowly for half a second; flesh gives (page only)
+      if (flesh.t < flesh.dur) flesh.t += dtF;
+      const live = REC.play ? null : [canonInput(info.inputs[0]), canonInput(info.inputs[1])];
       while (acc >= P.dt) {
         const n = world.round.n;
-        step(world, info.inputs, P.dt);
-        if (world.round.n !== n) { trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; }
+        if (REC.play) { if (!replayStep()) { acc = 0; break; } }
+        else { if (!REC.cur) recStart(); recStep(live); step(world, live, P.dt); }
+        if (world.round.n !== n) { trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; FX.reset(); if (!REC.play) { recKeepCurrent("round"); recStart(); } }
         sampleTrails();
         acc -= P.dt;
       }
     }
-    if (net.role !== "guest") logTick();
+    if (net.role !== "guest" && !REC.play) logTick();
     if (net.role === "host" && net.link) netHostFrame(now);
     takeEvents(); soundWind(pausedByMenu ? 0 : dtF); menuRender();
+    if (!pausedByMenu) { try { FX.update(world, dtF * (ui.paused ? 1 : (hitStop > 0 ? 0.15 : 1) * (ui.slow ? 0.25 : 1) * fleshScale())); } catch (er) { /* presentation only */ } }
+    applyFeel();
     if (toastT > 0) { toastT -= dtF; if (toastT <= 0) toast.style.opacity = 0; }
     // Bench 11.6: with the menu open, draw only when something changed (alone) or about 15 times a second (online):
     // the fight behind the menu needs little, and the laptop's GPU and fan are spared.
     if (ui.menu && !renderNeeded && (pausedByMenu || now - lastRender < 66)) return;
     renderNeeded = false; lastRender = now;
-    updateCamera(false); slideSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1)); updateSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1));
+    updateCamera(false); if (ui.camFix) { cam.pos = ui.camFix.pos.slice(); cam.look = ui.camFix.look.slice(); }   // (checks: a fixed view)
+    slideSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1)); updateSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1));
     let view0 = cam;
     if (ui.closeup) {   // a look at the sword itself (for checking its shape): from the side of the blade's middle
       const sw = pose(world.f[0]).sword, mid = V.madd(sw.tsuba, sw.blade, ui.closeup.at || 0.35), side = V.norm(V.cross(sw.blade, [0, 1, 0]));
       view0 = { pos: V.add(mid, V.add(V.scale(sw.omote, ui.closeup.d || 0.55), V.add(V.scale(side, ui.closeup.o || 0), [0, ui.closeup.up || 0, 0]))), look: mid, fov: ui.closeup.fov || 0.9 };
     }
-    const view = shake > 0 ? { pos: V.add(view0.pos, [Math.sin(now * 0.09) * shake, Math.cos(now * 0.11) * shake, 0]), look: view0.look, fov: view0.fov } : view0;
+    // Bench 13: a hit shakes the view along the blade's travel (a jolt that rings down), others as before.
+    const jolt = shakeDir ? V.scale(shakeDir, shake * Math.cos(now * 0.07) * 1.4) : [Math.sin(now * 0.09) * shake, Math.cos(now * 0.11) * shake, 0];
+    const view = shake > 0 ? { pos: V.add(view0.pos, jolt), look: V.add(view0.look, V.scale(jolt, 0.4)), fov: view0.fov } : view0;
+    if (shake <= 0) shakeDir = null;
     shake = Math.max(0, shake - dtF * 0.25);
-    R3.render(world, view, trails, { trails: ui.trails, sparks });
+    R3.render(world, view, trails, { trails: ui.trails, sparks, fx: FX });
     drawMap(); drawTrace();
     hudT -= dtF;
     if (hudT <= 0) { hud.className = "panel " + ui.panel; if (ui.panel !== "hidden") hud.innerHTML = hudHtml(info); hudT = 0.1;
       stageEl.style.setProperty("--hudw", (ui.panel === "hidden" ? 14 : hud.offsetWidth + 28) + "px"); }
     drawBodies(); drawPrompt(); updateBanners(dtF);
     const r = world.round;
-    if (r.state === "over") { banner.style.display = "block"; banner.textContent = r.result === "ai-uchi" ? "Ai-uchi" : r.result === "A" ? "Ippon: you" : "Ippon: opponent"; }
+    if (r.state === "over") {
+      banner.style.display = "block";
+      const txt = r.result === "ai-uchi" ? "Ai-uchi" : r.result === "A" ? "Ippon: you" : "Ippon: opponent";
+      // Bench 13: the save prompt sits under the result, with the button to press (the keyboard's in brackets).
+      const save = REC.play ? `<div class="bsave dim">replay</div>` : REC.cur && REC.savedN === REC.cur.n ? `<div class="bsave ok">round saved</div>` : REC.cur ? `<div class="bsave"><span class="pbtn">&#9651;</span> <span class="dim">(P)</span> Save round replay</div>` : "";
+      const html = esc(txt) + save; if (banner.innerHTML !== html) banner.innerHTML = html;
+    }
     else banner.style.display = "none";
   }
   updateCamera(true);
@@ -5165,6 +5677,7 @@ function fightLogSummary(rows) {
   soundStart();   // bench 11.91: made now; it plays at once where the browser allows, otherwise at the first click or key
   window.__bench = { get world() { return world; }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     titleStart, get title() { return ui.title; },
+    rec: { REC, save: recSave, watch: recWatch, keep: recKeepCurrent, index: recIndex, file: recFile, json: recJSON, parse: recParse, canon: canonInput }, fx: FX,
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
     stepWith(a, n, mode) { for (let k = 0; k < n; k++) { step(world, [a, typeof mode === "object" ? mode : dummyInput(world, 1, mode || "hold")], P.dt); sampleTrails(); takeEvents(); } },
     place(gap) { const sh = gap / 2 - P.startGap / 2; world.f[0].p = [0, gap / 2]; world.f[1].p = [0, -gap / 2]; world.f[0].feet.forEach((ft) => (ft.p[1] += sh)); world.f[1].feet.forEach((ft) => (ft.p[1] -= sh)); } };
