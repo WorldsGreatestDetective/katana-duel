@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 13.3</title>
+<title>Katana duel, bench 13.31</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -75,6 +75,12 @@
   #kc { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
   #kc.on { pointer-events: auto; }
   #kc.on { opacity: 1; }
+  /* bench 13.31: the replay's grade (cooler, a little faded), a vignette, and a black blink between shots */
+  body.kcon #view { filter: saturate(0.72) contrast(1.08) brightness(0.96) sepia(0.1); }
+  #kc .kvig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%); }
+  #kc .kflash { position: absolute; inset: 0; background: #000; opacity: 0; }
+  #kc .kflash.go { animation: kfl 0.24s ease-out; }
+  @keyframes kfl { 0% { opacity: 0.95; } 100% { opacity: 0; } }
   #kc .kbar { position: absolute; left: 0; right: 0; height: 11%; background: #000; transition: transform 0.4s ease; }
   #kc .ktop { top: 0; transform: translateY(-100%); } #kc .kbot { bottom: 0; transform: translateY(100%); }
   #kc.on .ktop, #kc.on .kbot { transform: none; }
@@ -157,10 +163,10 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 13.3 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 13.31 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 13.3 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 13.31 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -175,7 +181,7 @@
 </div>
 <div class="ctlgroup"><div class="sec">Feet and body</div>
 <div class="ctl"><div class="keys"><kbd>L stick</kbd><span class="kb">WASD</span></div><div>Footwork, relative to the camera.</div></div>
-<div class="ctl"><div class="keys"><kbd>&#10005;</kbd><span class="kb">Space</span></div><div>Hold for tame, let go for fumikomi, the driving step in. Tap with the left stick: hiraki-ashi forward-diagonal, tenkan to a side, hiki-ashi back. <span class="exp">experimental</span> With the double step on (Settings): press again late in a dash, the stick pointed, for a second step that way the moment you land. After a round is decided: skips the replay.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#10005;</kbd><span class="kb">Space</span></div><div>Hold for tame, let go for fumikomi, the driving step in. Tap with the left stick: hiraki-ashi forward-diagonal, tenkan to a side, hiki-ashi back. <span class="exp">experimental</span> With dash strength on (Settings): tap once or twice, then hold, for a stronger fumikomi. After a round is decided: skips the replay.</div></div>
 <div class="ctl"><div class="keys"><kbd>&#9633;</kbd><span class="kb">G</span></div><div>Hold: orimi, hips down (level cuts at the head pass over). Low and close, &#9675; shoots for the legs.</div></div>
 <div class="ctl"><div class="keys"><kbd>&#9651;</kbd><span class="kb">Y</span></div><div>Hold: katate, one hand: longer reach, lighter cut, weaker grip.</div></div>
 <div class="ctl"><div class="keys"><kbd>L3</kbd><span class="kb">Q</span></div><div>Ayumi-ashi: change the lead foot.</div></div>
@@ -209,7 +215,7 @@
 <div class="pane" id="pane-replays"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
-<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
+<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
 <script>
 // === SIM CORE START ===
 // Bench 05: two swordsmen, whole bodies, a sword with weight. A cut accelerates into its target and is
@@ -322,6 +328,9 @@ const P = {
   // a dash (fumikomi or a tapped step) to late s after it lands, the left stick pointed: a second step that way at once,
   // speed m/s for dur s, kuzushi added. Pressed earlier in the dash, that dash can't chain; a chained step can't chain.
   lDash: { open: 0.55, late: 0.12, speed: 2.35, dur: 0.17, kuzushi: 0.08, stick: 0.5 },
+  // Bench 13.31, experimental (w.rules.dashTiers), in the double step's place for now: Cross tapped once or twice, each
+  // within gap s of the last, then held: the fumikomi's speed and length times speed[tier] and dur[tier], kuzushi added.
+  dashTier: { gap: 0.22, speed: [1, 1.3, 1.6], dur: [1, 1.1, 1.2], kuzushi: [0, 0.08, 0.16] },
   modes: { tap: 0.16, hiraki: { dist: 0.4, dur: 0.2 }, tenkan: { dist: 0.42, dur: 0.26, back: 0.45 }, hiki: { dist: 0.34, dur: 0.2 }, turn: 3.5 },
   // Katate (Triangle held): the left hand off the hilt. Longer reach, a lighter cut, a weaker grip, a free hand.
   katate: { ease: 0.1, reach: 0.12, hardCap: 0.75, accel: 0.82, grip: 0.45, grabReach: 0.1 },
@@ -1079,7 +1088,7 @@ function newFighter(p, yaw) {
     ext: 0, thrust: 0, receive: 0, recvPrev: false, grip: P.grip.base, gq: 0, gripIn: 0, sqT: -1e9, tenouchi: 0, tense: false, commit: 0, r2T: -1e9, r2Down: false, r2Cut: false, cutBody: 0, lowBody: 0, sink: null, brokenT: -1e9, draw: null, edgeOn: null,
     bd: { hanmi: 0, twist: 0, lean: 0.04, drop: 0.05, shift: 0 },
     feet: [], leadFlip: false, switchPrev: false, leadPrev: "R",
-    tame: 0, tameHeld: false, lunge: null, stampT: -1e9, dashT0: -1e9, dashDur: 0, dashChain: false, dashMiss: false, dashQueue: null, xPrev: false, tameBlock: false,
+    tame: 0, tameHeld: false, lunge: null, stampT: -1e9, dashT0: -1e9, dashDur: 0, dashChain: false, dashMiss: false, dashQueue: null, xPrev: false, tameBlock: false, tier: 0, tapPend: null,
     kuzushi: 0, wounds: [],
     flinch: 0, drive: 0, cutActive: false, cutHit: false, pointLatch: false, pointClear: 0, quietT: 1, okoriT: -1e9,
     decisiveAt: null, disabled: false, tipPrev: null, seg: null,
@@ -1091,7 +1100,7 @@ function newFighter(p, yaw) {
   return f;
 }
 function newWorld(seed) {
-  const w = { t: 0, f: [], events: [], nEvents: 0, score: [0, 0], draws: 0, round: { state: "fight", n: 1 }, ai: [{}, {}], rng: (seed || 12345) >>> 0, rules: { lDash: false } };   // bench 13.3: rules, set by the page between rounds
+  const w = { t: 0, f: [], events: [], nEvents: 0, score: [0, 0], draws: 0, round: { state: "fight", n: 1 }, ai: [{}, {}], rng: (seed || 12345) >>> 0, rules: { lDash: false, dashTiers: false } };   // bench 13.3: rules, set by the page between rounds
   placeFighters(w);
   return w;
 }
@@ -1190,6 +1199,19 @@ function startLDash(f, w, dirB, legs, c, s) {
   f.dashT0 = w.t; f.dashDur = L9.dur; f.dashChain = true; f.dashMiss = false;
   w.events.push({ id: ++w.nEvents, type: "step", t: w.t, by: w.f.indexOf(f), kind: "l-dash" });
 }
+// Fumikomi: the driving step, toward the left stick (forward with none). Bench 13.31: tier (0-2) from the taps before
+// the hold: faster and a little longer, and it costs balance as it lands (P.dashTier).
+function fumikomi(f, w, move, tame, legs, c, s, tier) {
+  const DT = P.dashTier, m = Math.hypot(move[0], move[1]), dirB = m > 0.3 ? [move[0] / m, -move[1] / m] : [0, -1];
+  const speed = (P.lunge.base + P.lunge.extra * tame) * legs * DT.speed[tier], dur = P.lunge.dur * DT.dur[tier];
+  f.lunge = { t: 0, v: [(dirB[0] * c + dirB[1] * s) * speed, (-dirB[0] * s + dirB[1] * c) * speed], dur, tier };
+  f.dashT0 = w.t; f.dashDur = dur; f.dashChain = false; f.dashMiss = false;
+  if (tier) { f.kuzushi = clamp(f.kuzushi + DT.kuzushi[tier], 0, 1); w.events.push({ id: ++w.nEvents, type: "step", t: w.t, by: w.f.indexOf(f), kind: tier === 2 ? "fumikomi, third tier" : "fumikomi, second tier" }); }
+  const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
+  startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * dur * 1.1, tg[li].p[1] + f.lunge.v[1] * dur * 1.1], tg[li].yaw, P.lunge.lift * (1 + 0.25 * tier), 0.5, true);
+  f.tame = 0;
+  f.okoriT = w.t;
+}
 function footwork(f, o, inp, w, dt) {
   b11Ease(f, inp, dt);
   const c = Math.cos(f.yaw), s = Math.sin(f.yaw), legs = woundScale(f, "leg") * (1 - 0.6 * f.kuzushi);
@@ -1210,18 +1232,26 @@ function footwork(f, o, inp, w, dt) {
     }
   }
   // Tame: hold to load the rear leg (it draws up: tsugi-ashi). Release to drive in: fumikomi.
-  if (inp.tame && !f.lunge && !f.tameBlock) { if (!f.tameHeld) { f.tameT0 = w.t; f.tapMove = null; } if (inp.move && Math.hypot(inp.move[0], inp.move[1]) > 0.5) f.tapMove = inp.move.slice(); f.tame = Math.min(1, f.tame + dt / P.tame.build); f.tameHeld = true; }
+  // Bench 13.31, experimental (w.rules.dashTiers): taps of Cross before the hold make the dash stronger (P.dashTier).
+  // A quick tap waits P.dashTier.gap s: pressed again in that time, it was a tier tap (up to two); if not, it is the tap
+  // it always was (a footwork mode, or a short drive in), that much late.
+  const tiers = !!(w.rules && w.rules.dashTiers), DT = P.dashTier;
+  if (f.tapPend && !inp.tame && w.t - f.tapPend.t > DT.gap) { const pd = f.tapPend; f.tapPend = null; f.tier = 0; if (!f.lunge && !tapStep(f, { move: pd.move }, w)) fumikomi(f, w, pd.move, pd.tame, legs, c, s, 0); }
+  if (inp.tame && !f.lunge && !f.tameBlock) {
+    if (!f.tameHeld) {
+      f.tameT0 = w.t; f.tapMove = null;
+      if (f.tapPend) { f.tapPend = null; f.tier = Math.min(2, (f.tier || 0) + 1); w.events.push({ id: ++w.nEvents, type: "dashTier", t: w.t, by: w.f.indexOf(f), tier: f.tier }); }
+    }
+    if (inp.move && Math.hypot(inp.move[0], inp.move[1]) > 0.5) f.tapMove = inp.move.slice(); f.tame = Math.min(1, f.tame + dt / P.tame.build); f.tameHeld = true;
+  }
+  else if (f.tameHeld && !inp.tame && w.t - f.tameT0 < P.modes.tap && tiers) {   // a tap, judged when the gap has passed
+    f.tapPend = { t: w.t, move: (f.tapMove || inp.move || [0, 0]).slice(), tame: f.tame }; f.tameHeld = false; f.tame = 0;
+  }
   else if (f.tameHeld && !inp.tame && w.t - f.tameT0 < P.modes.tap && tapStep(f, inp, w)) { f.tameHeld = false; f.tame = 0; }   // bench 11: a tap is a footwork mode
   else if (f.tameHeld && !inp.tame) {
     f.tameHeld = false;
-    const m = Math.hypot(inp.move[0], inp.move[1]), dirB = m > 0.3 ? [inp.move[0] / m, -inp.move[1] / m] : [0, -1];
-    const speed = (P.lunge.base + P.lunge.extra * f.tame) * legs;
-    f.lunge = { t: 0, v: [(dirB[0] * c + dirB[1] * s) * speed, (-dirB[0] * s + dirB[1] * c) * speed] };
-    f.dashT0 = w.t; f.dashDur = P.lunge.dur; f.dashChain = false; f.dashMiss = false;   // bench 13.3: a dash to chain off
-    const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0, dur = P.lunge.dur;
-    startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * dur * 1.1, tg[li].p[1] + f.lunge.v[1] * dur * 1.1], tg[li].yaw, P.lunge.lift, 0.5, true);
-    f.tame = 0;
-    f.okoriT = w.t;
+    fumikomi(f, w, inp.move, f.tame, legs, c, s, tiers ? f.tier || 0 : 0);
+    f.tier = 0;
   }
   if (f.lunge) {
     f.lunge.t += dt;
@@ -4035,7 +4065,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "13.3";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "13.31";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -4207,8 +4237,31 @@ function fightLogSummary(rows) {
   try { const c = localStorage.getItem("kd.cam"); if (CAMS.includes(c)) ui.cam = c; else ui.cam = "side"; } catch (e) { ui.cam = "side"; }
   function cycleCam() { ui.cam = CAMS[(CAMS.indexOf(ui.cam) + 1) % CAMS.length]; try { localStorage.setItem("kd.cam", ui.cam); } catch (e) {} say(`${ui.cam} camera`); }
   const cam = { pos: null, look: null, fov: 0.62 };
+  // Bench 13.31: watching a saved round, a director picks the shots: a new one every few seconds (or at once when they
+  // close in or part), cut to, not panned; up close, a low side shot at the swords. Off in the Replays tab.
+  ui.cineReplay = true;
+  try { if (localStorage.getItem("kd.cine") === "0") ui.cineReplay = false; } catch (e) { /* storage unavailable */ }
+  const CINE = { shot: -1, t0: -1e9, len: 3.5, close: false, cut: false, n: 0 };
+  function cineTarget(ps) {
+    const a = ps[0].pelvis, b = ps[1].pelvis, d = Math.hypot(b[0] - a[0], b[2] - a[2]), close = d < 1.7;
+    const mid = V.scale(V.add(a, b), 0.5), u = V.norm([b[0] - a[0], 0, b[2] - a[2]]), right = [-u[2], 0, u[0]];
+    if (world.t - CINE.t0 > CINE.len || world.t < CINE.t0 || close !== CINE.close) {
+      CINE.n++; CINE.close = close; CINE.t0 = world.t; CINE.cut = true; CINE.len = 2.8 + 1.6 * ((CINE.n * 0.618) % 1);
+      CINE.shot = close ? 4 + (CINE.n % 2) : CINE.n % 4; CINE.side = (CINE.n >> 1) % 2 ? -1 : 1;
+    }
+    const st = world.t - CINE.t0, sd = CINE.side, at = (p, y) => [p[0], y, p[2]], swY = clamp(0.5 * (ps[0].sword.tsuba[1] + ps[1].sword.tsuba[1]), 0.95, 1.6);
+    switch (CINE.shot) {
+      case 0: { const c = V.madd(mid, u, -0.3 + 0.12 * st); return { pos: at(V.madd(c, right, sd * (4.6 + 0.4 * d)), 1.15), look: at(c, 1.05) }; }          // wide side, tracking
+      case 1: return { pos: at(V.madd(V.madd(a, u, -(2.0 + 0.2 * d)), right, sd * 1.3), 1.75), look: at(V.lerp(a, b, 0.65), 1.2) };                      // behind blue
+      case 2: return { pos: at(V.madd(V.madd(b, u, 2.0 + 0.2 * d), right, -sd * 1.3), 1.75), look: at(V.lerp(b, a, 0.65), 1.2) };                       // behind red
+      case 3: return { pos: at(V.madd(mid, right, sd * (2.4 + 0.3 * d)), 4.0 + 0.5 * d), look: at(mid, 0.7) };                                          // high
+      case 4: return { pos: at(V.madd(V.madd(mid, right, sd * 2.0), u, 0.25 * Math.sin(st * 0.6)), 1.1), look: at(mid, swY) };                          // close, low side
+      default: return { pos: at(V.madd(V.madd(mid, right, -sd * 1.7), u, 0.9), 1.55), look: at(V.madd(mid, u, -0.15), swY) };                           // close, over a shoulder
+    }
+  }
   function camTarget() {
     const ps = world.f.map((f) => pose(f)), a = ps[0].pelvis, b = ps[1].pelvis;
+    if (REC.play && ui.cineReplay) return cineTarget(ps);
     const u = V.norm([b[0] - a[0], 0, b[2] - a[2]]), d = V.len(V.sub(b, a)), mid = V.scale(V.add(a, b), 0.5), right = [-u[2], 0, u[0]];
     const ground = (p, y) => [p[0], y, p[2]];
     if (ui.cam === "side") {
@@ -4229,8 +4282,8 @@ function fightLogSummary(rows) {
   }
   // Bench 13.3: how close they are, eased, for the dynamic camera (1 within 1.1 m of each other, 0 past 2.2 m).
   ui.dynCam = true;
-  ui.lDash = false;   // bench 13.3, experimental: the double step (off unless switched on in Settings)
-  try { ui.lDash = localStorage.getItem("kd.ldash") === "1"; } catch (e) { /* storage unavailable */ }
+  ui.dashTiers = false;   // bench 13.31, experimental: dash strength from taps before the hold (off unless switched on)
+  try { ui.dashTiers = localStorage.getItem("kd.dashtiers") === "1"; } catch (e) { /* storage unavailable */ }
   try { const v = localStorage.getItem("kd.dyncam"); if (v === "0") ui.dynCam = false; } catch (e) { /* storage unavailable */ }
   ui.camClose = 0;
   function camCloseStep(dt) {
@@ -4533,7 +4586,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1;
-    LOG.cur = { v: FIGHT_LOG_V, b: "13.3", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "13.31", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}] };
   }
@@ -4581,7 +4634,7 @@ function fightLogSummary(rows) {
   const unpackInput = (a) => { const x = { move: [a[0], a[1]], sword: [a[2], a[3]], commit: a[4], grip: a[5] }; BITS.forEach((k, i) => (x[k] = !!(a[6] & (1 << i)))); return x; };
   function recStart() {
     if (net.role === "guest" || REC.play) { REC.cur = null; return; }
-    world.rules = Object.assign(world.rules || {}, { lDash: !!ui.lDash });   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay)
+    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers });   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
     REC.cur = { n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MODES[ui.mode], when: new Date().toISOString() };
   }
   function recStep(inputs) {   // before the step: inputs[] already canonical
@@ -4596,15 +4649,31 @@ function fightLogSummary(rows) {
       opponent: c.mode + (c.mode === "pad2" ? "" : " " + c.level), snap: c.snap, runs: c.runs };
   }
   function recIndex() { try { return JSON.parse(localStorage.getItem(REC.key) || "[]"); } catch (e) { return []; } }
+  // Bench 13.31: a star keeps a round. Saving one (Triangle) stars it; any can be starred or unstarred in the Replays tab.
+  // Unstarred rounds go after a day (looked at when the page opens and when the tab is shown). 13's saved rounds count as starred.
+  const recStarred = (e) => (e.star === undefined ? !!e.kept : !!e.star);
+  const REC_DAY = 24 * 3600 * 1000;
+  function recPrune() {
+    try {
+      const idx = recIndex(), now = Date.now(), keep = [];
+      for (const e of idx) { const age = now - Date.parse(e.when || ""); if (!recStarred(e) && age > REC_DAY) localStorage.removeItem("kd.replay." + e.id); else keep.push(e); }
+      if (keep.length !== idx.length) { localStorage.setItem(REC.key, JSON.stringify(keep)); REC.ver++; net.menuKey = null; }
+    } catch (e) { /* storage unavailable */ }
+  }
+  const recGoes = (e) => { const h = Math.max(0, (Date.parse(e.when || "") + REC_DAY - Date.now()) / 3600000); return h < 1 ? "within the hour" : `in ${Math.round(h)} h`; };
+  recPrune();
+  function recStar(id) {
+    try { const idx = recIndex(), e = idx.find((x) => x.id === id); if (!e) return; e.star = !recStarred(e); localStorage.setItem(REC.key, JSON.stringify(idx)); REC.ver++; net.menuKey = null; } catch (e) { /* storage unavailable */ }
+  }
   function recPut(file, kept) {   // into this browser's store; drops the oldest unsaved rounds past keepN or the size cap
     try {
       const text = recJSON(file), id = "r" + Date.now().toString(36) + Math.floor(performance.now() % 1000);
       let idx = recIndex();
       localStorage.setItem("kd.replay." + id, text);
-      idx.push({ id, kept: !!kept, bytes: text.length, when: file.when, round: file.round, result: file.result, seconds: file.seconds, bench: file.bench });
+      idx.push({ id, kept: !!kept, star: !!kept, bytes: text.length, when: file.when, round: file.round, result: file.result, seconds: file.seconds, bench: file.bench });
       const drop = (e) => { try { localStorage.removeItem("kd.replay." + e.id); } catch (er) {} };
-      while (idx.filter((e) => !e.kept).length > REC.keepN) { const k = idx.findIndex((e) => !e.kept); drop(idx[k]); idx.splice(k, 1); }
-      while (idx.reduce((a, e) => a + e.bytes, 0) > REC.cap && idx.length > 1) { const k = Math.max(0, idx.findIndex((e) => !e.kept)); drop(idx[k]); idx.splice(k, 1); }
+      while (idx.filter((e) => !recStarred(e)).length > REC.keepN) { const k = idx.findIndex((e) => !recStarred(e)); drop(idx[k]); idx.splice(k, 1); }
+      while (idx.reduce((a, e) => a + e.bytes, 0) > REC.cap && idx.length > 1) { const k = Math.max(0, idx.findIndex((e) => !recStarred(e))); drop(idx[k]); idx.splice(k, 1); }
       localStorage.setItem(REC.key, JSON.stringify(idx)); REC.ver++; net.menuKey = null;
       return id;
     } catch (e) { REC.note = "This browser's storage is full: download the saved rounds, then delete some"; return null; }
@@ -4809,6 +4878,7 @@ function fightLogSummary(rows) {
       if (e.type === "strokeEnd" && e.why === "done" && bannerHold[e.by]) bannerHold[e.by].ended = true;
       if (e.type === "strokeEnd" && (e.why === "feint" || e.why === "morph")) { bannerHold[e.by] = null; showBanner(e.by, "feint", e.why === "feint" ? "FEINT" : "MORPH", e.why === "feint" ? (e.feintTap ? "R2 tapped: the start of a cut, checked" : "pulled back") : "turned into another cut", 0.9); }
       if (e.type === "step") say(`${e.by === 0 ? "You" : "They"}: ${e.kind}`);
+      if (e.type === "dashTier" && e.by === 0) say(`dash strength ${e.tier + 1}: hold, then let go`);   // bench 13.31
       if (e.type === "stroke" && e.by === 0) { lastStroke = e; strokePeak = 0; marks.push(lastMark = { t: e.t, raise: e.raise, k: e.raise ? "raise" : feel(e.h) }); }
       if (e.type === "strokeEnd" && e.by === 0) { lastStrokeEnd = Object.assign({ tipPeak: strokePeak, raise: !!(lastStroke && lastStroke.raise) }, e); if (lastMark && !lastMark.raise) lastMark.k = e.feintTap ? "feint" : feel(e.h);   // hardness settles over the first 60 ms
         if (e.why !== "done") marks.push({ t: e.t, k: e.why }); }
@@ -4892,7 +4962,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 13.3</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 13.31</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -4900,7 +4970,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 13.3</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 13.31</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -5641,7 +5711,7 @@ function fightLogSummary(rows) {
       `<span>Music</span><div>${B_("music", ui.music ? "&#10003; on" : "off")} <span class="dim">(its volume is above)</span></div>` +
       `<span>Kill replay</span><div>${B_("killcam", ui.killCam ? "&#10003; on" : "off")} <span class="dim">after a round is decided; Cross skips it</span></div>` +
       `<span>Camera up close <span class="exp">experimental</span></span><div>${B_("dyncam", ui.dynCam ? "&#10003; on" : "off")} <span class="dim">three-quarter view: swings round a little as you close, to keep the swords in view</span></div>` +
-      `<span>Double step <span class="exp">experimental</span></span><div>${B_("ldash", ui.lDash ? "&#10003; on" : "off")} <span class="dim">Cross again late in a dash, the left stick pointed: a second step that way at once. From the next round${world.rules && !!world.rules.lDash !== !!ui.lDash ? ' <span class="warn">(not yet in this one)</span>' : ""}</span></div>` +
+      `<span>Dash strength <span class="exp">experimental</span></span><div>${B_("dashtiers", ui.dashTiers ? "&#10003; on" : "off")} <span class="dim">tap Cross once or twice, then hold: a stronger fumikomi (it costs balance). A lone tap waits a moment before it steps. From the next round${world.rules && !!world.rules.dashTiers !== !!ui.dashTiers ? ' <span class="warn">(not yet in this one)</span>' : ""}</span></div>` +
       `<span>Swing sound</span><div>${[["classic", "as in 13"], ["soft", "less whistle"]].map(([k, l]) => B_("swingv", (ui.swingVoice === k ? "&#10003; " : "") + l, { v: k })).join("")} ${B_("swingtest", "Hear it")}</div>` +
       `<span>Steel sound</span><div>${CLASH_KEYS.map((c) => B_("clash", (ui.clash === c ? "&#10003; " : "") + (c === "off" ? "off" : CLASH[c].label), { v: c })).join("")}</div>` +
       `<span>Right panel</span><div>${PANELS.map((p) => B_("panel", (ui.panel === p ? "&#10003; " : "") + p, { v: p })).join("")}</div>` +
@@ -5659,18 +5729,20 @@ function fightLogSummary(rows) {
       (SW2.status ? `<div>${SW2.status}</div>` : "") +
       `<details id="sw2diagdet"${ui.sw2DiagOpen ? " open" : ""}><summary>Controller check (what the page sees)</summary><div id="sw2diag" class="dim mono">&hellip;</div></details></details>`;
     // Bench 13: replays kept in this browser.
+    recPrune();   // bench 13.31
     const idx = recIndex().slice().reverse(), fmt = (e) => `${(e.when || "").slice(5, 16).replace("T", " ")} &middot; round ${e.round} &middot; ${e.result === "you" ? "your ippon" : e.result === "them" ? "their ippon" : e.result} &middot; ${e.seconds} s${e.bench !== BENCH_V ? ` &middot; <span class="dim">bench ${esc(e.bench)}</span>` : ""}`;
     const replays = `<div class="sec">Round replays</div>` +
-      `<div class="dim">The last ${REC.keepN} rounds are kept here on their own, and the one you are fighting if you close the page. When a round ends, <b>&#9651;</b> (P) saves it for good and downloads it.</div>` +
+      `<div class="dim">The last ${REC.keepN} rounds are kept here on their own, and the one you are fighting if you close the page. When a round ends, <b>&#9651;</b> (P) saves it, stars it and downloads it. <b>&#9733;</b> keeps a round; one not starred goes after a day.</div>` +
+      `<div>Camera while watching: ${B_("cine", ui.cineReplay ? "&#10003; cinematic" : "cinematic")} ${B_("cine", !ui.cineReplay ? "&#10003; as you play" : "as you play", { v: "play" })}</div>` +
       (REC.play ? `<div>${B_("replaystop", "End the replay (back to the fight)")} ${B_("replayagain", "Watch it again")}</div>` : "") +
       `<div>${B_("recall", `Download all saved rounds (${idx.length})`, { disabled: !idx.length })} ${B_("recopen", "Open a replay file")}</div>` +
-      (idx.length ? idx.map((e) => `<div class="rrow">${e.kept ? "&#9733; " : ""}${fmt(e)} ${B_("recwatch", "Watch", { v: e.id })} ${B_("recdl", "Download", { v: e.id })} ${B_("recdel", "Delete", { v: e.id })}</div>`).join("") : `<div class="dim">No rounds kept yet.</div>`) +
+      (idx.length ? idx.map((e) => `<div class="rrow">${B_("recstar", recStarred(e) ? "&#9733;" : "&#9734;", { v: e.id })} ${fmt(e)}${recStarred(e) ? "" : ` <span class="dim">(goes ${recGoes(e)})</span>`} ${B_("recwatch", "Watch", { v: e.id })} ${B_("recdl", "Download", { v: e.id })} ${B_("recdel", "Delete", { v: e.id })}</div>`).join("") : `<div class="dim">No rounds kept yet.</div>`) +
       (REC.note ? `<div class="ok">${esc(REC.note)}</div>` : "");
     return { play, online: on, settings, sw2, replays };
   }
   function menuRender() {
     if (!ui.menu) return;
-    const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.dynCam, ui.lDash, world.rules && world.rules.lDash, SW2.status, pads().some((q) => q.sw2), sndOutName, sndOuts.length,
+    const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.dynCam, ui.dashTiers, ui.cineReplay, world.rules && world.rules.dashTiers, SW2.status, pads().some((q) => q.sw2), sndOutName, sndOuts.length,
       world.score, world.draws, REC.ver, !!REC.play, REC.play && REC.play.done, REC.note, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
@@ -5718,6 +5790,8 @@ function fightLogSummary(rows) {
     else if (act === "recopen") recOpenFile();
     else if (act === "recwatch") recWatchStored(v);
     else if (act === "recdel") recDelete(v);
+    else if (act === "recstar") recStar(v);
+    else if (act === "cine") { ui.cineReplay = v !== "play"; try { localStorage.setItem("kd.cine", ui.cineReplay ? "1" : "0"); } catch (e) {} }
     else if (act === "recdl") { try { const f = recParse(localStorage.getItem("kd.replay." + v)); download(recName(f), recJSON(f)); } catch (e) { say("Couldn't read that replay"); } }
     else if (act === "replaystop") { REC.play = null; reset(); closeMenu(); }
     else if (act === "replayagain") { const f = REC.play && REC.play.file; if (f) recWatch(f); }
@@ -5732,7 +5806,7 @@ function fightLogSummary(rows) {
     else if (act === "music") { ui.music = !ui.music; try { localStorage.setItem("kd.music", ui.music ? "1" : "0"); } catch (e) {} }   // bench 13.3
     else if (act === "killcam") { ui.killCam = !ui.killCam; try { localStorage.setItem("kd.killcam", ui.killCam ? "1" : "0"); } catch (e) {} }
     else if (act === "dyncam") { ui.dynCam = !ui.dynCam; try { localStorage.setItem("kd.dyncam", ui.dynCam ? "1" : "0"); } catch (e) {} }
-    else if (act === "ldash") { ui.lDash = !ui.lDash; try { localStorage.setItem("kd.ldash", ui.lDash ? "1" : "0"); } catch (e) {} }
+    else if (act === "dashtiers") { ui.dashTiers = !ui.dashTiers; try { localStorage.setItem("kd.dashtiers", ui.dashTiers ? "1" : "0"); } catch (e) {} }
     else if (act === "clash" && (CLASH[v] || v === "off")) { ui.clash = v; try { localStorage.setItem("kd.clash", v); } catch (e) {} if (SND.ctx && SND.on) { SND.cur = SND.cat.steel; clash(SND.ctx.currentTime + 0.01, 0.8, 0, 1); } }
     net.menuKey = "";
   }
@@ -5811,9 +5885,10 @@ function fightLogSummary(rows) {
     const last = KC.buf[KC.buf.length - 1];
     if (last && world.t < last.t - 0.5) { KC.buf.length = 0; KC.ev.length = 0; }   // the fight was reset: start again
     else if (last && world.t <= last.t + 1e-4) return;                             // nothing moved (paused, or the guest waits)
+    if (world.round.n !== KC.n) { KC.n = world.round.n; KC.rStart = world.t; }   // bench 13.31: a replay never reaches back before its round
     KC.buf.push({ t: world.t, P: world.f.map((f) => netPoseFlat(pose(f))), dis: world.f.map((f) => !!f.disabled), fx: FX.now });
-    while (KC.buf.length > 2 && KC.buf[0].t < world.t - 5) KC.buf.shift();
-    while (KC.ev.length && KC.ev[0].t < world.t - 5) KC.ev.shift();
+    while (KC.buf.length > 2 && KC.buf[0].t < world.t - 9) KC.buf.shift();
+    while (KC.ev.length && KC.ev[0].t < world.t - 9) KC.ev.shift();
   }
   function kcNote(e) { if (!KC.on && (e.type === "cut" || (e.type === "cq" && e.kind === "down"))) KC.ev.push(e); }
   function kcAt(t) {   // the recorded frames either side of t, and how far between
@@ -5836,7 +5911,7 @@ function fightLogSummary(rows) {
   }
   function kcSpeed(t) {   // replay time per second: full, slowing into the cut, slowest through it, easing after
     const d = t - KC.tk;
-    return d < -0.32 ? 1 : d < -0.14 ? lerp(1, 0.22, (d + 0.32) / 0.18) : d < 0.16 ? 0.22 : d < 0.34 ? lerp(0.22, 0.6, (d - 0.16) / 0.18) : 0.6;
+    return d < -0.32 ? 1 : d < -0.14 ? lerp(1, 0.22, (d + 0.32) / 0.18) : d < 0.16 ? 0.22 : d < 0.34 ? lerp(0.22, 0.5, (d - 0.16) / 0.18) : 0.5;
   }
   function kcPlayers() {
     if (net.role === "host") return net.player ? 2 : 1;
@@ -5846,16 +5921,17 @@ function fightLogSummary(rows) {
   function kcStart() {
     const kills = KC.ev.filter((e) => e.type === "cut" && e.decisive && e.t > world.t - 3.6);
     if (!kills.length || KC.buf.length < 20) return false;
-    const k = kills[0], t0 = Math.max(KC.buf[0].t, k.t - 1.15), t1 = Math.min(KC.buf[KC.buf.length - 1].t, k.t + 0.85);
+    // Bench 13.31: from about 3 s before the cut (not before the round began) to a second after it.
+    const k = kills[0], t0 = Math.max(KC.buf[0].t, k.t - 3.2, (KC.rStart || -1e9) + 0.15), t1 = Math.min(KC.buf[KC.buf.length - 1].t, k.t + 1.1);
     // Everything is worked out first: only then is the replay on (a failure here leaves the fight as it was).
-    const p0 = kcPose(0, k.t), p1 = kcPose(1, k.t), mid = V.scale(V.add(p0.pelvis, p1.pelvis), 0.5);
-    const u = V.norm([p1.pelvis[0] - p0.pelvis[0], 0, p1.pelvis[2] - p0.pelvis[2]]), right = [-u[2], 0, u[0]];
+    const vi = typeof k.on === "number" ? k.on : 1 - k.by, pk = kcPose(k.by, k.t), pv = kcPose(vi, k.t), mid = V.scale(V.add(pk.pelvis, pv.pelvis), 0.5);
+    const u = V.norm([pv.pelvis[0] - pk.pelvis[0], 0, pv.pelvis[2] - pk.pelvis[2]]), right = [-u[2], 0, u[0]];
     const fxSave = FX.save();
     const who = k.by === 0 ? (net.role === "guest" && !net.isPlayer ? "Red" : "You") : (net.role === "guest" && !net.isPlayer ? "Blue" : "They");
     const draw = world.round.result === "ai-uchi";
     kcEl.querySelector(".kcap").innerHTML = `${draw ? "AI-UCHI" : "IPPON"} <span class="dim">&middot; ${esc(who)}: ${esc(k.label || k.kind || "cut")} to the ${esc(k.region || "body")}</span>`;
     Object.assign(KC, { kill: k, tk: k.t, t0, t1, rt: t0, skips: [false, false], click: false, hold: 0, sawHost: false, wall: 0, need: kcPlayers(), prevX: [true, true],   // a button already down doesn't skip: press it again
-      fxSave, u, right, mid, side: cam.pos && V.dot(V.sub(cam.pos, mid), right) < 0 ? -1 : 1 });
+      fxSave, u, right, mid, vi, shot: null, shotT0: t0, side: cam.pos && V.dot(V.sub(cam.pos, mid), right) < 0 ? -1 : 1 });
     KC.on = true;
     FX.rewind(kcAt(t0)[0].fx); FX.takeFeel();
     kcEl.classList.add("on"); document.body.classList.add("kcon");
@@ -5896,11 +5972,25 @@ function fightLogSummary(rows) {
       : KC.skips.filter(Boolean).length >= need || (KC.rt >= KC.t1 && KC.hold > 0.4) || KC.wall > 9;
     if (done) kcEnd();
   }
-  function kcView() {   // the camera: from the side the view was on, circling and closing in on the cut, slightly tighter
-    const P9 = KC.kill.point || V.add(KC.mid, [0, 0.3, 0]), prog = clamp((KC.rt - KC.t0) / Math.max(0.1, KC.t1 - KC.t0), 0, 1), w9 = smooth(-0.7, 0.05, KC.rt - KC.tk);
-    const c = V.lerp([KC.mid[0], 1.15, KC.mid[2]], P9, 0.75 * w9), phi = lerp(-0.55, 0.4, prog), R = lerp(3.1, 2.15, smooth(0, 1, prog));
-    const dir = V.add(V.scale(KC.right, KC.side * Math.cos(phi)), V.scale(KC.u, Math.sin(phi)));
-    return { pos: [c[0] + dir[0] * R, lerp(1.6, 1.32, prog), c[2] + dir[2] * R], look: c, fov: (cam.fov || 0.9) * 0.88 };
+  // Bench 13.31: the replay as four shots, cut between with a moment of black: wide from the side on a long lens; over the
+  // shoulder of the one about to fall, the attacker coming; the cut, slowed, circled close; the fall, from low behind the
+  // one who cut, rising.
+  const kcShot = (d) => (d < -1.5 ? 0 : d < -0.38 ? 1 : d < 0.5 ? 2 : 3);
+  function kcFlash() { const el = kcEl.querySelector(".kflash"); if (!el) return; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); }
+  function kcView() {
+    const k = KC.kill, d = KC.rt - KC.tk, shot = kcShot(d), f0 = cam.fov || 0.62;
+    if (shot !== KC.shot) { if (KC.shot !== null) kcFlash(); KC.shot = shot; KC.shotT0 = KC.rt; }
+    const st = KC.rt - KC.shotT0, pa = kcPose(k.by, KC.rt), pv = kcPose(KC.vi, KC.rt), A = pa.pelvis, Vp = pv.pelvis;
+    const mid = V.scale(V.add(A, Vp), 0.5), uu = V.norm([Vp[0] - A[0], 1e-6, Vp[2] - A[2]]), u = [uu[0], 0, uu[2]], rt = V.scale([-u[2], 0, u[0]], KC.side);
+    const at = (p, y) => [p[0], y, p[2]];
+    if (shot === 0) { const c = V.madd(mid, u, -0.5 + 0.3 * st); return { pos: at(V.madd(c, rt, 5.4), 1.05), look: at(c, 1.0), fov: f0 * 0.62 }; }
+    if (shot === 1) return { pos: at(V.madd(V.madd(Vp, u, 1.9), rt, 0.85), 1.72), look: at(V.madd(A, u, 0.3), 1.25), fov: f0 * 0.82 };
+    if (shot === 2) {
+      const P9 = k.point || V.add(mid, [0, 0.3, 0]), prog = clamp((d + 0.38) / 0.88, 0, 1), c = V.lerp(at(mid, 1.2), P9, 0.75 * smooth(0, 0.5, prog));
+      const phi = lerp(-0.6, 0.45, prog), R = lerp(2.4, 1.75, smooth(0, 1, prog)), dir = V.add(V.scale(rt, Math.cos(phi)), V.scale(u, Math.sin(phi)));
+      return { pos: [c[0] + dir[0] * R, lerp(1.5, 1.32, prog), c[2] + dir[2] * R], look: c, fov: f0 * 0.85 };
+    }
+    return { pos: at(V.madd(V.madd(A, u, -2.5), rt, -1.25), 0.5 + 0.4 * Math.min(1, st)), look: at(V.lerp(A, Vp, 0.7), 0.8), fov: f0 * 0.95 };
   }
 
   // ---------------------------------------------------------------- bench 13.3: music
@@ -5916,6 +6006,7 @@ function fightLogSummary(rows) {
   const mr = (a, b) => a + Math.random() * (b - a), mpick = (a) => a[Math.floor(Math.random() * a.length)];
   function musInit() {
     const C = SND.ctx;
+    MUS.ctx = C; MUS.orch = null;   // bench 13.31: everything belongs to this sound context (a new one when the sound is re-routed)
     MUS.out = C.createGain(); MUS.out.gain.value = 0; MUS.out.connect(SND.cat.music);
     MUS.dry = C.createGain(); MUS.dry.gain.value = 0.8; MUS.dry.connect(MUS.out);
     const len = Math.floor(C.sampleRate * 2.8), ir = C.createBuffer(2, len, C.sampleRate);   // a dark hall: noise dying away, its top rolled off
@@ -5987,17 +6078,54 @@ function fightLogSummary(rows) {
     }
     if (s === 0 && bar % 2 === 0 && t > MUS.phraseEnd && Math.random() < [0.5, 0.42, 0.22][tier]) MUS.phraseEnd = phrase(t + STEP * mr(0, 4), tier === 2);
   }
+
+  // Bench 13.31: the orchestra, as the fight gets hot (its level smooth(0.55, 0.92) of the music's heat, eased): low
+  // strings driving eighths on D, horns swelling in open fifths (and Bb), high strings trembling over them, timpani rolling
+  // into the bar, and at the very top a soft choir. Kept in the in scale, so it sits with the flute and the drums.
+  function orchBus() { if (!MUS.orch) { const C = SND.ctx; MUS.orch = C.createGain(); MUS.orch.gain.value = 0; const s = C.createGain(); s.gain.value = 0.5; MUS.orch.connect(MUS.dry); MUS.orch.connect(s); s.connect(MUS.verb); } return MUS.orch; }
+  function oNote(t, midi, dur, k, o) {   // a section: detuned saws, a filter that opens with the attack, a slow or quick bow
+    const C = SND.ctx, g = C.createGain(), f = C.createBiquadFilter(), at = o.attack || 0.02, peak = 0.12 * k;
+    f.type = "lowpass"; f.Q.value = o.q || 0.8;
+    f.frequency.setValueAtTime(o.f0 || 300, t); f.frequency.linearRampToValueAtTime(o.f1 || 1400, t + Math.max(0.03, at)); f.frequency.linearRampToValueAtTime(o.f2 || 800, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + at); g.gain.setValueAtTime(peak, t + Math.max(at, dur - (o.rel || 0.1))); g.gain.exponentialRampToValueAtTime(0.0005, t + dur + (o.rel || 0.1));
+    for (const det of o.det || [-6, 6]) { const x = C.createOscillator(); x.type = "sawtooth"; x.frequency.value = mtof(midi); x.detune.value = det; x.connect(f); x.start(t); x.stop(t + dur + (o.rel || 0.1) + 0.05); }
+    if (o.trem) { const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = o.trem; lg.gain.value = peak * 0.45; l.connect(lg); lg.connect(g.gain); l.start(t); l.stop(t + dur + 0.2); }
+    f.connect(g); g.connect(orchBus());
+  }
+  function timpani(t, k, midi) {
+    const C = SND.ctx, o = C.createOscillator(), g = C.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(mtof(midi || 38) * 1.04, t); o.frequency.exponentialRampToValueAtTime(mtof(midi || 38), t + 0.08);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * k, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.4);
+    o.connect(g); g.connect(orchBus()); o.start(t); o.stop(t + 1.5);
+    burst(t, 0.06, 200, 0.7, 0.25 * k, 0, "lowpass", orchBus());
+  }
+  function choir(t, midi, dur, k) {   // "ah": a saw through two vowel formants, slow in and out
+    const C = SND.ctx, g = C.createGain(), x = C.createOscillator(), x2 = C.createOscillator(); x.type = x2.type = "sawtooth"; x.frequency.value = mtof(midi); x2.frequency.value = mtof(midi); x2.detune.value = 9;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * k, t + 0.9); g.gain.setValueAtTime(0.05 * k, t + dur - 0.6); g.gain.exponentialRampToValueAtTime(0.0005, t + dur + 0.6);
+    for (const [fq, q, a] of [[720, 6, 1], [1150, 7, 0.6]]) { const f = C.createBiquadFilter(), fa = C.createGain(); f.type = "bandpass"; f.frequency.value = fq; f.Q.value = q; fa.gain.value = a; x.connect(f); x2.connect(f); f.connect(fa); fa.connect(g); }
+    g.connect(orchBus()); for (const o of [x, x2]) { o.start(t); o.stop(t + dur + 0.7); }
+  }
+  const OST = [38, 38, 39, 38, 45, 38, 46, 45];   // the low strings' figure: D D Eb D A D Bb A
+  function orchStep(i, t, lv) {   // lv: 0..1, how much of the orchestra
+    const s = i % 16, bar = Math.floor(i / 16);
+    if (s % 2 === 0) oNote(t, OST[(s / 2) % 8] + (bar % 4 === 3 && s >= 8 ? -2 : 0), STEP * 1.6, 0.9 * lv, { attack: 0.012, f0: 400, f1: 1500, f2: 700, rel: 0.06, det: [-8, 7] });   // low strings
+    if (s === 0 && bar % 2 === 0) { const ch = bar % 4 === 2 ? [46, 53, 58] : [50, 57, 62]; for (const m of ch) oNote(t, m, STEP * 15, 0.8 * lv, { attack: 0.9, f0: 250, f1: 1100, f2: 600, rel: 0.6, det: [-5, 4, 11] }); }   // horns: D fifths, or Bb
+    if (s === 0) for (const m of [74, 81]) oNote(t, m + (bar % 4 === 3 ? 1 : 0), STEP * 16, 0.32 * lv, { attack: 0.6, f0: 900, f1: 2600, f2: 1800, rel: 0.4, trem: 9, det: [-7, 7] });   // high strings, trembling
+    if (s === 0 || s === 8) timpani(t, 0.9 * lv, s === 0 ? 38 : 33);
+    if (s >= 13 && lv > 0.5) timpani(t + STEP * 0.5, 0.35 * lv, 38);   // a roll into the bar
+    if (s === 0 && bar % 2 === 0 && lv > 0.75) for (const m of [62, 69]) choir(t, m, STEP * 30, lv);
+  }
   function musEvent(e) {
     if (e.type === "stroke" && !e.raise) MUS.act = Math.min(1, MUS.act + 0.12);
     else if (e.type === "blade") MUS.act = Math.min(1, MUS.act + 0.3);
     else if (e.type === "cut") {
       MUS.act = Math.min(1, MUS.act + (e.grade === "deep" ? 0.5 : 0.3));
-      if (e.decisive && SND.ctx && MUS.out && ui.music) { const t = SND.ctx.currentTime + 0.02; taiko(t, 1, 0.8); taiko(t + 0.01, 0.7, 0.55); kara(t, 0.8); MUS.hush = 3.2; MUS.phraseEnd = t + 3; }   // the kill: one great drum, then a held breath
+      if (e.decisive && SND.ctx && MUS.out && ui.music) { const t = SND.ctx.currentTime + 0.02; taiko(t, 1, 0.8); taiko(t + 0.01, 0.7, 0.55); kara(t, 0.8); if ((MUS.orchLv || 0) > 0.3) { timpani(t, 1, 33); for (const m of [38, 45, 50, 57]) oNote(t, m, 1.8, 1.2, { attack: 0.02, f0: 600, f1: 2200, f2: 400, rel: 1.2, det: [-9, 0, 9] }); } MUS.hush = 3.2; MUS.phraseEnd = t + 3; }   // the kill: one great drum (and a brass stab, if it was hot), then a held breath
     }
   }
   function musFrame(dtF) {
     if (!SND.ctx || !SND.cat || !SND.cat.music) return;
-    if (!MUS.out) musInit();
+    if (!MUS.out || MUS.ctx !== SND.ctx) musInit();
     const C = SND.ctx, now = C.currentTime, on = ui.music && SND.on;
     MUS.out.gain.setTargetAtTime(on ? (KC.on ? 0.35 : 0.55) : 0, now, on ? 0.6 : 0.25);
     if (!on) { MUS.next = now + 0.2; return; }
@@ -6012,8 +6140,9 @@ function fightLogSummary(rows) {
     MUS.drone.g.gain.setTargetAtTime((MUS.hush > 1.6 ? 0.06 : 0.13 + 0.12 * MUS.I), now, 0.8);   // a bed under the rest, not over it
     MUS.drone.lp.frequency.setTargetAtTime(140 + 420 * MUS.I, now, 0.8);
     const tier = MUS.I < 0.34 ? 0 : MUS.I < 0.67 ? 1 : 2;
+    MUS.orchLv = smooth(0.55, 0.92, MUS.I); orchBus().gain.setTargetAtTime(MUS.orchLv, now, 0.9);   // bench 13.31
     if (MUS.next < now - 0.5) MUS.next = now + 0.05;   // fell behind (a hidden tab): no burst of catching up
-    while (MUS.next < now + 0.25) { if (MUS.hush <= 0) musStep(MUS.step, MUS.next, tier); MUS.next += STEP; MUS.step++; }
+    while (MUS.next < now + 0.25) { if (MUS.hush <= 0) { musStep(MUS.step, MUS.next, tier); if (MUS.orchLv > 0.08) orchStep(MUS.step, MUS.next, MUS.orchLv); } MUS.next += STEP; MUS.step++; }
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -6058,7 +6187,7 @@ function fightLogSummary(rows) {
     // the fight behind the menu needs little, and the laptop's GPU and fan are spared.
     if (ui.menu && !renderNeeded && (pausedByMenu || now - lastRender < 66)) return;
     renderNeeded = false; lastRender = now;
-    camCloseStep(dtF); updateCamera(false); if (ui.camFix) { cam.pos = ui.camFix.pos.slice(); cam.look = ui.camFix.look.slice(); }   // (checks: a fixed view)
+    camCloseStep(dtF); updateCamera(false); if (CINE.cut) { updateCamera(true); CINE.cut = false; } if (ui.camFix) { cam.pos = ui.camFix.pos.slice(); cam.look = ui.camFix.look.slice(); }   // (checks: a fixed view)
     slideSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1)); updateSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1));
     let view0 = cam;
     if (ui.closeup) {   // a look at the sword itself (for checking its shape): from the side of the blade's middle
@@ -6091,7 +6220,7 @@ function fightLogSummary(rows) {
   requestAnimationFrame(frame);
   sw2Init();
   soundStart();   // bench 11.91: made now; it plays at once where the browser allows, otherwise at the first click or key
-  window.__bench = { get world() { return world; }, kc: KC, mus: { MUS, musInit, musStep, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
+  window.__bench = { get world() { return world; }, kc: KC, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     titleStart, get title() { return ui.title; },
     rec: { REC, save: recSave, watch: recWatch, keep: recKeepCurrent, index: recIndex, file: recFile, json: recJSON, parse: recParse, canon: canonInput }, fx: FX,
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
