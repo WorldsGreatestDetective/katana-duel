@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 13.4</title>
+<title>Katana duel, bench 13.41</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -163,10 +163,10 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 13.4 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 13.41 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 13.4 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 13.41 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -1970,7 +1970,8 @@ function contacts(w, prev, dt) {
       const lenA = q.s, lenB = q.t;
       w.events.push({ id: ++w.nEvents, type: "blade", t: w.t, point: q.c1, closing: vn, impulse: j, slide: jt, slideV: V.len(V.add(rel, V.scale(nrm, vn))), along: [lenA, lenB],
         face: [faceA, faceB], leverage: [1 / wA, 1 / wB], hold: [mA, mB], normal: nrm, kind, winner, recvBy, recvType: recvBy >= 0 && w.f[recvBy].cut ? w.f[recvBy].cut.type : null,
-        close: Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1]) < 1.15 && lenA < 0.35 && lenB < 0.35 });
+        close: Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1]) < 1.15 && lenA < 0.35 && lenB < 0.35,
+        fresh: !touching, vt: V.add(rel, V.scale(nrm, vn)) });   // bench 13.41 (presentation): a strike, not a slide; the steel's sliding velocity
     }
     break;
   }
@@ -3450,7 +3451,14 @@ const R3 = (() => {
     put("ground", Q.id(), [0, 0, 0], MAT.ground);
     const poses = world.f.map((f) => pose(f));
     world.f.forEach((f, i) => fighterDraws(f, i, poses[i]));
-    for (const sp of opts.sparks || []) put("spark", alignY(sp.v, [0, 0, 1]), sp.p, MAT.spark, null, [1, 0.85 - 0.5 * sp.age / sp.life, 0.5 - 0.4 * sp.age / sp.life]);
+    for (const sp of opts.sparks || []) {
+      const u = sp.age / sp.life;
+      // Bench 13.41: a fresh strike's flint: a white-hot flash where the steel met, and fast sparks drawn longer the faster
+      // they fly, white cooling to orange.
+      if (sp.flash) { const k = sp.flash * (1 - u); put("spark", Q.id(), sp.p, MAT.spark, [k, k * 0.17, k], [1, 1, 0.92]); }
+      else if (sp.flint) put("spark", alignY(sp.v, [0, 0, 1]), sp.p, MAT.spark, [0.7, clamp(V.len(sp.v) / 3.5, 0.5, 2.4), 0.7], [1, 0.97 - 0.6 * u, 0.85 - 0.8 * u]);
+      else put("spark", alignY(sp.v, [0, 0, 1]), sp.p, MAT.spark, null, [1, 0.85 - 0.5 * u, 0.5 - 0.4 * u]);
+    }
     if (opts.fx) { try { opts.fx.draw(world, poses, putFx); } catch (e) { /* presentation only: never stop the frame */ } }
     // Shadow pass: an orthographic box around the two fighters.
     const mid = V.scale(V.add(poses[0].pelvis, poses[1].pelvis), 0.5), lp = V.madd(mid, SUN, 8);
@@ -4600,7 +4608,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1;
-    LOG.cur = { v: FIGHT_LOG_V, b: "13.4", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "13.41", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}] };
   }
@@ -4909,22 +4917,41 @@ function fightLogSummary(rows) {
         kcNote(e);
       } else if (e.type === "blade" && e.kind === "clash") {
         lastBlade = e;
-        if (e.closing > 3) {
-          hitStop = Math.max(hitStop, Math.min(0.07, 0.01 * e.closing)); shake = Math.max(shake, Math.min(0.03, 0.003 * e.closing));
-          const n = Math.min(14, 4 + Math.round(e.closing));
-          for (let k = 0; k < n; k++) {
-            const a = (e.id * 7.13 + k * 2.39) % TAU, b = ((e.id * 3.7 + k * 1.91) % 2) - 1, sp = 2 + ((e.id + k * 5) % 7) * 0.6;
-            sparks.push({ p: e.point.slice(), v: [Math.cos(a) * Math.sqrt(1 - b * b) * sp, b * sp + 1.5, Math.sin(a) * Math.sqrt(1 - b * b) * sp], age: 0, life: 0.18 + 0.03 * (k % 4) });
-          }
-        }
+        if (e.closing > 3) { hitStop = Math.max(hitStop, Math.min(0.07, 0.01 * e.closing)); shake = Math.max(shake, Math.min(0.03, 0.003 * e.closing)); }
+        clashSparks(e);
       } else if (e.type === "body") lastBody = e;
+      if (e.type === "blade") kcNote(e);   // bench 13.41: steel's sounds and sparks play in the kill replay too
     }
     lastEvents = world.nEvents;
+  }
+  // A clash's sparks. Bench 13.41: a fresh strike (the blades not already sliding) is struck flint: a white-hot flash
+  // and a spray of fast sparks thrown both ways along the steel's slip and off its face, some lasting half a second,
+  // cooling as they fall. A clash inside a slide keeps 13's small burst.
+  function clashSparks(e) {
+    if (!e.point || sparks.length > 220) return;
+    if (e.fresh && e.closing > 1.5) {
+      const vt = e.vt && V.len(e.vt) > 0.3 ? V.norm(e.vt) : V.norm(V.cross(e.normal || [0, 1, 0], [0, 1, 0.01])), nr = e.normal || [0, 1, 0];
+      const side = V.norm(V.cross(vt, nr)), n = Math.min(34, 14 + Math.round(2.2 * e.closing));
+      sparks.push({ p: e.point.slice(), v: [0, 0, 0], age: 0, life: 0.07, flash: 4 + Math.min(4, 0.5 * e.closing) });
+      for (let k = 0; k < n; k++) {
+        const r1 = ((e.id * 7.13 + k * 2.39) % 1), r2 = ((e.id * 3.7 + k * 1.91) % 2) - 1, r3 = ((e.id * 5.3 + k * 0.618) % 1);
+        const along = (k % 3 === 0 ? -0.6 : 1) * (0.6 + 0.4 * r1), face = (k % 2 ? 1 : -1) * 0.55 * r3;
+        const dir = V.norm(V.add(V.add(V.scale(vt, along), V.scale(nr, face)), V.add(V.scale(side, 0.45 * r2), [0, 0.25, 0])));
+        const sp = 3 + 5 * r1 + 0.25 * e.closing;
+        sparks.push({ p: e.point.slice(), v: V.scale(dir, sp), age: 0, life: 0.16 + 0.4 * r3 * r3, flint: true });
+      }
+    } else if (e.closing > 3) {
+      const n = Math.min(14, 4 + Math.round(e.closing));
+      for (let k = 0; k < n; k++) {
+        const a = (e.id * 7.13 + k * 2.39) % TAU, b = ((e.id * 3.7 + k * 1.91) % 2) - 1, sp = 2 + ((e.id + k * 5) % 7) * 0.6;
+        sparks.push({ p: e.point.slice(), v: [Math.cos(a) * Math.sqrt(1 - b * b) * sp, b * sp + 1.5, Math.sin(a) * Math.sqrt(1 - b * b) * sp], age: 0, life: 0.18 + 0.03 * (k % 4) });
+      }
+    }
   }
   // Bench 11.8: blades sliding throw a steady stream of sparks from where they touch, back along the slide, as
   // many as the slide is fast (11.7 threw a burst for each of a slide's many small clashes).
   let slideAcc = 0, sparkN = 0;
-  const slideNow = () => (net.role === "guest" ? world.netSlide : world.bladeBind);   // a guest's fight is the host's: its slide comes in the snapshot
+  const slideNow = () => (KC.on ? kcSlide() : net.role === "guest" ? world.netSlide : world.bladeBind);   // a guest's fight is the host's: its slide comes in the snapshot; bench 13.41: the kill replay's, as it was
   function slideSparks(dt) {
     const bb = slideNow();
     if (!bb || !bb.point || world.t - bb.tLast > 0.05 || hitStop > 0 || dt <= 0 || (bb.slideV || 0) < 0.8) { slideAcc = 0; return; }
@@ -5295,6 +5322,8 @@ function fightLogSummary(rows) {
       if (e.closing > 1) {                                 // a meeting: the clash, and the steel ringing on if they slid
         const k = clamp(e.closing / 10, 0.25, 1);
         clash(t, k, p, e.id);
+        // Bench 13.41: a fresh strike's flint: the sparks crackle as they fly (a few tiny high ticks, quieter as they cool).
+        if (e.kind === "clash" && e.fresh && e.closing > 1.5 && ui.clash !== "off") for (let j = 0; j < 6; j++) burst(t + 0.015 + 0.045 * j + 0.012 * ((e.id + j * 3) % 3), 0.012, 6500 + 900 * (j % 3), 1.2, 0.05 * k * (1 - j / 7), p, "highpass");
         if (sv > 1.2) slide(t + 0.02, clamp(0.12 + sv * 0.04, 0.15, 0.4), sv, 0.06 * clamp(sv / 4, 0.3, 1), p);
       } else if (sv > 0.5 && t - SND.lastScrape > 0.12) {   // pressed, sliding
         SND.lastScrape = t; slide(t, 0.18, sv, 0.05 * clamp(sv / 3, 0.3, 1), p);
@@ -5402,7 +5431,8 @@ function fightLogSummary(rows) {
       if (performance.now() < previewUntil) continue;   // bench 13.1: a Settings preview is playing
       windSet(i, mute ? 0 : S.v, S.al, S.hk, panFor(tip), t);
     }
-    slideSound(t, mute, dtF);
+    if (KC.on) slideSound(t, ui.paused || !(KC.dtR > 0), KC.dtR || 0);   // bench 13.41: the replay's slide is heard
+    else slideSound(t, mute, dtF);
     // Blades pressed in a bind grind while they move against each other.
     const a = pose(world.f[0]).sword.tsuba, b = pose(world.f[1]).sword.tsuba, rel = V.sub(a, b), prev = tsubaPrevS; tsubaPrevS = rel;
     const vr = world.bind && prev && !mute ? V.len(V.sub(rel, prev)) / Math.max(1e-3, dtF) : 0;
@@ -5899,11 +5929,15 @@ function fightLogSummary(rows) {
     if (last && world.t < last.t - 0.5) { KC.buf.length = 0; KC.ev.length = 0; }   // the fight was reset: start again
     else if (last && world.t <= last.t + 1e-4) return;                             // nothing moved (paused, or the guest waits)
     if (world.round.n !== KC.n) { KC.n = world.round.n; KC.rStart = world.t; }   // bench 13.31: a replay never reaches back before its round
-    KC.buf.push({ t: world.t, P: world.f.map((f) => netPoseFlat(pose(f))), dis: world.f.map((f) => !!f.disabled), fx: FX.now });
+    const sb = net.role === "guest" ? world.netSlide : world.bladeBind, sliding = sb && sb.point && world.t - sb.tLast < 0.05;   // bench 13.41: the slide, for the replay's sparks and voice
+    KC.buf.push({ t: world.t, P: world.f.map((f) => netPoseFlat(pose(f))), dis: world.f.map((f) => !!f.disabled), fx: FX.now,
+      bb: sliding ? { point: sb.point.slice(), vt: (sb.vt || [0, 0, 0]).slice(), slideV: sb.slideV || 0, along: (sb.along || [0.5, 0.5]).slice() } : null });
     while (KC.buf.length > 2 && KC.buf[0].t < world.t - 9) KC.buf.shift();
     while (KC.ev.length && KC.ev[0].t < world.t - 9) KC.ev.shift();
   }
-  function kcNote(e) { if (!KC.on && (e.type === "cut" || (e.type === "cq" && e.kind === "down"))) KC.ev.push(e); }
+  function kcNote(e) { if (!KC.on && (e.type === "cut" || e.type === "blade" || (e.type === "cq" && e.kind === "down"))) KC.ev.push(e); }
+  // Bench 13.41: the slide as it was at the replay's time (its sparks and its voice read this while the replay runs).
+  function kcSlide() { if (!KC.buf.length) return null; const [a] = kcAt(KC.rt); return a.bb ? Object.assign({ tLast: world.t }, a.bb) : null; }
   function kcAt(t) {   // the recorded frames either side of t, and how far between
     const B = KC.buf; let lo = 0, hi = B.length - 1;
     if (t <= B[0].t) return [B[0], B[0], 0];
@@ -5945,14 +5979,14 @@ function fightLogSummary(rows) {
     kcEl.querySelector(".kcap").innerHTML = `${draw ? "AI-UCHI" : "IPPON"} <span class="dim">&middot; ${esc(who)}: ${esc(k.label || k.kind || "cut")} to the ${esc(k.region || "body")}</span>`;
     Object.assign(KC, { kill: k, tk: k.t, t0, t1, rt: t0, skips: [false, false], click: false, hold: 0, sawHost: false, wall: 0, need: kcPlayers(), prevX: [true, true],   // a button already down doesn't skip: press it again
       fxSave, u, right, mid, vi, shot: null, shotT0: t0, side: cam.pos && V.dot(V.sub(cam.pos, mid), right) < 0 ? -1 : 1 });
-    KC.on = true;
+    KC.on = true; KC.dtR = 0; sparks.length = 0;
     FX.rewind(kcAt(t0)[0].fx); FX.takeFeel();
     kcEl.classList.add("on"); document.body.classList.add("kcon");
     return true;
   }
   function kcEnd() {
     kcUndo();
-    KC.on = false; if (KC.fxSave) FX.restore(KC.fxSave); KC.fxSave = null; FX.takeFeel();
+    KC.on = false; sparks.length = 0; if (KC.fxSave) FX.restore(KC.fxSave); KC.fxSave = null; FX.takeFeel();
     kcEl.classList.remove("on"); document.body.classList.remove("kcon");
   }
   // Each frame: is a replay due, and if one is on, move it along. inputs: this page's two pads (the host's second is
@@ -5976,11 +6010,13 @@ function fightLogSummary(rows) {
       for (const e of KC.ev) if (e.t > KC.rt && e.t <= t2) {
         kcApply(e.t);
         if (e.type === "cut") { try { FX.onCut(world, e); } catch (er) { /* presentation only */ } }
+        if (e.type === "blade" && e.kind === "clash") clashSparks(e);   // bench 13.41
         soundEvent(e);
       }
       kcApply(t2); try { FX.update(world, t2 - KC.rt); } catch (er) { /* presentation only */ } FX.takeFeel();
+      KC.dtR = t2 - KC.rt;
       KC.rt = t2;
-    } else KC.hold += dtF;
+    } else { KC.hold += dtF; KC.dtR = 0; }
     const done = net.role === "guest" ? (!net.kc && KC.rt >= KC.t1 && KC.hold > 0.4) || (!net.kc && KC.skips[0])
       : KC.skips.filter(Boolean).length >= need || (KC.rt >= KC.t1 && KC.hold > 0.4) || KC.wall > 9;
     if (done) kcEnd();
@@ -6199,7 +6235,8 @@ function fightLogSummary(rows) {
     if (ui.menu && !renderNeeded && (pausedByMenu || now - lastRender < 66)) return;
     renderNeeded = false; lastRender = now;
     camCloseStep(dtF); updateCamera(false); if (CINE.cut) { updateCamera(true); CINE.cut = false; } if (ui.camFix) { cam.pos = ui.camFix.pos.slice(); cam.look = ui.camFix.look.slice(); }   // (checks: a fixed view)
-    slideSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1)); updateSparks(pausedByMenu ? 0 : dtF * (ui.slow ? 0.25 : 1));
+    const dtSp = pausedByMenu ? 0 : KC.on ? KC.dtR || 0 : dtF * (ui.slow ? 0.25 : 1);   // bench 13.41: in the kill replay, its own (slowed) time
+    slideSparks(dtSp); updateSparks(dtSp);
     let view0 = cam;
     if (ui.closeup) {   // a look at the sword itself (for checking its shape): from the side of the blade's middle
       const sw = pose(world.f[0]).sword, mid = V.madd(sw.tsuba, sw.blade, ui.closeup.at || 0.35), side = V.norm(V.cross(sw.blade, [0, 1, 0]));
@@ -6210,7 +6247,7 @@ function fightLogSummary(rows) {
     const view = shake > 0 ? { pos: V.add(view0.pos, jolt), look: V.add(view0.look, V.scale(jolt, 0.4)), fov: view0.fov } : view0;
     if (shake <= 0) shakeDir = null;
     shake = Math.max(0, shake - dtF * 0.25);
-    if (KC.on) { try { kcApply(KC.rt); R3.render(world, kcView(), [[], []], { trails: false, sparks: [], fx: FX }); } catch (er) { kcUndo(); kcEnd(); throw er; } finally { kcUndo(); } }   // bench 13.3
+    if (KC.on) { try { kcApply(KC.rt); R3.render(world, kcView(), [[], []], { trails: false, sparks, fx: FX }); } catch (er) { kcUndo(); kcEnd(); throw er; } finally { kcUndo(); } }   // bench 13.3
     else R3.render(world, view, trails, { trails: ui.trails, sparks, fx: FX });
     drawMap(); drawTrace();
     hudT -= dtF;
@@ -6231,7 +6268,7 @@ function fightLogSummary(rows) {
   requestAnimationFrame(frame);
   sw2Init();
   soundStart();   // bench 11.91: made now; it plays at once where the browser allows, otherwise at the first click or key
-  window.__bench = { get world() { return world; }, kc: KC, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
+  window.__bench = { get world() { return world; }, kc: KC, get sparks() { return sparks; }, slideNow, clashSparks, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     titleStart, get title() { return ui.title; },
     rec: { REC, save: recSave, watch: recWatch, keep: recKeepCurrent, index: recIndex, file: recFile, json: recJSON, parse: recParse, canon: canonInput }, fx: FX,
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
