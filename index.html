@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 15.1</title>
+<title>Katana duel, bench 15.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -51,6 +51,14 @@
      about the fight (banners, prompts, the round result, toasts) stay inside it, so they never cover a panel. */
   #stage { position: absolute; top: 0; bottom: 0; left: 330px; right: var(--hudw, 346px); pointer-events: none; }
   @media (max-width: 900px) { #stage { left: 14px; top: 110px; } }   /* narrow: the words go below the speed trace */
+  /* bench 15.2: FIGHT at the start of each round. Only drawn: the fight runs under it. */
+  #fightcall { position: absolute; top: 30%; left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0; z-index: 3; color: #f4ead8; font-size: clamp(44px, 7.5vw, 92px); letter-spacing: 0.32em; text-indent: 0.32em; text-shadow: 0 3px 24px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9); }
+  #fightcall small { display: block; font-size: clamp(13px, 1.4vw, 17px); letter-spacing: 0.3em; text-indent: 0.3em; color: rgba(233,200,140,0.95); margin-top: 2px; }
+  #fightcall::after { content: ""; display: block; margin: 8px auto 0; height: 2px; width: 0; background: linear-gradient(90deg, rgba(233,200,140,0), rgba(233,200,140,0.95), rgba(233,200,140,0)); }
+  #fightcall.go { animation: fcall 1.35s ease-out forwards; }
+  #fightcall.go::after { animation: fline 1.35s ease-out forwards; }
+  @keyframes fcall { 0% { opacity: 0; transform: scale(1.35); filter: blur(6px); } 14% { opacity: 1; transform: scale(1); filter: blur(0); } 70% { opacity: 1; transform: scale(0.985); } 100% { opacity: 0; transform: scale(0.97); } }
+  @keyframes fline { 0% { width: 0; } 30% { width: min(46vw, 520px); } 100% { width: min(52vw, 600px); } }
   #banner { position: absolute; top: 16%; left: 0; right: 0; text-align: center; font-size: clamp(28px, 4.2vw, 46px); letter-spacing: 0.06em; text-shadow: 0 2px 18px rgba(0,0,0,0.7); display: none; }
   #prompt { position: absolute; left: 0; right: 0; top: 26%; font: 600 clamp(15px, 1.6vw, 19px) Georgia, serif; color: #fff; text-shadow: 0 2px 6px #000; text-align: center; padding: 0 8px; }
   #prompt small { display: block; font-weight: 400; font-size: 0.75em; opacity: 0.9; }
@@ -103,6 +111,10 @@
   #kc .kvig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%); }
   #kc .kflash { position: absolute; inset: 0; background: #000; opacity: 0; }
   #kc .kflash.go { animation: kfl 0.24s ease-out; }
+  /* bench 15.2: the wipe between a fight of several's kills: a dark band with a thin gold edge sweeps across */
+  #kc .kwipe { position: absolute; top: -10%; bottom: -10%; left: -20%; width: 140%; background: linear-gradient(90deg, rgba(0,0,0,0) 0%, #0b0907 12%, #0b0907 88%, rgba(0,0,0,0) 100%); border-left: 2px solid rgba(233,200,140,0.7); border-right: 2px solid rgba(233,200,140,0.7); transform: translateX(-130%) skewX(-14deg); pointer-events: none; z-index: 2; }
+  #kc .kwipe.go { animation: kwipe 0.65s cubic-bezier(0.6, 0, 0.4, 1) forwards; }
+  @keyframes kwipe { 0% { transform: translateX(-130%) skewX(-14deg); } 42%, 52% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(130%) skewX(-14deg); } }
   @keyframes kfl { 0% { opacity: 0.95; } 100% { opacity: 0; } }
   #kc .kbar { position: absolute; left: 0; right: 0; height: 11%; background: #000; transition: transform 0.4s ease; }
   #kc .ktop { top: 0; transform: translateY(-100%); } #kc .kbot { bottom: 0; transform: translateY(100%); }
@@ -138,6 +150,14 @@
   #menu .tabs button.on { background: rgba(240,200,150,0.22); color: #f6dcb4; }
   #menu .pane { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: 14px; line-height: 1.5; display: none; scrollbar-width: thin; }
   #menu .pane.on { display: block; }
+  #menu .strokehead { font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(233,200,140,0.9); margin: 6px 0 8px; }   /* bench 15.2: How strokes work, inside Controls */
+  #menu .strokes { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(239,231,218,0.14); }
+  /* bench 15.2: the menu's scroll bars, styled (and the right stick scrolls them) */
+  #menu .pane { scrollbar-width: thin; scrollbar-color: rgba(233,200,140,0.55) rgba(239,231,218,0.06); }
+  #menu .pane::-webkit-scrollbar { width: 9px; }
+  #menu .pane::-webkit-scrollbar-track { background: rgba(239,231,218,0.05); border-radius: 5px; }
+  #menu .pane::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(233,200,140,0.75), rgba(190,150,90,0.6)); border-radius: 5px; border: 2px solid rgba(18,15,12,0.6); }
+  #menu .pane::-webkit-scrollbar-thumb:hover { background: rgba(240,210,150,0.9); }
   #menu button { font: inherit; font-size: 14px; color: #efe7da; background: rgba(239,231,218,0.10); border: 1px solid rgba(239,231,218,0.28); border-radius: 5px; padding: 5px 14px; margin: 3px 4px 3px 0; cursor: pointer; }
   #menu button:hover { background: rgba(239,231,218,0.2); }
   #menu button:disabled { opacity: 0.4; cursor: default; }
@@ -188,14 +208,21 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 15.1 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 15.2 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 15.1 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 15.2 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
-<div class="pane" id="pane-controls"><div class="dim ctlhead">PS5 or Switch 2 Pro controller (B A Y X sit where &#10005; &#9675; &#9633; &#9651; do), or keyboard.</div>
+<div class="pane" id="pane-controls"><div class="sec strokehead">How strokes work</div><div class="legend strokes"><b>Hard or soft:</b> how fast you flick. A fast flick is a hard cut: quick, heavy, and past half way it commits itself. A slow push is a soft cut: lighter, and you can still steer it.<br>
+<b>Wind-up:</b> how far back the stick (and the sword) was when you flicked. From jodan or hasso the cut has more behind it than from chudan.<br>
+<b>Steering:</b> after the flick, move the stick sideways to bend the cut. Early and soft bends most; late or hard, hardly at all.<br>
+<b>Drag and push:</b> hold the stick short of the end and the cut slows; push on past it and it speeds up; let go and it runs as thrown.<br>
+<b>Feint:</b> tap R2 (press and let go, without flicking): the body starts in and the sword starts a cut, then checks it. It draws an answer (a receive, a cut at your wrists, a step back) to cut into. Or pull a cut made without R2 straight back early. Snap the stick hard to a new side and the cut becomes that one instead (a morph).<br>
+<b>Recovery:</b> after a hard cut the sword takes a moment to come back. R2 and L2 work as in bench 8.<br>
+<b>Steel on steel (bench 11):</b> the blade has an edge, a back and two flats (omote, the left in chudan; ura, the right). Edges bite, flats slide. Rise into a falling men with the flat and it slides off (suriage). Beat a held blade on its flat (harai), press it down from on top (osae), wind round it (maki). A loose grip lets a knocked blade turn in your hands.</div>
+<div class="sec strokehead">The controller</div><div class="dim ctlhead">PS5 or Switch 2 Pro controller (B A Y X sit where &#10005; &#9675; &#9633; &#9651; do), or keyboard.</div>
 <div class="ctlgrid">
 <div class="ctlgroup"><div class="sec">The sword</div>
 <div class="ctl"><div class="keys"><kbd>R stick</kbd><span class="kb">IJKL</span></div><div>Where the sword goes. Up jodan, up-right hasso, down-right waki, down gedan, up-left kasumi. <b>Flick</b> to cut: fast is hard, slow is soft; steer, drag or push it on the way. Flick straight back early (no R2) to pull it into a feint.</div></div>
@@ -206,13 +233,13 @@
 </div>
 <div class="ctlgroup"><div class="sec">Feet and body</div>
 <div class="ctl"><div class="keys"><kbd>L stick</kbd><span class="kb">WASD</span></div><div>Footwork, relative to the camera.</div></div>
-<div class="ctl"><div class="keys"><kbd>&#10005;</kbd><span class="kb">&larr;</span></div><div>The left of the close strikes. <b>Tap:</b> the left elbow (hiji-ate) across at the head. <b>Tap twice quickly:</b> the left knee (hiza-ate). Thrown from anywhere: too far and it misses, and a miss costs balance. Which elbow it is depends on your body: the shoulder nearer them is the lead elbow (short, quick, lighter); the other is the trailing elbow (more turn behind it). <b>With &#9651; held</b> (left hand off the hilt) the left elbow is thrown with the whole body: more in it, more lost if it misses. Down: rolls you away. Staggering, gripping, or their sweep coming: the saves, as before. After a round: skips the replay.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#10005;</kbd><span class="kb">&larr;</span></div><div>The left of the close strikes. <b>Tap:</b> the left elbow (hiji-ate) across at the head. <b>Tap twice quickly:</b> the left knee (hiza-ate). <b>With &#9675;, together:</b> the roundhouse. Thrown from anywhere: too far and it misses, and a miss costs balance. Which elbow it is depends on your body: the shoulder nearer them is the lead elbow (short, quick, lighter); the other is the trailing elbow (more turn behind it). <b>With &#9651; held</b> (left hand off the hilt) the left elbow is thrown with the whole body: more in it, more lost if it misses. Down: rolls you away. Staggering, gripping, or their sweep coming: the saves, as before. After a round: skips the replay.</div></div>
 <div class="ctl"><div class="keys"><kbd>&#9633;</kbd><span class="kb">G</span></div><div>Hold: orimi, hips down (level cuts at the head pass over). Low and close, &#9675; shoots for the legs.</div></div>
 <div class="ctl"><div class="keys"><kbd>&#9651;</kbd><span class="kb">Y</span></div><div>Hold: katate, one hand: longer reach, lighter cut, weaker grip.</div></div>
 <div class="ctl"><div class="keys"><kbd>L3</kbd><span class="kb">Space</span></div><div>The feet. <b>Hold</b> for tame, <b>let go</b> for fumikomi, the driving step in (up close, facing them: the body check). <b>Tap with the left stick:</b> hiraki-ashi forward-diagonal, tenkan to a side, hiki-ashi back. <b>Tap:</b> a short stamp in. <b>Tap twice quickly:</b> change the lead foot (Q on the keyboard too).</div></div>
 </div>
 <div class="ctlgroup"><div class="sec">Close quarters</div>
-<div class="ctl"><div class="keys"><kbd>&#9675;</kbd><span class="kb">E &rarr;</span></div><div>The right of the close strikes. <b>Tap:</b> the right elbow. <b>Tap twice quickly:</b> the right knee. <b>Hold, with Grappling on in Settings:</b> grip their sword arm with your left hand: the wrist, or with the left stick forward the elbow. Let go to release. Low (&#9633; held), close: the shot for the legs. Without a sword, hold it near yours to pick it up.</div></div>
+<div class="ctl"><div class="keys"><kbd>&#9675;</kbd><span class="kb">E &rarr;</span></div><div>The right of the close strikes. <b>Tap:</b> the right elbow. <b>Tap twice quickly:</b> the right knee. <b>With &#10005;, together:</b> the roundhouse. <b>Hold, with Grappling on in Settings:</b> grip their sword arm with your left hand: the wrist, or with the left stick forward the elbow. Let go to release. Low (&#9633; held), close: the shot for the legs. Without a sword, hold it near yours to pick it up.</div></div>
 <div class="ctl"><div class="keys"><kbd>gripping</kbd><span class="kb"></span></div><div>Left stick moves them: their balance goes where you take them, and their feet step to stay up. <kbd>&#10005;</kbd> (or L3) takes a foot: a foot in the air taking weight is swept (de-ashi-harai); a loaded foot with their balance broken back is reaped (ko-uchi, o-soto with the elbow); broken forward, the ankle is blocked (sasae). A planted foot with nothing behind it: you wobble. <b>Elbow grip, &#10005; with the stick back:</b> turn in for the hip throw.</div></div>
 <div class="ctl"><div class="keys"><kbd>their sweep</kbd><span class="kb"></span></div><div><kbd>&#10005;</kbd> as it comes takes your foot back: their foot meets air, their grip goes, their leg is left out to be swept. Their hip coming in: hold <kbd>&#9633;</kbd> to drop yours. Down: <kbd>&#10005;</kbd> rolls you away and up. The contact map (bottom left, up close) shows both of you: feet and the weight on them, hands, facing, balance.</div></div>
 <div class="ctl"><div class="keys"><kbd>body check</kbd><span class="kb"></span></div><div>Up close (about an arm and a sword-hilt away, facing them), stamp in (let go of L3 after holding it): the hips and both fists drive into them, sword upright. They are knocked back and off balance, their sword lifted out of line: cut as they go. It lands harder on someone stepping in. (Taiatari.)</div></div>
@@ -224,7 +251,7 @@
 <div class="ctl"><div class="keys"><kbd>R3</kbd><span class="kb">C</span></div><div>Camera: side, three-quarter, over the shoulder, overhead.</div></div>
 <div class="ctl"><div class="keys"><kbd>Create</kbd><span class="kb">X</span></div><div>Right panel: full, compact, hidden.</div></div>
 <div class="ctl"><div class="keys"><kbd>D-pad &uarr;</kbd><span class="kb">&uarr;</span></div><div>Front kick (mae-geri), to the body at about 1.5 m; with the left stick forward, a stepping kick, to about 1.9 m. <span class="dim">Experimental (Settings, Kicks as presses): &#10005; &#10005; &#9675; quickly instead.</span></div></div>
-<div class="ctl"><div class="keys"><kbd>D-pad &darr;</kbd><span class="kb">&darr;</span></div><div>Roundhouse (mawashi-geri), at the leg or body. <span class="dim">Experimental: &#9675; &#9675; &#10005; quickly instead.</span></div></div>
+<div class="ctl"><div class="keys"><kbd>&#10005;+&#9675;</kbd><span class="kb">&larr;+&rarr;</span></div><div>Pressed together: the roundhouse (mawashi-geri), at the leg or body. <span class="dim">Experimental (Settings, Kicks as presses): &#9675; &#9675; &#10005; quickly also does it. D-pad down is free.</span></div></div>
 <div class="ctl"><div class="keys"><kbd>D-pad &larr; &rarr;</kbd><span class="kb">, .</span></div><div>Against several: the next one, or the one before, in the order they came near you. You face the nearest by yourself until you choose; a choice holds until that one falls. <span class="dim">Opponent level is in Settings (keys 1 2 3); M: opponent mode.</span></div></div>
 <div class="ctl"><div class="keys"><kbd></kbd><span class="kb">Z</span></div><div>Slow motion (not as the guest; also in Settings).</div></div>
 <div class="ctl"><div class="keys"><kbd>Touchpad</kbd><span class="kb">N</span></div><div>Sound on or off.</div></div>
@@ -233,18 +260,11 @@
 </div>
 <div id="sw2box"></div>
 </div>
-<div class="pane legend" id="pane-strokes"><b>Hard or soft:</b> how fast you flick. A fast flick is a hard cut: quick, heavy, and past half way it commits itself. A slow push is a soft cut: lighter, and you can still steer it.<br>
-<b>Wind-up:</b> how far back the stick (and the sword) was when you flicked. From jodan or hasso the cut has more behind it than from chudan.<br>
-<b>Steering:</b> after the flick, move the stick sideways to bend the cut. Early and soft bends most; late or hard, hardly at all.<br>
-<b>Drag and push:</b> hold the stick short of the end and the cut slows; push on past it and it speeds up; let go and it runs as thrown.<br>
-<b>Feint:</b> tap R2 (press and let go, without flicking): the body starts in and the sword starts a cut, then checks it. It draws an answer (a receive, a cut at your wrists, a step back) to cut into. Or pull a cut made without R2 straight back early. Snap the stick hard to a new side and the cut becomes that one instead (a morph).<br>
-<b>Recovery:</b> after a hard cut the sword takes a moment to come back. R2 and L2 work as in bench 8.<br>
-<b>Steel on steel (bench 11):</b> the blade has an edge, a back and two flats (omote, the left in chudan; ura, the right). Edges bite, flats slide. Rise into a falling men with the flat and it slides off (suriage). Beat a held blade on its flat (harai), press it down from on top (osae), wind round it (maki). A loose grip lets a knocked blade turn in your hands.</div>
 <div class="pane" id="pane-settings"></div>
 <div class="pane" id="pane-replays"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
-<div id="stage"><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="joined"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
+<div id="stage"><div id="fightcall"></div><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kwipe"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="joined"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
 <script>
 // === SIM CORE START ===
 // Bench 05: two swordsmen, whole bodies, a sword with weight. A cut accelerates into its target and is
@@ -2434,7 +2454,7 @@ P.cq = {
   // two, that side's knee. A tap waits gap s for the next; a second press of the same button inside it is the knee at
   // once. Experimental (rules.comboKicks): Cross Cross Circle, the front kick; Circle Circle Cross, the roundhouse.
   // The same gap tells a double tap of L3 (the feet) from one: the lead foot changes.
-  taps: { gap: 0.2 },
+  taps: { gap: 0.2, chord: 0.07 },   // chord (bench 15.2): Cross and Circle within this of each other are the roundhouse
   tapMax: 0.18,                                      // Circle released sooner than this: a kick; held longer: a grip
   bind: { dist: 1.3, tsuba: 0.5, guards: 0.36, low: 0.9, high: 1.45, pose: [0.25, 0.4], free: 0.55, contact: 0.06, along: 0.3, hold: 0.8, move: 0.5, kuzushi: 0.9, stumble: 0.5, stumbleV: 1.3, release: 0.15, press: 0.1, cool: 0.5 },
   // Bench 12: mae-geri as a person kicks (Nathan's reference, 30 fps): the knee rises with the foot under it
@@ -2945,7 +2965,8 @@ function koshiStep(w, i, dt) {
   }
 }
 // Bench 15.1: the close strikes on taps (rules.taps). Cross is the left, Circle the right: one tap, the elbow; two,
-// the knee. The D-pad's up and down are the front kick and the roundhouse (input kickF, kickR); or, experimental
+// the knee; both together (bench 15.2), the roundhouse. The D-pad's up is the front kick (input kickF; kickR, the old
+// D-pad down roundhouse, still works for the core); or, experimental
 // (rules.comboKicks), Cross Cross Circle and Circle Circle Cross. No range is asked: a strike thrown from too far
 // is a miss, with what a miss costs.
 const tapsOn = (w) => !!(w.rules && w.rules.taps);
@@ -2964,6 +2985,7 @@ function tapsStep(w, i, raw, oPress, xPress, m) {
     const s2 = c.seq;
     if (!s2) { c.seq = { keys: key, t: w.t }; continue; }
     const next = s2.keys + key, same = key === s2.keys[0];
+    if (!same && s2.keys.length === 1 && w.t - s2.t <= P.cq.taps.chord) { c.seq = null; startRoundhouse(w, i); continue; }   // bench 15.2: both together, the roundhouse
     if (combo && s2.keys.length === 2 && s2.keys[0] === s2.keys[1] && !same) { c.seq = null; fire(next); continue; }   // the kicks
     if (!same) { fire(s2.keys); c.seq = { keys: key, t: w.t }; continue; }   // the other side: the first goes now, the second waits
     if (!combo) { c.seq = null; fire(next); continue; }   // two of a side: the knee, now
@@ -4246,7 +4268,7 @@ function aiDecide(w, i, mode, L) {
 function aiPress(w, out, what, since) {
   const at = (n) => since >= n * 0.08 && since < n * 0.08 + 0.04, combo = !!(w.rules && w.rules.comboKicks);
   const seq = what === "front" ? (combo ? "XXO" : null) : what === "round" ? (combo ? "OOX" : null) : what;
-  if (!seq) { if (what === "front") out.kickF = since < 0.04; else out.kickR = since < 0.04; return; }
+  if (!seq) { if (what === "front") out.kickF = since < 0.04; else if (since < 0.04) { out.cross = true; out.close = true; } return; }   // bench 15.2: the roundhouse is Cross and Circle together
   for (let n = 0; n < seq.length; n++) if (at(n)) { if (seq[n] === "X") out.cross = true; else out.close = true; }
 }
 // The knee the computer throws: the rear one (more behind it), now and then the lead.
@@ -5538,7 +5560,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "15.1";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "15.2";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -5667,7 +5689,7 @@ function fightLogSummary(rows) {
     else if (B.grab) promptEl.innerHTML = `They hold your ${B.grab.on === "elbow" ? "elbow" : "wrist"}${A.cq.breakT > 0.5 ? ': <b class="ok">working free</b>' : ""}<small>pull steadily: toward their thumb (your left) is quickest &middot; &#10005; tap with the stick to a side: tenkan &middot; &#9675;: kick &middot; their foot coming: &#10005; takes yours back</small>`;
     else if ((A.low || 0) > 0.6 && separation(DW) < P.shot.range) promptEl.innerHTML = `Low (orimi)<small>Circle: shoot for the legs (morote-gari) &middot; into a cut coming down, or a sprawl, it fails</small>`;
     else if (B.kick && B.kick.caught && B.kick.caught.by === 0) promptEl.innerHTML = `Their kick is inside its arc<small><b>&#9675; now</b>: take the leg (o-soto-guruma)</small>`;
-    else if (DW.bind) promptEl.innerHTML = `Tsubazeriai: bound at the guards<small>left stick: push (their weight goes back), or give way and they fall in &middot; R1 hilt &middot; &#10005; / &#9675; elbow, twice knee &middot; let go of L3: body check${world.rules && world.rules.grapple ? " &middot; hold &#9675;: grip their arm" : ""}</small>`;
+    else if (DW.bind) promptEl.innerHTML = `Tsubazeriai: bound at the guards<small>left stick: push (their weight goes back), or give way and they fall in &middot; R1 hilt &middot; &#10005; / &#9675; elbow, twice knee, together roundhouse &middot; let go of L3: body check${world.rules && world.rules.grapple ? " &middot; hold &#9675;: grip their arm" : ""}</small>`;
     else promptEl.innerHTML = "";
   }
   let toastT = 0;
@@ -6074,14 +6096,14 @@ function fightLogSummary(rows) {
       // change the lead foot. Cross and Circle are the left and right close strikes (one tap the elbow, two the knee).
       // D-pad up the front kick, down the roundhouse (not with the experimental combos).
       commit: val(7), grip: val(6), thrust: b(5), receive: b(4), tame: b(10), switchLead: false, close: b(1), low: b(2), katate: b(3),
-      cross: b(0), kickF: !ui.comboKicks && b(12) && !ui.title, kickR: !ui.comboKicks && b(13) && !ui.title };
+      cross: b(0), kickF: !ui.comboKicks && b(12) && !ui.title, kickR: false };   // bench 15.2: the roundhouse is Cross and Circle together; D-pad down is free
   }
   function keyInput() {
     const ax = (n, p) => (keys.has(p) ? 1 : 0) - (keys.has(n) ? 1 : 0), nrm = (v) => { const m = Math.hypot(v[0], v[1]); return m > 0 ? [v[0] / m, v[1] / m] : [0, 0]; };
     return { move: toFighter(world.f[0], nrm([ax("KeyA", "KeyD"), ax("KeyS", "KeyW")])), sword: nrm([ax("KeyJ", "KeyL"), ax("KeyK", "KeyI")]),
       commit: keys.has("ShiftLeft") || keys.has("ShiftRight") ? 1 : 0, grip: keys.has("KeyF") ? 1 : 0, thrust: keys.has("KeyU"), receive: keys.has("KeyO"),
       tame: keys.has("Space"), switchLead: keys.has("KeyQ"), close: keys.has("KeyE") || keys.has("ArrowRight"), low: keys.has("KeyG"), katate: keys.has("KeyY"),
-      cross: keys.has("ArrowLeft"), kickF: !ui.comboKicks && keys.has("ArrowUp"), kickR: !ui.comboKicks && keys.has("ArrowDown") };   // bench 15.1: the arrows are Cross, Circle and the kicks
+      cross: keys.has("ArrowLeft"), kickF: !ui.comboKicks && keys.has("ArrowUp"), kickR: false };   // bench 15.1: the arrows are Cross, Circle and the kicks
   }
   const active = (x) => Math.hypot(...x.move) + Math.hypot(...x.sword) + (x.commit || 0) + (x.grip || 0) + (x.thrust || x.receive || x.tame || x.switchLead || x.close || x.low || x.katate || x.cross || x.kickF || x.kickR ? 1 : 0) > 0;
   // ---- the fight log (bench 11.71; the format and the summary are in log.js). Kept by the page that runs the fight:
@@ -6103,7 +6125,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1; LOG.awkT = world.t;
-    LOG.cur = { v: FIGHT_LOG_V, b: "15.1", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "15.2", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}], x: [], a: [[0, 0, 0, 0, 0, ""], [0, 0, 0, 0, 0, ""]] };
     LOG.hist = [[], []];
@@ -6389,7 +6411,7 @@ function fightLogSummary(rows) {
     else if (net.role === "host" && net.player) b = netInputAt(net.guestIn, (dt || 1 / 60) * 1000, performance.now()) || IDLE;   // the friend's pad
     else b = REC.play ? IDLE : mode === "pad2" ? (ps[1] ? padInput(ps[1], 1) : IDLE) : dummyInput(world, 1, mode);   // bench 13: a replay plays its own
     if (world.many && !net.role && !REC.play) {   // bench 15: everyone but you is the computer
-      const ins = [a]; for (let k = 1; k < world.f.length; k++) ins.push(aiInputMany(world, k, mode));
+      const ins = [ui.autoYou ? aiInputMany(world, 0, mode) : a]; for (let k = 1; k < world.f.length; k++) ins.push(aiInputMany(world, k, mode));   // (autoYou: a test hook, the computer plays you; not in the menu)
       return { inputs: ins, pads: ps.length };
     }
     return { inputs: [a, b], pads: ps.length };
@@ -6591,7 +6613,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 15.1</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 15.2</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -6599,7 +6621,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 15.1</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 15.2</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -7476,7 +7498,7 @@ function fightLogSummary(rows) {
 
   // ---- the menu (Options / Esc). Tabs: Play, Online, Controls, Strokes, Settings. Alone, it pauses the fight; online
   // the fight goes on behind it (and your fighter stands still while you are in it). The pad works it too.
-  const menuEl = document.getElementById("menu"), TABS = [["play", "Play"], ["online", "Online"], ["controls", "Controls"], ["strokes", "How strokes work"], ["settings", "Settings"], ["replays", "Replays"]];
+  const menuEl = document.getElementById("menu"), TABS = [["play", "Play"], ["online", "Online"], ["controls", "Controls"], ["settings", "Settings"], ["replays", "Replays"]];
   const hintEl = document.getElementById("hint");
   { const mb = document.getElementById("menubtn");   // the menu for the mouse; it never keeps focus, so Space stays tame
     if (mb) { mb.tabIndex = -1; mb.addEventListener("mousedown", (e) => e.preventDefault()); mb.addEventListener("click", () => { mb.blur(); toggleMenu(); }); } }
@@ -7509,7 +7531,7 @@ function fightLogSummary(rows) {
       document.getElementById("trdl").addEventListener("click", (e) => { e.stopPropagation(); recDownloadAll(); });
       document.getElementById("trmenu").addEventListener("click", (e) => { e.stopPropagation(); titleStart(); openMenu("replays"); }); }
   }
-  function openMenu(tab) { cursorShow(); if (onWeb && performance.now() - UPD.t > 120000) updateCheck(true); ui.menu = true; ui.menuFresh = true; if (tab) ui.menuTab = tab; ui.menuFocus = 0; net.menuKey = ""; menuEl.classList.add("open"); hintEl.style.opacity = 0; ui.hinted = true; renderAgain(); }
+  function openMenu(tab) { if (tab === "strokes") tab = "controls"; cursorShow(); if (onWeb && performance.now() - UPD.t > 120000) updateCheck(true); ui.menu = true; ui.menuFresh = true; if (tab) ui.menuTab = tab; ui.menuFocus = 0; net.menuKey = ""; menuEl.classList.add("open"); hintEl.style.opacity = 0; ui.hinted = true; renderAgain(); }
   function closeMenu() { ui.menu = false; ui.swallow = true; menuEl.classList.remove("open"); if (document.activeElement && menuEl.contains(document.activeElement)) document.activeElement.blur(); renderAgain(); }
   function toggleMenu(tab) { if (ui.menu && (!tab || tab === ui.menuTab)) closeMenu(); else openMenu(tab); }
   const PANELS = ["full", "compact", "hidden"];
@@ -7522,7 +7544,7 @@ function fightLogSummary(rows) {
       `<div class="sec">Right panel</div><div>${PANELS.map((p) => B_("panel", (ui.panel === p ? "&#10003; " : "") + p, { v: p })).join("")} <span class="dim">Create / X switches it during the fight.</span></div>` +
       `<div class="sec">The fight</div><div>${net.role ? netFoot() : world.many ? `${MANY_TEXT[ui.many][0].toUpperCase() + MANY_TEXT[ui.many].slice(1)}, all on the computer: the other side ${lv}${ui.many === "2v1" ? `, your ally ${ui.allyLevel === "master2" ? "master 2" : ui.allyLevel}` : ""}. Grappling ${ui.grapple ? "on" : "off"}.` : `Alone against the computer: ${mode}${MODES[ui.mode] === "attack" ? ", " + lv : ""}.`}</div>` +
       `<div class="sec">Score</div><div>You ${world.score[0]} : ${world.score[1]} them, ai-uchi ${world.draws}</div>` +
-      `<div class="sec">New here?</div><div>Controls and How strokes work explain the game; Online plays a friend on another computer.</div>` +
+      `<div class="sec">New here?</div><div>Controls explains the game (how strokes work, then the controller); Online plays a friend on another computer.</div>` +
       `<div class="sec">Get the game</div><div>${appHtml()}</div>`;
     let on = "";
     if (net.avail === "connecting") on = `<div class="dim">checking how this page can go online&hellip;</div>`;
@@ -7558,7 +7580,7 @@ function fightLogSummary(rows) {
       `<span>Fight</span><div>${Object.keys(MANY_TEXT).map((k) => B_("many", (ui.many === k ? "&#10003; " : "") + MANY_TEXT[k], { v: k, disabled: !!net.role })).join("")} <span class="dim">${net.role ? "duels only online" : MODES[ui.mode] !== "attack" && ui.many !== "off" ? 'waits for Opponent: "opponent fights" (chosen with it)' : "against the computer; D-pad left / right: the next one, in the order they came"}</span></div>` +
       (ui.many === "2v1" ? `<span>Ally level</span><div>${LEVELS.map((l) => B_("ally", (ui.allyLevel === l ? "&#10003; " : "") + (l === "master2" ? "master 2" : l), { v: l })).join("")}</div>` : "") +
       `<span>Grappling (grips)</span><div>${B_("grapple", ui.grapple ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">on: hold &#9675; takes their arm, and the throws and sweeps from it. The elbows and knees (taps of &#10005; and &#9675;), kicks, the hilt, the shot and the body check are there either way (from the next round)</span></div>` +
-      `<span>Kicks as presses</span><div>${B_("combo", ui.comboKicks ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">experimental: &#10005; &#10005; &#9675; the front kick, &#9675; &#9675; &#10005; the roundhouse, quickly, instead of D-pad up and down (from the next round)</span></div>` +
+      `<span>Kicks as presses</span><div>${B_("combo", ui.comboKicks ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">experimental: &#10005; &#10005; &#9675; the front kick quickly, instead of D-pad up (and &#9675; &#9675; &#10005; a second way to the roundhouse) (from the next round)</span></div>` +
       `<span>Slow motion</span><div>${B_("slow", yes(ui.slow), { disabled: !host })} <span class="dim">Z</span></div>` +
       `<span>Sound</span><div>${B_("sound", yes(SND.on))} <span class="dim">touchpad / N</span></div>` +
       `<span>Soft right stick</span><div>${B_("soft", yes(ui.softRS[0]))} <span class="dim">D-pad up / V: a less sensitive sword</span></div>` +
@@ -7613,7 +7635,7 @@ function fightLogSummary(rows) {
     for (const [id] of TABS) document.getElementById("pane-" + id).classList.toggle("on", id === ui.menuTab);
     const nt = document.getElementById("netcode"); if (nt) { nt.value = val; if (focused) nt.focus(); }
     document.getElementById("mstate").textContent = net.role ? "online: the fight goes on" : "paused";
-    document.getElementById("mfoot").innerHTML = "<b>L1 / R1</b> change tab &middot; D-pad or left stick moves &middot; Cross chooses &middot; Circle or Options closes &middot; mouse and keyboard work too";
+    document.getElementById("mfoot").innerHTML = "<b>L1 / R1</b> change tab &middot; D-pad or left stick moves &middot; right stick scrolls &middot; Cross chooses &middot; Circle or Options closes &middot; mouse and keyboard work too";
     padFocus(0);
   }
   function menuAct(act, v) {
@@ -7718,12 +7740,24 @@ function fightLogSummary(rows) {
     if (pr(13) || pr(15)) { ui.padMenu = true; padFocus(1); }
     if (pr(0)) { ui.padMenu = true; const el = padFocus(0); if (el && (el.tagName === "BUTTON" || el.tagName === "SUMMARY")) el.click(); else if (el && el.tagName === "INPUT") el.focus(); }
     if (pr(1) || pr(9)) closeMenu();
+    // Bench 15.2: the right stick scrolls the page of the menu that is open (faster the further it is pushed).
+    const ry = ax[3] || 0, dtS = Math.min(0.1, (tNow - (stickNav.sT || tNow)) / 1000); stickNav.sT = tNow;
+    if (Math.abs(ry) > 0.15) { const pane = document.getElementById("pane-" + ui.menuTab); if (pane) pane.scrollTop += Math.sign(ry) * ((Math.abs(ry) - 0.15) / 0.85) ** 1.6 * 1400 * dtS; }
     Object.assign(menuPadPrev, now);
   }
   // Drawing less while the menu is open: alone (paused) only when something changes, online about 15 times a second.
   let renderNeeded = true, lastRender = 0;
   function renderAgain() { renderNeeded = true; }
 
+  // Bench 15.2: FIGHT called at the start of each round (and of the first, once the title is gone). It is only drawn:
+  // nothing waits for it.
+  const FC = { n: -1, el: null };
+  function fightCall() {
+    const r = world.round; if (ui.title || KC.on || r.state !== "fight" || FC.n === r.n) return;
+    FC.n = r.n; const el = FC.el || (FC.el = document.getElementById("fightcall")); if (!el) return;
+    el.innerHTML = `FIGHT<small>${world.many ? MANY_TEXT[ui.many] + " &middot; " : ""}round ${r.n}</small>`;
+    el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+  }
   // ---- loop
   let lastT = performance.now(), acc = 0, info = { pads: 0 }, hudT = 0;
   function resize() {
@@ -7760,18 +7794,32 @@ function fightLogSummary(rows) {
     const last = KC.buf[KC.buf.length - 1];
     if (last && world.t < last.t - 0.5) { KC.buf.length = 0; KC.ev.length = 0; }   // the fight was reset: start again
     else if (last && world.t <= last.t + 1e-4) return;                             // nothing moved (paused, or the guest waits)
-    if (world.round.n !== KC.n) { KC.n = world.round.n; KC.rStart = world.t; }   // bench 13.31: a replay never reaches back before its round
+    if (world.round.n !== KC.n) { KC.n = world.round.n; KC.rStart = world.t; KC.clips = []; }   // bench 13.31: a replay never reaches back before its round
     const sb = net.role === "guest" ? world.netSlide : world.bladeBind, sliding = sb && sb.point && world.t - sb.tLast < 0.05;   // bench 13.41: the slide, for the replay's sparks and voice
     KC.buf.push({ t: world.t, P: world.f.map((f) => netPoseFlat(pose(f))), dis: world.f.map((f) => !!f.disabled), fx: FX.now,
       bb: sliding ? { point: sb.point.slice(), vt: (sb.vt || [0, 0, 0]).slice(), slideV: sb.slideV || 0, along: (sb.along || [0.5, 0.5]).slice() } : null });
+    kcClips(false);
     while (KC.buf.length > 2 && KC.buf[0].t < world.t - 9) KC.buf.shift();
     while (KC.ev.length && KC.ev[0].t < world.t - 9) KC.ev.shift();
   }
-  function kcNote(e) { if (!KC.on && (e.type === "cut" || e.type === "blade" || e.type === "sever" || (e.type === "cq" && e.kind === "down"))) KC.ev.push(e); }
+  function kcNote(e) {
+    if (!KC.on && (e.type === "cut" || e.type === "blade" || e.type === "sever" || (e.type === "cq" && e.kind === "down"))) KC.ev.push(e);
+    // Bench 15.2: in a fight of several each kill is kept as it happens (the round may run on long after it), to be
+    // replayed in turn when the round ends, the last kill last. One per fighter cut down.
+    if (!KC.on && world.many && e.type === "cut" && e.decisive && typeof e.on === "number" && !(KC.clips || []).some((c) => c.k.on === e.on)) (KC.clips || (KC.clips = [])).push({ k: e, frames: null });
+  }
+  // The frames and events around each kept kill, taken once the second after it has been recorded (or now, at the end).
+  function kcClips(now) {
+    for (const c of KC.clips || []) {
+      if (c.frames || (!now && world.t < c.k.t + 1.15)) continue;
+      const t0 = Math.max(c.k.t - 3.2, (KC.rStart || -1e9) + 0.15), t1 = c.k.t + 1.1;
+      c.frames = KC.buf.filter((b) => b.t >= t0 - 0.05 && b.t <= t1 + 0.05); c.ev = KC.ev.filter((e) => e.t >= t0 && e.t <= t1);
+    }
+  }
   // Bench 13.41: the slide as it was at the replay's time (its sparks and its voice read this while the replay runs).
-  function kcSlide() { if (!KC.buf.length) return null; const [a] = kcAt(KC.rt); return a.bb ? Object.assign({ tLast: world.t }, a.bb) : null; }
+  function kcSlide() { if (!(KC.src || KC.buf).length) return null; const [a] = kcAt(KC.rt); return a.bb ? Object.assign({ tLast: world.t }, a.bb) : null; }
   function kcAt(t) {   // the recorded frames either side of t, and how far between
-    const B = KC.buf; let lo = 0, hi = B.length - 1;
+    const B = KC.src || KC.buf; let lo = 0, hi = B.length - 1;   // bench 15.2: or a kept kill's frames
     if (t <= B[0].t) return [B[0], B[0], 0];
     if (t >= B[hi].t) return [B[hi], B[hi], 0];
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (B[m].t <= t) lo = m; else hi = m; }
@@ -7803,27 +7851,46 @@ function fightLogSummary(rows) {
   }
   function kcPlayers() { return kcHuman(1) ? 2 : 1; }
   function kcStart() {
-    if (world.many) return false;   // bench 15: the kill replay is of duels
-    const kills = KC.ev.filter((e) => e.type === "cut" && e.decisive && e.t > world.t - 3.6);
-    if (!kills.length || KC.buf.length < 20) return false;
+    if (world.many) {
+      // Bench 15.2: a fight of several ends with each of its kills replayed in turn, the final one last.
+      kcClips(true);
+      const q = (KC.clips || []).filter((c) => c.frames && c.frames.length >= 20).slice(-4);
+      if (!q.length) return false;
+      KC.queue = q; KC.qi = 0; KC.fxSave = FX.save();
+      return kcClip(q[0], true);
+    }
+    KC.queue = null; KC.src = null; KC.srcEv = null;
+    return kcClip({ k: null, frames: null }, true);
+  }
+  // One kill's replay: a duel's from the live buffer, a kept one from its own frames.
+  function kcClip(c, first) {
+    if (c.frames) { KC.src = c.frames; KC.srcEv = c.ev; }
+    const B = KC.src || KC.buf, EV = KC.srcEv || KC.ev;
+    const kills = c.k ? [c.k] : EV.filter((e) => e.type === "cut" && e.decisive && e.t > world.t - 3.6);
+    if (!kills.length || B.length < 20) return false;
     // Bench 13.31: from about 3 s before the cut (not before the round began) to a second after it.
-    const k = kills[0], t0 = Math.max(KC.buf[0].t, k.t - 3.2, (KC.rStart || -1e9) + 0.15), t1 = Math.min(KC.buf[KC.buf.length - 1].t, k.t + 1.1);
+    const k = kills[0], t0 = Math.max(B[0].t, k.t - 3.2, (KC.rStart || -1e9) + 0.15), t1 = Math.min(B[B.length - 1].t, k.t + 1.1);
     // Everything is worked out first: only then is the replay on (a failure here leaves the fight as it was).
     const vi = typeof k.on === "number" ? k.on : 1 - k.by, pk = kcPose(k.by, k.t), pv = kcPose(vi, k.t), mid = V.scale(V.add(pk.pelvis, pv.pelvis), 0.5);
     const u = V.norm([pv.pelvis[0] - pk.pelvis[0], 0, pv.pelvis[2] - pk.pelvis[2]]), right = [-u[2], 0, u[0]];
-    const fxSave = FX.save();
+    const fxSave = first && !KC.queue ? FX.save() : KC.fxSave;
+    if (!first) FX.restore(typeof structuredClone === "function" ? structuredClone(KC.fxSave) : JSON.parse(JSON.stringify(KC.fxSave)));   // a copy: the saved state must stay as it was for the end
     const who = k.by === 0 ? (net.role === "guest" && !net.isPlayer ? "Red" : "You") : (net.role === "guest" && !net.isPlayer ? "Blue" : "They");
     const draw = world.round.result === "ai-uchi";
-    kcEl.querySelector(".kcap").innerHTML = `${draw ? "AI-UCHI" : "IPPON"} <span class="dim">&middot; ${esc(who)}: ${esc(k.label || k.kind || "cut")} to the ${esc(k.region || "body")}</span>`;
-    Object.assign(KC, { kill: k, tk: k.t, t0, t1, rt: t0, skips: [false, false], click: false, hold: 0, sawHost: false, wall: 0, need: kcPlayers(), prevX: [true, true],   // a button already down doesn't skip: press it again
+    const Q9 = KC.queue, head = Q9 ? (KC.qi === Q9.length - 1 ? (Q9.length > 1 ? "FINAL KILL" : "IPPON") : `KILL ${KC.qi + 1} / ${Q9.length}`) : draw ? "AI-UCHI" : "IPPON";
+    const whoM = Q9 ? (k.by === 0 ? "You" : world.many.sides[k.by] === world.many.sides[0] ? "Your ally" : "They") : who;
+    kcEl.querySelector(".kcap").innerHTML = `${head} <span class="dim">&middot; ${esc(whoM)}: ${esc(k.label || k.kind || "cut")} to the ${esc(k.region || "body")}</span>`;
+    Object.assign(KC, { kill: k, tk: k.t, t0, t1, rt: t0, hold: 0, wall: 0, trans: null }, first ? { skips: [false, false], click: false, sawHost: false, need: kcPlayers(), prevX: [true, true] } : {});
+    Object.assign(KC, {   // a button already down doesn't skip: press it again
       fxSave, u, right, mid, vi, shot: null, shotT0: t0, cm: null, side: cam.pos && V.dot(V.sub(cam.pos, mid), right) < 0 ? -1 : 1 });
     KC.on = true; KC.dtR = 0; sparks.length = 0;
     FX.rewind(kcAt(t0)[0].fx); FX.takeFeel();
+    if (!first) kcUndo();
     kcEl.classList.add("on"); document.body.classList.add("kcon");
     return true;
   }
   function kcEnd() {
-    kcUndo();
+    kcUndo(); KC.src = null; KC.srcEv = null; KC.queue = null; KC.trans = null; kcEl.querySelector(".kwipe").classList.remove("go");
     KC.on = false; sparks.length = 0; if (KC.fxSave) FX.restore(KC.fxSave); KC.fxSave = null; FX.takeFeel();
     kcEl.classList.remove("on"); document.body.classList.remove("kcon");
   }
@@ -7847,7 +7914,7 @@ function fightLogSummary(rows) {
     kcEl.querySelector(".kskip").innerHTML = `<span class="pbtn">&#10005;</span> <span class="dim">(Space / &larr;)</span> skip${need > 1 ? ` &middot; ${n}/${need}` : ""}`;
     if (KC.rt < KC.t1) {
       const t2 = Math.min(KC.t1, KC.rt + dtF * kcSpeed(KC.rt));
-      for (const e of KC.ev) if (e.t > KC.rt && e.t <= t2) {
+      for (const e of KC.srcEv || KC.ev) if (e.t > KC.rt && e.t <= t2) {
         kcApply(e.t);
         if (e.type === "cut") { try { FX.onCut(world, e); } catch (er) { /* presentation only */ } }
         if (e.type === "sever") { try { FX.onSever(world, e); } catch (er) { /* presentation only */ } }
@@ -7858,8 +7925,22 @@ function fightLogSummary(rows) {
       KC.dtR = t2 - KC.rt;
       KC.rt = t2;
     } else { KC.hold += dtF; KC.dtR = 0; }
+    // Bench 15.2: between a fight of several's kills, a wipe: a dark band sweeps across, and under it the next kill
+    // takes the screen. Skipping ends them all.
+    if (KC.trans) {
+      KC.trans.t += dtF;
+      if (!KC.trans.swapped && KC.trans.t >= 0.3) { KC.trans.swapped = true; KC.qi++; if (!kcClip(KC.queue[KC.qi], false)) { kcEnd(); return; } KC.trans = { t: 0.3, swapped: true }; }
+      if (KC.trans && KC.trans.t >= 0.65) KC.trans = null;
+    }
+    const skipAll = KC.skips.filter(Boolean).length >= need;
+    const clipDone = (KC.rt >= KC.t1 && KC.hold > 0.4) || KC.wall > 9;
+    if (!G && !skipAll && clipDone && KC.queue && KC.qi < KC.queue.length - 1 && !KC.trans) {
+      KC.trans = { t: 0, swapped: false }; const wp = kcEl.querySelector(".kwipe"); wp.classList.remove("go"); void wp.offsetWidth; wp.classList.add("go");
+      return;
+    }
+    if (KC.trans) return;
     const done = G ? (!net.kc && KC.rt >= KC.t1 && KC.hold > 0.4) || (!net.kc && KC.skips[0])
-      : KC.skips.filter(Boolean).length >= need || (KC.rt >= KC.t1 && KC.hold > 0.4) || KC.wall > 9;
+      : skipAll || clipDone;
     if (done) kcEnd();
   }
   // Bench 13.31: the replay as shots cut between with a moment of black. Bench 13.4: two, one change of view: wide from
@@ -8065,6 +8146,7 @@ function fightLogSummary(rows) {
     }
     if (net.role !== "guest" && !REC.play) logTick();
     if (net.role === "host" && net.link) { if (REC.liveWorld) { const w0 = world; world = REC.liveWorld; try { netHostFrame(now); } finally { REC.liveWorld = world; world = w0; } } else netHostFrame(now); }
+    fightCall();
     takeEvents(); if (!KC.on) kcRecord(); kcFrame(dtF, info.inputs, pausedByMenu); vidFrame(); try { musFrame(dtF); } catch (er) { /* presentation only */ } soundWind(pausedByMenu || KC.on ? 0 : dtF); menuRender();
     if (!pausedByMenu && !KC.on) { try { FX.update(world, dtF * (ui.paused ? 1 : (hitStop > 0 ? 0.15 : 1) * (ui.slow ? 0.25 : 1) * fleshScale())); } catch (er) { /* presentation only */ } }
     if (!KC.on) applyFeel();
