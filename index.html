@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 15.3</title>
+<title>Katana duel, bench 15.31</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -49,8 +49,12 @@
   #trace { left: 14px; top: 14px; width: 300px; height: 86px; }
   /* Bench 11.6: the stage is the free middle of the screen, between the left column and the right panel. Words
      about the fight (banners, prompts, the round result, toasts) stay inside it, so they never cover a panel. */
-  #stage { position: absolute; top: 0; bottom: 0; left: 330px; right: var(--hudw, 346px); pointer-events: none; }
-  @media (max-width: 900px) { #stage { left: 14px; top: 110px; } }   /* narrow: the words go below the speed trace */
+  /* bench 15.31: the same margin both sides (the wider of the left panels' 330 px and the right panel, but leaving at
+     least 600 px between), so the words, the Menu button and FIGHT are centred on the window whatever the right panel
+     is doing. 15.3 kept 330 px on the left
+     and only the panel's width on the right, so with the panel hidden they sat 158 px right of the middle (Nathan). */
+  #stage { position: absolute; top: 0; bottom: 0; left: var(--stagem, 346px); right: var(--stagem, 346px); pointer-events: none; }
+  @media (max-width: 900px) { #stage { left: 14px; right: var(--hudw, 346px); top: 110px; } }   /* narrow: the words go below the speed trace, beside the panel */
   /* bench 15.2: FIGHT at the start of each round. Only drawn: the fight runs under it. */
   #fightcall { position: absolute; top: 30%; left: 0; right: 0; text-align: center; pointer-events: none; opacity: 0; z-index: 3; color: #f4ead8; font-size: clamp(44px, 7.5vw, 92px); letter-spacing: 0.32em; text-indent: 0.32em; text-shadow: 0 3px 24px rgba(0,0,0,0.75), 0 0 2px rgba(0,0,0,0.9); }
   #fightcall small { display: block; font-size: clamp(13px, 1.4vw, 17px); letter-spacing: 0.3em; text-indent: 0.3em; color: rgba(233,200,140,0.95); margin-top: 2px; }
@@ -225,10 +229,10 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 15.3 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 15.31 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 15.3 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 15.31 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -5638,7 +5642,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "15.3";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "15.31";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -6203,7 +6207,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1; LOG.awkT = world.t;
-    LOG.cur = { v: FIGHT_LOG_V, b: "15.3", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "15.31", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}], x: [], a: [[0, 0, 0, 0, 0, ""], [0, 0, 0, 0, 0, ""]] };
     LOG.hist = [[], []];
@@ -6691,7 +6695,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 15.3</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 15.31</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -6699,7 +6703,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 15.3</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 15.31</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -8278,7 +8282,8 @@ function fightLogSummary(rows) {
     drawMap(); drawTrace(); drawContact(); drawGrapple();
     hudT -= dtF;
     if (hudT <= 0) { hud.className = "panel " + ui.panel; if (ui.panel !== "hidden") hud.innerHTML = hudHtml(info); hudT = 0.1;
-      stageEl.style.setProperty("--hudw", (ui.panel === "hidden" ? 14 : hud.offsetWidth + 28) + "px"); }
+      const hw = ui.panel === "hidden" ? 14 : hud.offsetWidth + 28;
+      stageEl.style.setProperty("--hudw", hw + "px"); stageEl.style.setProperty("--stagem", Math.round(Math.max(14, Math.min(Math.max(330, hw), (innerWidth - 600) / 2))) + "px"); }   // bench 15.31: centred on the window, never under 600 px wide
     drawBodies(); drawPrompt(); updateBanners(dtF);
     const r = world.round;
     if (r.state === "over") {
