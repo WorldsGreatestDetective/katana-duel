@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 15.4</title>
+<title>Katana duel, bench 16</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -44,9 +44,15 @@
   #gmeter .gh { margin-top: 4px; color: #f0c88c; height: 14px; }
   #gmeter .gt .gx { color: #9ec0f0; }
   @media (max-height: 620px), (max-width: 760px) { #gmeter { left: 8px; bottom: auto; top: 8px; transform: scale(0.85); transform-origin: left top; } }
-  #body { left: 214px; bottom: 14px; padding: 6px 8px 4px; font-size: 11px; text-align: center; }
-  #body svg { display: inline-block; margin: 0 4px; }
-  #trace { left: 14px; top: 14px; width: 300px; height: 86px; }
+  /* bench 16: the injury outlines where the point-speed graph was (the graph is gone), one for each fighter */
+  #body { left: 14px; top: 14px; padding: 4px 8px 4px; font-size: 11px; text-align: center; }
+  #body svg { display: inline-block; margin: 0 3px; }
+  #body .bp-h { font: 11px Georgia, serif; color: rgba(239,231,218,0.55); text-align: left; margin-bottom: 2px; }
+  #body .bp { padding: 1px 2px; border-radius: 4px; border: 1px solid transparent; }
+  #body .bp-f { border-color: rgba(239,231,218,0.35); }
+  #body .bp-x { opacity: 0.4; }
+  #body .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
+  #trace { display: none; }
   /* Bench 11.6: the stage is the free middle of the screen, between the left column and the right panel. Words
      about the fight (banners, prompts, the round result, toasts) stay inside it, so they never cover a panel. */
   /* bench 15.4: the same margin both sides (the wider of the left panels' 330 px and the right panel, but leaving at
@@ -71,6 +77,13 @@
   #banner0 { left: 2%; } #banner1 { right: 2%; text-align: right; }
   .banner.hard { color: #ffb070; } .banner.soft { color: #a9d4ff; font-size: clamp(15px, 1.7vw, 22px); } .banner.feint { color: #c9a6ff; } .banner.mid { color: #f0e0c0; font-size: clamp(16px, 2vw, 26px); }
   #joined { position: absolute; top: 34%; white-space: nowrap; left: 50%; transform: translate(-50%, -50%) scale(0.96); padding: 14px 26px; font-size: 22px; font-weight: 600; text-align: center; border-radius: 10px; background: rgba(20, 60, 40, 0.92); color: #eafff2; border: 2px solid #6fdc9c; box-shadow: 0 0 30px rgba(111, 220, 156, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 30; }
+  /* bench 16: a match starting: a moment of black, the format and who is in it */
+  #mstart { position: fixed; inset: 0; z-index: 31; pointer-events: none; opacity: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0e6d6; text-align: center; }
+  #mstart.go { animation: mstart 2.6s ease forwards; }
+  #mstart .mt { font: 600 clamp(26px, 4vw, 46px) Georgia, serif; letter-spacing: 0.08em; }
+  #mstart .mn { margin-top: 12px; font-size: clamp(15px, 1.8vw, 21px); color: rgba(240,230,214,0.85); }
+  #mstart .ms { margin-top: 8px; font-size: 13px; color: rgba(240,230,214,0.55); }
+  @keyframes mstart { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
   #joined.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #joined.left { background: rgba(60, 40, 20, 0.92); border-color: #dcae6f; box-shadow: 0 0 30px rgba(220, 174, 111, 0.4); color: #fff4e6; }
   #joined small { display: block; font-size: 14px; font-weight: 400; opacity: 0.85; margin-top: 4px; }
@@ -85,10 +98,10 @@
   #hint { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 14px; font-size: 13.5px; white-space: nowrap; transition: opacity 0.6s; }
   /* Bench 11.71: on a short or narrow window (a laptop at 125-150% scaling, a window beside another) the boxes shrink
      instead of disappearing (11.7 hid the sword path and the body below 560 px, which a guest's window often is). */
-  @media (max-height: 620px) { #contact { width: 140px; height: 125px; bottom: 160px; } #map { width: 140px; height: 140px; } #body { left: 164px; transform: scale(0.8); transform-origin: left bottom; } #trace { width: 240px; height: 69px; } }
-  @media (max-height: 440px) { #contact { width: 110px; height: 98px; left: 8px; bottom: 122px; } #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 124px; bottom: 8px; transform: scale(0.62); } #trace { width: 200px; height: 57px; left: 8px; top: 8px; } }
+  @media (max-height: 620px) { #contact { width: 140px; height: 125px; bottom: 160px; } #map { width: 140px; height: 140px; } #body { transform: scale(0.85); transform-origin: left top; } #trace { width: 240px; height: 69px; } }
+  @media (max-height: 440px) { #contact { width: 110px; height: 98px; left: 8px; bottom: 122px; } #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 8px; top: 8px; transform: scale(0.7); transform-origin: left top; } #trace { width: 200px; height: 57px; left: 8px; top: 8px; } }
   @media (max-width: 760px) { #trace { width: 200px; height: 57px; } }
-  @media (max-width: 560px) { #contact { width: 110px; height: 98px; left: 8px; bottom: 122px; } #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 124px; bottom: 8px; transform: scale(0.62); transform-origin: left bottom; } }
+  @media (max-width: 560px) { #contact { width: 110px; height: 98px; left: 8px; bottom: 122px; } #map { width: 110px; height: 110px; left: 8px; bottom: 8px; } #body { left: 8px; top: 8px; transform: scale(0.7); transform-origin: left top; } }
   /* The menu (Options / Esc). Offline it pauses the fight; online the fight goes on behind it. */
   #menu { position: absolute; inset: 0; z-index: 10; display: none; background: rgba(12, 10, 8, 0.55); }
   /* Bench 11.9: the title. Ink and paper: the fight's own scene, darkened, behind a seal, the name and a blade's edge. */
@@ -134,6 +147,7 @@
   #kc .kflash.go { animation: kfl 0.24s ease-out; }
   /* bench 15.2: the wipe between a fight of several's kills: a dark band with a thin gold edge sweeps across */
   #kc .kwipe { position: absolute; top: -10%; bottom: -10%; left: -20%; width: 140%; background: linear-gradient(90deg, rgba(0,0,0,0) 0%, #0b0907 12%, #0b0907 88%, rgba(0,0,0,0) 100%); border-left: 2px solid rgba(233,200,140,0.7); border-right: 2px solid rgba(233,200,140,0.7); transform: translateX(-130%) skewX(-14deg); pointer-events: none; z-index: 2; }
+  #kc .kfade { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 2; }   /* bench 16: the experimental transitions */
   #kc .kwipe.go { animation: kwipe 0.65s cubic-bezier(0.6, 0, 0.4, 1) forwards; }
   @keyframes kwipe { 0% { transform: translateX(-130%) skewX(-14deg); } 42%, 52% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(130%) skewX(-14deg); } }
   @keyframes kfl { 0% { opacity: 0.95; } 100% { opacity: 0; } }
@@ -229,10 +243,10 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 15.4 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 16 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 15.4 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 16 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -286,7 +300,7 @@
 <div class="pane" id="pane-replays"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
-<div id="stage"><div id="fightcall"></div><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kwipe"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="joined"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
+<div id="stage"><div id="fightcall"></div><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kwipe"></div><div class="kfade"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="joined"></div><div id="mstart"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
 <script>
 // === SIM CORE START ===
 // Bench 05: two swordsmen, whole bodies, a sword with weight. A cut accelerates into its target and is
@@ -377,6 +391,7 @@ const P = {
   // --- Sword. Dimensions of a typical katana.
   sword: { nagasa: 0.71, sori: 0.017, tsuka: 0.26, rightHand: 0.05, leftHand: 0.20, handsMid: 0.125, bladeR: 0.012, contactR: 0.022, mass: 1.15, bellyR: 0.19 },   // bellyR (14.1): how close to the body axis a hand may come
   // --- Path state `s`: the sword travels through pose space with bounded acceleration.
+  kamaeHold: { in: 0.08, out: 0.3, give: 0.12, speed: 1.5, travel: 0.25 },   // bench 16: a rim kamae held against thumb jitter (detentTarget)
   path: { tipSpeed: 15, guardSpeed: 4, tipAccel: 95, tipStop: 300, kp: 18, edge: 0.55, detentSpeed: 1.2 },   // the point's speed in a cut and in a guard change (m/s), m/s^2
   // A cut accelerates all the way into its target (hips, then shoulders, arms, wrists: a whip) and is stopped
   // by the grip at the end, not by easing off before it. Tip speeds and accelerations, m/s and m/s^2.
@@ -695,6 +710,8 @@ function swordPoseAt(f, s) {
       if (Math.abs(dx) >= R * 0.8 || dz >= 0 || Math.hypot(dx, dz) >= R) continue;   // only in front of the body: out forward
       hands = V.add(hands, [0, 0, -Math.sqrt(R * R - dx * dx) - dz]);
     } }
+  // Bench 16: in a roundhouse the sword goes round with the chest (P.hurt.rhCarry of the hips' turn).
+  if (f.kick && f.kick.kind === "roundhouse") { const ang = f.kick.side * rhBody(kickPhase(f.kick)).turn * P.hurt.rhCarry; if (ang) { const r = Q.axis([0, 1, 0], ang); q = Q.mul(r, q); hands = Q.rot(r, hands); const b2 = Q.rot(q, [0, 1, 0]); return { tsuba: V.madd(hands, b2, S.handsMid), hands, q, b: b2, bp }; } }
   return { tsuba: V.madd(hands, b, S.handsMid), hands, q, b, bp };
 }
 // The sword cannot turn or travel faster than arms can move it. Whatever the path, a cut re-aimed, a pose
@@ -768,8 +785,9 @@ function bodyLean(f) {
   const Sh = P.cq.show, kzb = f.kuzushi > 0.02 && !f.down ? kzBody(f) : [0, 0], k = Sh.lean * f.kuzushi, io = f.idle > 0 ? idleOffsets(f) : null;
   let F = kzb[1] * k + (io ? io.lean : 0), R = kzb[0] * k * Sh.side;
   if (f.grab && f.grab.steer) { const d = dirToBody(f, [f.grab.steer[0], 0, f.grab.steer[1]]); F += -d[2] * Sh.holder; R += d[0] * Sh.holder; }
-  if (f.elbow) { const E = f.elbow.v || { lean: P.cq.elbow.lean, dur: P.cq.elbow.dur }; F += E.lean * Math.sin(Math.PI * Math.min(1, f.elbow.t / E.dur)); }   // bench 15: the shoulders go in over the elbow
+  if (f.elbow) { const E = f.elbow.v || { lean: P.cq.elbow.lean, dur: P.cq.elbow.dur }; F += (E.lean + (f.elbow.dip || 0)) * Math.sin(Math.PI * Math.min(1, f.elbow.t / E.dur)); }   // bench 15: the shoulders go in over the elbow; bench 16: and down onto a head that is low (dip)
   const js = joltShape(f); if (js) { F += js.F; R += js.R; }   // bench 15.3: where it was struck
+  if (f.posture && (f.tNow || 0) < f.posture.until) { const d = dirToBody(f, [f.posture.dir[0], 0, f.posture.dir[1]]), u = ((f.tNow || 0) - f.posture.t0) / Math.max(0.01, f.posture.until - f.posture.t0), e = P.hurt.posture.lean * smooth(0, 0.1, u) * (1 - smooth(0.7, 1, u)); F += -d[2] * e; R += d[0] * e; }   // bench 16: a broken posture leans the way it was driven
   return { F, R };
 }
 function pose(f) {                                   // world positions and frames of everything drawn and every hit volume
@@ -803,7 +821,7 @@ function pose(f) {                                   // world positions and fram
   const pelvis = [pelvisXZ[0], pelvisY, pelvisXZ[2]];
   // Chest: twisted over the hips and leaning forward.
   const bl = bodyLean(f), kzF = bl.F, kzR = bl.R;   // bench 14.1: off balance the body goes the way it is broken
-  const chestYaw = pelvisYaw + bd.twist - P.living.counter * gait.yaw - (rh ? 0.75 * kk.side * kb.turn : 0);   // bench 14.1: in a roundhouse the shoulders stay nearly square: the hips turn over
+  const chestYaw = pelvisYaw + bd.twist - P.living.counter * gait.yaw - (rh ? (1 - P.hurt.rhCarry) * kk.side * kb.turn : 0);   // bench 14.1: in a roundhouse the shoulders stay nearly square: the hips turn over; bench 16: no, the chest turns with them (rhCarry)
   const qChest = Q.mul(Q.mul(yawQ(chestYaw), Q.axis([0, 0, 1], -kzR)), Q.axis([1, 0, 0], -(bd.lean - kb.lean + kzF)));
   const neckBase = V.add(pelvis, Q.rot(qChest, [0, B.spine, 0]));
   // Sword and hands in the world.
@@ -1462,6 +1480,7 @@ function footwork(f, o, inp, w, dt) {
     f.p[0] = n[0] * P.ringRadius; f.p[1] = n[1] * P.ringRadius;
     if (out > 0) { f.v[0] -= out * n[0]; f.v[1] -= out * n[1]; }
   }
+  if (f.down && f.down.spin) { f.yawRate = 0; return; }   // bench 16: felled with a twist, the body lies the way it turned (hurtStep), until up
   // Bench 13.4: facing them as last seen (P.facing): their move is answered a moment late, your own at once.
   // How late: the round's rule for this side (the page: a player P.facing.see, the computer its level's reaction), else
   // an AI level's reaction, else P.facing.see.
@@ -1509,9 +1528,19 @@ function bodyContact(w, dt) {
 // ---------------------------------------------------------------- the sword's path
 // Kamae are a gentle pull, not a snap: when the stick rests near a kamae, the target eases toward it.
 function detentTarget(f, s, stickSpeed) {
+  // Bench 16: a kamae at the rim, once settled into, holds until the stick clearly leaves it. Near waki-gamae the
+  // neighbouring poses point the blade the opposite way (back, forward, out to the side), so a thumb's jitter of a
+  // tenth on the stick swung the blade 20 to 30 degrees, frame to frame: the flicker in Nathan's wakiErr clip.
+  const kh = f.kHeld === undefined ? -1 : f.kHeld;
+  if (kh >= 0) {
+    const a = DETENTS[kh].a, dh = Math.hypot(s[0] - a[0], s[1] - a[1]);
+    if (dh < P.kamaeHold.out && (stickSpeed < P.kamaeHold.speed || (f.stickTravel || 0) < P.kamaeHold.travel) && Math.hypot(s[0], s[1]) > 0.55) { f.guard = kh; return [a[0] + (s[0] - a[0]) * P.kamaeHold.give, a[1] + (s[1] - a[1]) * P.kamaeHold.give]; }
+    f.kHeld = -1;
+  }
   let best = -1, bd = 0.2;
   for (let j = 0; j < DETENTS.length; j++) { const dj = Math.hypot(s[0] - DETENTS[j].a[0], s[1] - DETENTS[j].a[1]); if (dj < bd) { bd = dj; best = j; } }
   f.guard = best >= 0 && bd < 0.12 ? best : -1;
+  if (f.guard >= 0 && Math.hypot(DETENTS[f.guard].a[0], DETENTS[f.guard].a[1]) > 0.5 && bd < P.kamaeHold.in && stickSpeed < P.kamaeHold.speed * 0.5) f.kHeld = f.guard;
   if (best < 0 || stickSpeed > 1.5) return s;
   const a = DETENTS[best].a, k = 0.7 * (1 - bd / 0.2);
   return [s[0] + (a[0] - s[0]) * k, s[1] + (a[1] - s[1]) * k];
@@ -1539,7 +1568,7 @@ function swordStep(f, w, inp, dt) {
   const sv = [(stick[0] - old[0]) / span, (stick[1] - old[1]) / span];
   let svl = Math.hypot(sv[0], sv[1]);
   if (travel < 0.35) svl = Math.min(svl, P.stroke.start - 0.1);   // not a flick
-  f.stickPrev = stick.slice();
+  f.stickPrev = stick.slice(); f.stickTravel = travel;   // (bench 16: jitter goes nowhere; detentTarget's hold)
   if (svl > P.stroke.start) { f.flickDir = [sv[0] / svl, sv[1] / svl]; f.flickT = w.t; }
   // Commit is R2 alone: a flick starts a cut, R2 puts the body into it.
   const C = P.commit, G = P.grip;
@@ -2405,13 +2434,13 @@ function step(w, inputs, dt) {
     placeFighters(w); w.round = { state: "fight", n: w.round.n + 1 }; w.ai = [{}, {}]; w.bind = null;
   }
   const [A, B] = w.f;                                // after any reset: the new round's fighters
-  const inp0 = [0, 1].map((i) => stuckInput(w.f[i], w.f[i].disabled ? LIMP : w.round.state === "over" ? IDLE : inputs[i] || IDLE));   // bench 15.4: stuck, only along the line
+  const inp0 = [0, 1].map((i) => rhInput(w.f[i], stuckInput(w.f[i], w.f[i].disabled ? LIMP : w.round.state === "over" ? IDLE : inputs[i] || IDLE)));   // bench 15.4: stuck, only along the line; bench 16: the roundhouse takes the whole body
   for (let i = 0; i < 2; i++) { w.f[i].heldBy = !!w.f[1 - i].grab; w.f[i].tNow = w.t; w.f[i].injOff = !!(w.rules && w.rules.injury === false); }   // bench 14.1: injOff, the hurt-limbs rule
   const inp = cqPre(w, inp0, dt);
   const prev = [A.seg, B.seg];
   footwork(A, B, inp[0], w, dt); footwork(B, A, inp[1], w, dt); bodyContactAll(w, dt); stuckStep(w, dt, inputs); cqBind(w, inp0, dt);   // bench 15.4: the bodies' volumes; the stuck point
   for (let i = 0; i < 2; i++) { swordStep(w.f[i], w, inp[i], dt); bodyStep(w.f[i], dt); feetStep(w.f[i], w, dt); footLoads(w.f[i], w, dt); idleStep(w.f[i], w, inp[i], dt); limitSword(w.f[i], dt); w.f[i].seg = bladeWorld(w.f[i]); }
-  cqAfter(w, inp0, dt);
+  cqAfter(w, inp0, dt); hurtStep(w, dt);   // bench 16
   b11After(w, dt);
   if (w.round.state === "fight") contacts(w, prev, dt);
   for (let i = 0; i < 2; i++) {
@@ -2711,7 +2740,7 @@ function kickPhase(kk) {
 }
 const kickDur = (chamber, K) => chamber + (K || P.cq.kick).extend + (K || P.cq.kick).hold + (K || P.cq.kick).recoil + (K || P.cq.kick).down;
 // Bench 14.1: the roundhouse's body: the hips turn over toward the kick, the shoulders lean back away from it.
-function rhBody(ph) { const K = P.cq.rh; return { shift: 0.05 * ph.ext, lean: K.lean * (0.5 * ph.up + 0.5 * ph.ext), rise: 0.045 * ph.up, turn: K.turn * ph.up }; }
+function rhBody(ph) { const K = P.cq.rh; return { shift: 0.05 * ph.ext, lean: P.hurt.rhLean * (0.5 * ph.up + 0.5 * ph.ext), rise: 0.045 * ph.up, turn: K.turn * ph.up }; }
 // The aim: a kick goes where they are, as far as the hips can turn it (fixed as it starts: no homing).
 // Kept as a world bearing (aimW): the body may go on turning while the leg is out, the kick doesn't follow it.
 const kickAim = (w, i) => { const f = w.f[i], o = w.f[1 - i]; return clamp(wrap(yawToward(f.p, o.p) - f.yaw), -0.45, 0.45); };
@@ -2769,6 +2798,9 @@ function elbowStep(w, i, dt) {
   const f = w.f[i], o = w.f[1 - i], K = P.cq.elbow, el = f.elbow, n = towardOther(w, i), E = el.v || Object.assign({ from: K.from, to: K.to }, K.kinds.trail);
   el.t += dt;
   const u = el.t / E.dur, sgn = el.side ? 1 : -1;
+  // Bench 16: a head lower than a standing one's (folded over a knee, bent under a blow) is struck coming down: the
+  // shoulders go over further (dip, into bodyLean), as far as the head is low.
+  { const po0 = pose(o), want = clamp((P.hurt.headUp - po0.head[1]) / 0.6, 0, 0.7); el.dip = (el.dip || 0) + (want - (el.dip || 0)) * Math.min(1, dt * 25); }   // (from where a standing head is: not from the shoulders, which the dip itself lowers)
   // The hilt is brought up to the far side of the head quickly, the arms doing it rather than the sword's guard speed.
   // (A free elbow leaves the sword in the right hand where it is: the left arm comes across on its own.)
   if (u < 0.8 && !el.free) { const tg = K.hands[el.side], a = 1 - Math.exp(-dt * K.lift); f.s = [lerp(f.s[0], tg[0], a), lerp(f.s[1], tg[1], a)]; }
@@ -2781,7 +2813,7 @@ function elbowStep(w, i, dt) {
     const tipE = V.add(arm.elbow, V.scale(V.norm(V.sub(arm.elbow, arm.hand)), 0.05));
     const jaw = V.add(po.head, [0, -K.jaw, 0]), q = closestSegSeg(arm.shoulder, tipE, po.head, jaw);   // the head, crown to jaw
     // Bench 15.4: their forearms or hilt in its way first (hands up beside the head): resisted, it stops short.
-    const cov = strikeCovered(o, arm.shoulder, tipE, 0.05, q.dist - 0.105, K.tol);   // the whole arm coming across
+    const cov = postureBroken(o, w.t) ? null : strikeCovered(o, arm.shoulder, tipE, 0.05, q.dist - 0.105, K.tol);   // the whole arm coming across (bench 16: a broken posture's arms aren't set to cover)
     if (cov) {
       el.hit = true; el.resisted = true;
       addKuzushi(f, K.miss * E.miss, [-n[1] * sgn, n[0] * sgn]);
@@ -2790,16 +2822,25 @@ function elbowStep(w, i, dt) {
       cqEvent(w, "elbow-resisted", i, { side: el.side ? "right" : "left", elbow: el.kind, with: cov.reg, point: cov.point });
     } else if (q.dist < 0.105 + K.tol) {
       el.hit = true;
-      const k = E.pow, across = [-n[1] * sgn, n[0] * sgn];   // knocked the way the elbow travels
+      // Bench 16: what it does is its power x how hurt the head (and neck) is (hurtK): an unhurt head takes less than
+      // half; a cut one, much more, and longer. The trailing elbow has more power than the lead, the free one most.
+      const hk = hurtK(o, "head"), k = E.pow * hk, across = [-n[1] * sgn, n[0] * sgn];   // knocked the way the elbow travels
+      const tq = [across[0] + n[0] * 0.3, across[1] + n[1] * 0.3];   // the way the blow drives the body: round, with the twist
+      if (hardFall(w, 1 - i, E.pow, hk, tq, "elbow, posture broken", sgn * P.hurt.fall.spin * Math.min(1.3, E.pow))) {
+        o.wounds.push({ region: "head", grade: "shallow", blunt: true, at: dirToBody(o, V.sub(q.c2, [o.p[0], 0, o.p[1]])), frame: "head", local: Q.rot(Q.conj(po.qHead), V.sub(q.c1, po.head)) });
+        cqEvent(w, "elbow", i, { side: el.side ? "right" : "left", elbow: el.kind, point: q.c1, felled: true, hk: +hk.toFixed(2) });
+        return;
+      }
       o.flinch = Math.max(o.flinch, K.flinch * k); o.dazed = w.t + K.daze * k;
       addKuzushi(o, K.kuzushi * k, [n[0] * 0.5 + across[0], n[1] * 0.5 + across[1]]);
       o.v[0] += (n[0] * 0.4 + across[0]) * K.push * k; o.v[1] += (n[1] * 0.4 + across[1]) * K.push * k;
-      o.give.rv = V.add(o.give.rv, [0, sgn * K.drift * 4, 0]); o.give.hv = V.add(o.give.hv, [sgn * 0.4, -0.15, 0]);
-      { const acr = dirToBody(o, [across[0], 0, across[1]]); joltHit(o, "snap", acr[0], E.pow, w.t); }   // bench 15.3: the head snapped round the way the elbow travels
+      o.give.rv = V.add(o.give.rv, [0, sgn * K.drift * 4 * Math.min(1.5, k), 0]); o.give.hv = V.add(o.give.hv, [sgn * 0.4 * Math.min(1.5, k), -0.15, 0]);
+      { const acr = dirToBody(o, [across[0], 0, across[1]]); joltHit(o, "snap", acr[0], k, w.t); }   // bench 15.3: the head snapped round the way the elbow travels
+      breakPosture(w, 1 - i, k, tq, "elbow");
       if (o.grab) releaseGrab(w, 1 - i, "elbow");
       dropCut(o);
       o.wounds.push({ region: "head", grade: "shallow", blunt: true, at: dirToBody(o, V.sub(q.c2, [o.p[0], 0, o.p[1]])), frame: "head", local: Q.rot(Q.conj(po.qHead), V.sub(q.c1, po.head)) });
-      cqEvent(w, "elbow", i, { side: el.side ? "right" : "left", elbow: el.kind, point: q.c1 });
+      cqEvent(w, "elbow", i, { side: el.side ? "right" : "left", elbow: el.kind, point: q.c1, hk: +hk.toFixed(2) });
     }
   }
   if (el.t >= E.dur) {
@@ -2827,7 +2868,11 @@ function taiHit(w, i, closing) {
   f.tai.hit = true;
   const vin = -(o.v[0] * n[0] + o.v[1] * n[1]);                         // their body coming in too
   const braced = vin > 0.4 || (o.lunge && !o.lunge.driven) || !!(o.tai && !o.tai.hit);
-  const k = clamp(0.5 + K.perV * closing * 3, 0.5, 1.3) * (braced ? K.braced : 1) * (1 - 0.5 * f.kuzushi);
+  const k0 = clamp(0.5 + K.perV * closing * 3, 0.5, 1.3) * (braced ? K.braced : 1) * (1 - 0.5 * f.kuzushi);
+  // Bench 16: by how hurt the body is (torso and legs); into a broken posture, down hard.
+  const hk = hurtK(o, "body");
+  if (hardFall(w, 1 - i, k0, hk, n, "body check, posture broken")) { f.lunge = null; f.v[0] *= 0.3; f.v[1] *= 0.3; cqEvent(w, "tai", i, { k: +k0.toFixed(2), braced, closing: +closing.toFixed(2), felled: true, hk: +hk.toFixed(2) }); return; }
+  const k = k0 * hk;
   o.lunge = { t: 0, v: [n[0] * K.push * k, n[1] * K.push * k], dur: K.pushFor, driven: true };
   addKuzushi(o, K.kuzushi * k, n);
   o.flinch = Math.max(o.flinch, K.flinch * k);
@@ -2845,7 +2890,8 @@ function taiHit(w, i, closing) {
   if (braced) { o.lunge = null; o.v[0] = n[0] * 0.6; o.v[1] = n[1] * 0.6; }
   w.bind = null; w.bindCool = w.t + 0.5;
   const pt = V.lerp([f.p[0], 1.25, f.p[1]], [o.p[0], 1.25, o.p[1]], 0.5);
-  cqEvent(w, "tai", i, { k: +k.toFixed(2), braced, closing: +closing.toFixed(2), point: pt });
+  cqEvent(w, "tai", i, { k: +k.toFixed(2), braced, closing: +closing.toFixed(2), point: pt, hk: +hk.toFixed(2) });
+  breakPosture(w, 1 - i, k, n, "body check");
   if (o.kuzushi > K.down && !o.down) setDown(w, 1 - i, "knocked down (tai-atari)", [n[0] * 0.9, n[1] * 0.9]);
 }
 
@@ -2853,6 +2899,8 @@ function taiHit(w, i, closing) {
 function startRoundhouse(w, i) {
   const f = w.f[i], K = P.cq.rh;
   if (f.kick || f.lunge || f.down || f.ashi || f.koshi || w.t - f.cq.footT < K.cool) return;
+  if (f.cut && f.cut.kind === "cut" && !f.cut.done && f.cut.locked) return;   // bench 16: a cut under way has the hips: no kick
+  dropCut(f);   // bench 16: the roundhouse takes the whole body: a stroke the hands were starting stops (thrust and reach ease back: rhInput)
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0, ri = 1 - li, ft = f.feet[ri], aim = kickAim(w, i);
   const fwd = [-Math.sin(f.yaw + aim), -Math.cos(f.yaw + aim)], dur = kickDur(K.chamber, K);
   ft.swing = { from: ft.p.slice(), to: ft.p.slice(), yaw0: ft.yaw, yaw1: ft.yaw, t: 0, dur, lift: 0, h: 0, toeUp: 0, heel0: ft.heel, stamp: false, ext: [0, 0], lat: null, cq: "kick" };
@@ -2897,7 +2945,10 @@ function rhContact(w, i, kk) {
     return;
   }
   // The shin landed: they are driven sideways and turned, more so on the leg carrying their weight.
-  const k = region === "torso" ? 1 : region === "leg" ? 0.85 : 0.6;
+  // Bench 16: by how hurt the part is; into a broken posture, down hard, the way it drives them.
+  const hk = region === "leg" ? hurtK(o, "leg", legHit >= 0 ? legHit : kk.side > 0 ? 0 : 1) : region === "torso" ? hurtK(o, "body") : hurtK(o, "head");
+  if (hardFall(w, 1 - i, region === "torso" ? 1 : 0.85, hk, push, "roundhouse, posture broken", -kk.side * 1.0)) { cqEvent(w, "roundhouse", i, Object.assign({ region, felled: true, hk: +hk.toFixed(2) }, kickGeom(w, i, kk))); return; }
+  const k = (region === "torso" ? 1 : region === "leg" ? 0.85 : 0.6) * hk;
   const ld = legHit >= 0 && o.feet[legHit].load !== undefined ? o.feet[legHit].load : 0.5;
   const loaded = region === "leg" ? K.loadedLeg * clamp((ld - 0.5) * 2, 0, 1) : 0;   // a leg carrying the weight can't give way
   const struck = legHit >= 0 ? legHit : kk.side > 0 ? 0 : 1, red = legGrade(o, struck) >= 2;   // bench 14.2
@@ -2914,7 +2965,8 @@ function rhContact(w, i, kk) {
     else joltHit(o, "crunch", hitSide, 0.5, w.t);
   }
   if (o.grab) releaseGrab(w, 1 - i, "kicked off");
-  cqEvent(w, "roundhouse", i, Object.assign({ region, loaded: +loaded.toFixed(2) }, kickGeom(w, i, kk)));
+  cqEvent(w, "roundhouse", i, Object.assign({ region, loaded: +loaded.toFixed(2), hk: +hk.toFixed(2) }, kickGeom(w, i, kk)));
+  breakPosture(w, 1 - i, k, push, "roundhouse");
   oneLegStruck(w, 1 - i, push.slice(), "roundhouse");   // bench 15.4: a knee up, on one leg: down
 }
 // Bench 14.1: a roundhouse caught inside its arc: the one who caught it steps in and reaps the standing leg from
@@ -3115,7 +3167,7 @@ function cqPre(w, inp, dt) {
     // A press that a save or a sweep takes (down, staggering, gripping, their sweep coming, their leg left out) is no
     // strike.
     const xFree = xPress && !f.down && !f.stagger && !f.grab && !(o.ashi && !o.ashi.done) && !(o.exposed && w.t < o.exposed.until && d < 1.1 && (w.bind || f.grab));
-    if (f.down && crossPress && !f.down.roll && w.t - f.down.t >= K.recover.rollAfter) { rollAway(w, i, m); c.crossBlock = true; }
+    if (f.down && crossPress && !f.down.roll && w.t - f.down.t >= K.recover.rollAfter && !(f.down.noRollUntil && w.t < f.down.noRollUntil)) { rollAway(w, i, m); c.crossBlock = true; }
     // Bench 14.2: staggering on a hurt leg: Cross at the right moment catches it (a step under the body); mistimed, or
     // with the weight on the hurt leg, it doesn't. Nothing pressed: down when the stagger runs out.
     if (f.stagger && !f.down) {
@@ -3327,21 +3379,26 @@ function cqAfter(w, inp, dt) {
             if (q.dist < r + Kn.tol && region !== "torso") { region = reg; at = q.c1; }
           }
           // Bench 15.4: their hands and hilt low in front of the belly, in its way first: resisted.
-          const tgap = region ? 0 : 1e9, cov = strikeCovered(o, L.hip, L.knee, 0.06, tgap, Kn.tol / P.close.coverTol);   // (the full tolerance: hands low meet it)
+          const tgap = region ? 0 : 1e9, cov = postureBroken(o, w.t) ? null : strikeCovered(o, L.hip, L.knee, 0.06, tgap, Kn.tol / P.close.coverTol);   // (the full tolerance: hands low meet it)
           if (cov) {
             kk.hit = true; kk.resisted = true; kk.extMax = ph.ext;
             addKuzushi(f, P.close.kneeMiss, [-n[0], -n[1]]); o.flinch = Math.max(o.flinch, 0.08);
             cqEvent(w, "knee-resisted", i, Object.assign({ with: cov.reg, point: cov.point }, kickGeom(w, i, kk)));
-          } else if (region) {
+          } else if (region) kneeHit: {
             kk.hit = true; kk.extMax = ph.ext;
-            const k = (region === "torso" ? 1 : 0.7) * (kk.pow || 1);
-            o.lunge = { t: 0, v: [n[0] * Kn.push * k, n[1] * Kn.push * k], dur: Kn.pushFor, driven: true };
-            if (region === "torso") { addKuzushi(o, Kn.kuzushi * (kk.pow || 1), [n[0], n[1]]); o.flinch = Math.max(o.flinch, Kn.flinch); o.dazed = w.t + Kn.winded * (kk.pow || 1); o.bdV.lean += 3; joltHit(o, "fold", 0, 1.1 * (kk.pow || 1), w.t); }   // winded, folding over it
-            else { addKuzushi(o, Kn.thigh * (kk.pow || 1), n); o.flinch = Math.max(o.flinch, 0.2); joltHit(o, "buckle", joltSide(o, at), 1.0 * (kk.pow || 1), w.t); }   // bench 15.3: a dead leg
+            // Bench 16: by how hurt the part is: the belly by the torso's wounds (a hurt torso folds deeper and stays
+            // winded longer), a thigh by that leg's (a hurt leg breaks the posture and the balance).
+            const pw = kk.pow || 1, side = region === "leg" ? (joltSide(o, at) > 0 ? 1 : 0) : undefined, hk = region === "torso" ? hurtK(o, "belly") : hurtK(o, "leg", side);
+            if (hardFall(w, 1 - i, pw, hk, n, "knee, posture broken")) { cqEvent(w, "knee", i, Object.assign({ region, point: at, felled: true, hk: +hk.toFixed(2) }, kickGeom(w, i, kk))); addKuzushi(f, Kn.self, [-n[0], -n[1]]); break kneeHit; }
+            const k = (region === "torso" ? 1 : 0.7) * pw * hk, kp = (region === "torso" ? 1 : 0.7) * pw * Math.min(1, hk);   // (a hurt belly folds over the knee: no further back for it)
+            o.lunge = { t: 0, v: [n[0] * Kn.push * kp, n[1] * Kn.push * kp], dur: Kn.pushFor, driven: true };
+            if (region === "torso") { addKuzushi(o, Kn.kuzushi * pw * hk, [n[0], n[1]]); o.flinch = Math.max(o.flinch, Kn.flinch * Math.min(1.5, hk)); o.dazed = w.t + Kn.winded * pw * hk; o.bdV.lean += 3 * Math.min(1.5, hk); joltHit(o, "fold", 0, 1.1 * pw * hk, w.t); }   // winded, folding over it
+            else { addKuzushi(o, Kn.thigh * pw * hk, n); o.flinch = Math.max(o.flinch, 0.2 * Math.min(1.5, hk)); joltHit(o, "buckle", joltSide(o, at), 1.0 * pw * hk, w.t); }   // bench 15.3: a dead leg
+            breakPosture(w, 1 - i, pw * hk * (region === "torso" ? 1 : 1.1), region === "torso" ? [-n[0], -n[1]] : n, region === "torso" ? "knee in the belly" : "knee to the thigh");   // (the belly: folded forward over it)
             if (o.cut && o.cut.kind === "cut" && !o.cut.locked) dropCut(o);
             if (o.grab) releaseGrab(w, 1 - i, "knee");
             addKuzushi(f, Kn.self, [-n[0], -n[1]]);
-            cqEvent(w, "knee", i, Object.assign({ region, point: at }, kickGeom(w, i, kk)));
+            cqEvent(w, "knee", i, Object.assign({ region, point: at, hk: +hk.toFixed(2) }, kickGeom(w, i, kk)));
           }
         }
       } else if (!kk.hit && kk.kind === "kick" && w.round.state === "fight") {
@@ -3356,19 +3413,23 @@ function cqAfter(w, inp, dt) {
             const q = closestSegSeg(L.ankle, foot, a, b);
             if (q.dist < r + K.kick.tol && region !== "torso") region = reg;
           }
-          if (region) {
+          if (region) kickHit: {
             kk.hit = true; kk.extMax = ph.ext;               // the leg goes no further than where it met them
             const vin = -(o.v[0] * n[0] + o.v[1] * n[1]);       // their body coming in
             const stop = vin > 0.5 || o.lunge || (o.cut && o.cut.kind === "cut" && (o.cut.locked || o.commit > 0.5));
-            const k = region === "torso" ? 1 : 0.6;
+            // Bench 16: by how hurt the part is; at its full length (the right range) into a broken posture, down hard.
+            const hk = region === "torso" ? hurtK(o, "belly") : hurtK(o, "leg", joltSide(o, foot) > 0 ? 1 : 0);
+            if (ph.ext >= 0.9 && hardFall(w, 1 - i, region === "torso" ? 1 : 0.7, hk, n, "front kick, posture broken")) { cqEvent(w, "kick", i, Object.assign({ region, point: foot, felled: true, hk: +hk.toFixed(2) }, kickGeom(w, i, kk))); f.kuzushi = clamp(f.kuzushi + K.kick.self, 0, 1); break kickHit; }
+            const k = (region === "torso" ? 1 : 0.6) * hk;
             o.lunge = { t: 0, v: [n[0] * K.kick.push * k, n[1] * K.kick.push * k], dur: K.kick.pushFor, driven: true };   // driven back a step
             addKuzushi(o, (K.kick.kuzushi + (stop ? K.kick.stopKick : 0)) * k, n);   // bench 14: back
             o.flinch = Math.max(o.flinch, 0.15);
-            if (region === "torso") joltHit(o, "fold", 0, stop ? 1.0 : 0.8, w.t); else joltHit(o, "buckle", joltSide(o, foot), 0.7, w.t);   // bench 15.3
+            if (region === "torso") joltHit(o, "fold", 0, (stop ? 1.0 : 0.8) * hk, w.t); else joltHit(o, "buckle", joltSide(o, foot), 0.7 * hk, w.t);   // bench 15.3
             if (stop && o.cut && o.cut.kind === "cut") o.brokenT = w.t;   // the body under the cut was stopped: its drive is spent
             if (o.grab) releaseGrab(w, 1 - i, "kicked off");
             f.kuzushi = clamp(f.kuzushi + K.kick.self, 0, 1); f.v[0] -= n[0] * 0.3; f.v[1] -= n[1] * 0.3;
-            cqEvent(w, "kick", i, Object.assign({ region, stop: !!stop, point: foot, stepIn: kk.stepIn }, kickGeom(w, i, kk)));
+            cqEvent(w, "kick", i, Object.assign({ region, stop: !!stop, point: foot, stepIn: kk.stepIn, hk: +hk.toFixed(2) }, kickGeom(w, i, kk)));
+            breakPosture(w, 1 - i, k * (ph.ext >= 0.9 ? 1 : 0.7), n, "front kick");
             oneLegStruck(w, 1 - i, [n[0] * 0.9, n[1] * 0.9], "kicked");   // bench 15.4: a knee up, on one leg: down
           }
         }
@@ -3846,19 +3907,31 @@ function viaPair(w, v, fn) {
   }
   return r;
 }
-// sides: how many on each side, e.g. [1, 2]. Fighter 0 is the player, on side 0.
+// sides: how many on each side, e.g. [1, 2]. Fighter 0 is the player, on side 0. Bench 16 (online lobbies): any
+// number of sides, [2, 2] or [3, 1] for teams, [1, 1, 1] and [1, 1, 1, 1] everyone for themselves; and others than
+// fighter 0 can be people (human[i]: their D-pad picks their foe, as fighter 0's does).
 function newWorldMany(seed, sides, levels) {
   const w = newWorld(seed);
-  const n = sides[0] + sides[1];
-  w.many = { sides: [], focus: [], pairs: {}, aiMem: [], press: [], cmd: null, counts: sides.slice(), levels: levels || null };
-  for (let i = 0; i < n; i++) { w.many.sides.push(i < sides[0] ? 0 : 1); w.many.aiMem.push({ lost: {} }); }
+  const n = sides.reduce((a, b) => a + b, 0);
+  w.many = { sides: [], focus: [], pairs: {}, aiMem: [], press: [], cmd: null, counts: sides.slice(), levels: levels || null, human: [], cmds: [] };
+  for (let s = 0, i = 0; s < sides.length; s++) for (let k = 0; k < sides[s]; k++, i++) { w.many.sides.push(s); w.many.aiMem.push({ lost: {} }); }
+  w.score = sides.map(() => 0);
   w.ai = w.many.sides.map(() => ({}));
   w.aiLevel = levels ? levels.slice() : w.many.sides.map(() => null);
   placeMany(w);
   return w;
 }
 function placeMany(w) {
-  const M = w.many, S = M.sides, n = S.length, g = MANY.gap, one = S.filter((s) => s === 0).length === 1 ? 0 : 1;
+  const M = w.many, S = M.sides, n = S.length, g = MANY.gap, nS = M.counts ? M.counts.length : 2;
+  // Bench 16: everyone for themselves: round a ring, facing in; two sides of two or more each: two lines facing.
+  if (nS > 2 || (M.counts && Math.min(M.counts[0], M.counts[1]) > 1) || (M.counts && Math.max(M.counts[0], M.counts[1]) > 3) || (M.counts && M.counts[0] > 2 && M.counts[1] === 1)) {
+    const at = [], c = M.counts || [n];
+    if (nS > 2) { const r0 = g * 0.62, a0 = rand(w) * TAU; for (let i = 0; i < n; i++) { const a = a0 + (i / n) * TAU; at.push([Math.sin(a) * r0, Math.cos(a) * r0]); } }
+    else for (let i = 0; i < n; i++) { const sd = S[i], k = S.slice(0, i).filter((x) => x === sd).length, m = c[sd]; at.push([(k - (m - 1) / 2) * MANY.ally * 1.6, sd === 0 ? g / 2 : -g / 2]); }
+    w.f = at.map((p) => newFighter(p, 0));
+    for (let i = 0; i < n; i++) { const tgt = nS > 2 ? [0, 0] : [w.f[i].p[0], S[i] === 0 ? -g / 2 : g / 2]; w.f[i].yaw = yawToward(w.f[i].p, tgt); }
+  } else {
+  const one = S.filter((s) => s === 0).length === 1 ? 0 : 1;
   const lone = S.indexOf(one), many = S.map((s, i) => i).filter((i) => S[i] !== one);
   // The lone fighter at the centre facing +z's opposite (yaw 0 faces -z); the others round it in a kata's places.
   const r = rand(w), at = [];
@@ -3875,8 +3948,9 @@ function placeMany(w) {
     w.f[lone] = newFighter([0, -g / 2], Math.PI);
     for (const i of allies) w.f[i].yaw = yawToward(w.f[i].p, w.f[lone].p);
   }
+  }
   for (const f of w.f) { f.feet = stanceTargets(f, blendPose(f.s)).map((t) => ({ p: t.p, yaw: t.yaw, heel: t.heel, swing: null })); f.seg = bladeWorld(f); }
-  M.focus = w.f.map(() => -1); M.pairs = {}; M.engaged = []; M.order = []; M.pickT = undefined;
+  M.focus = w.f.map(() => -1); M.pairs = {}; M.engaged = []; M.order = []; M.pickT = undefined; M.orders = w.f.map(() => []); M.pickTs = w.f.map(() => undefined);
   w.bind = null;
   focusStep(w);
 }
@@ -3914,21 +3988,28 @@ function focusStep(w) {
     const cur = M.focus[i];
     let best = foes[0];
     for (const j of foes) if (score(j) < score(best)) best = j;
-    if (i === 0) {
+    if (i === 0 || (M.human && M.human[i])) {
       // Bench 15.1 (Nathan): your foes in a fixed order, the order they came within MANY.seen of you (nearest first
       // when several come at once). D-pad right is the next in it, left the one before, round and round; the dead
-      // are passed over. (For a war mode later, the same order: who appears first near you.)
-      const fresh = foes.filter((j) => !M.order.includes(j) && Math.hypot(w.f[j].p[0] - f.p[0], w.f[j].p[1] - f.p[1]) < MANY.seen);
+      // are passed over. (For a war mode later, the same order: who appears first near you.) Bench 16: every person
+      // in a fight of several has their own (fighter 0's kept in M.order, M.cmd, M.pickT as before).
+      if (!M.orders) M.orders = w.f.map(() => []);
+      if (!M.pickTs) M.pickTs = w.f.map(() => undefined);
+      const order = i === 0 ? M.order : M.orders[i];
+      const fresh = foes.filter((j) => !order.includes(j) && Math.hypot(w.f[j].p[0] - f.p[0], w.f[j].p[1] - f.p[1]) < MANY.seen);
       fresh.sort((a, b) => Math.hypot(w.f[a].p[0] - f.p[0], w.f[a].p[1] - f.p[1]) - Math.hypot(w.f[b].p[0] - f.p[0], w.f[b].p[1] - f.p[1]));
-      M.order.push(...fresh);
-      if (M.cmd) {
-        const ring = M.order.filter((j) => foes.includes(j));
-        if (ring.length) { const k = ring.indexOf(cur), step = M.cmd === "next" ? 1 : -1; best = k < 0 ? ring[0] : ring[(k + step + ring.length) % ring.length]; }
-        M.cmd = null; M.pickT = w.t; M.focus[i] = best; continue;
+      order.push(...fresh);
+      const cmd = i === 0 ? M.cmd : M.cmds && M.cmds[i];
+      if (cmd) {
+        const ring = order.filter((j) => foes.includes(j));
+        if (ring.length) { const k = ring.indexOf(cur), step = cmd === "next" ? 1 : -1; best = k < 0 ? ring[0] : ring[(k + step + ring.length) % ring.length]; }
+        if (i === 0) { M.cmd = null; M.pickT = w.t; } else { M.cmds[i] = null; M.pickTs[i] = w.t; }
+        M.focus[i] = best; continue;
       }
       // A choice you made holds until that one falls.
-      if (M.pickT !== undefined && foes.includes(cur)) continue;
-      if (M.pickT !== undefined) M.pickT = undefined;
+      const pk = i === 0 ? M.pickT : M.pickTs[i];
+      if (pk !== undefined && foes.includes(cur)) continue;
+      if (pk !== undefined) { if (i === 0) M.pickT = undefined; else M.pickTs[i] = undefined; }
     }
     M.focus[i] = foes.includes(cur) && score(cur) - score(best) < (i === 0 ? MANY.focusKeepYou : MANY.focusKeep) ? cur : best;   // bench 15.1: yours changes less readily (the camera follows it)
   }
@@ -3985,8 +4066,10 @@ function stepMany(w, inputs, dt) {
     placeMany(w); w.round = { state: "fight", n: w.round.n + 1 }; w.ai = w.f.map(() => ({}));
   }
   const n = w.f.length, over = w.round.state === "over";
+  if (!M.cmds) M.cmds = [];
+  for (let i = 1; i < n; i++) { const x = inputs[i]; if (x && (x.focusNext || x.focusPrev)) M.cmds[i] = x.focusNext ? "next" : "prev"; }   // bench 16: a person's D-pad, online
   focusStep(w); pressStep(w);
-  const inp0 = w.f.map((f, i) => stuckInput(f, f.disabled ? LIMP : over ? IDLE : inputs[i] || IDLE));   // bench 15.4
+  const inp0 = w.f.map((f, i) => rhInput(f, stuckInput(f, f.disabled ? LIMP : over ? IDLE : inputs[i] || IDLE)));   // bench 15.4; bench 16
   const eng = engagePairs(w), engOf = new Array(n).fill(-1);
   for (const [a, b] of eng) { engOf[a] = b; engOf[b] = a; }
   for (let i = 0; i < n; i++) { const f = w.f[i]; f.heldBy = engOf[i] >= 0 && !!w.f[engOf[i]].grab; f.tNow = w.t; f.injOff = !!(w.rules && w.rules.injury === false); }
@@ -4005,6 +4088,7 @@ function stepMany(w, inputs, dt) {
     limitSword(f, dt); f.seg = bladeWorld(f);
   }
   for (const [a, b] of eng) { const v = pairView(w, a, b); viaPair(w, v, () => { cqAfter(v, [inp0[a], inp0[b]], dt); b11After(v, dt); }); }
+  hurtStep(w, dt);   // bench 16
   // A sword on the ground outside close quarters still falls and can be picked up.
   for (let i = 0; i < n; i++) if (engOf[i] < 0 && (w.f[i].noSword || w.f[i].down)) { const v = pairView(w, i, foeOf(w, i)); viaPair(w, v, () => { if (w.f[i].noSword) noSwordStep({ f: [w.f[i]] }, dt); }); }
   // The blades and the bodies, between every two (one's own side too).
@@ -4033,14 +4117,28 @@ function stepMany(w, inputs, dt) {
     for (let i = 0; i < n; i++) if (w.f[i].disabled && !w.f[i].slain) manyFall(w, i);
     const gone = (s) => w.f.every((f, i) => M.sides[i] !== s || f.decisiveAt !== null);
     const last = (s) => Math.max(...w.f.filter((f, i) => M.sides[i] === s).map((f) => f.decisiveAt));
-    const g0 = gone(0), g1 = gone(1);
+    const nS = M.counts ? M.counts.length : 2;
+    if (nS > 2) {   // bench 16: everyone for themselves: the last side standing wins; none standing, ai-uchi
+      const left = []; for (let s = 0; s < nS; s++) if (!gone(s)) left.push(s);
+      if (left.length <= 1) {
+        const out = []; for (let s = 0; s < nS; s++) if (gone(s)) out.push(last(s));
+        const when = Math.max(...out);
+        if (w.t - when >= P.roundEnd) {
+          let result, winSide = left.length ? left[0] : -1;
+          if (winSide < 0) { const lastT = Math.max(...out), near = out.filter((x) => lastT - x <= P.decisiveWindow).length; if (near > 1) { result = "ai-uchi"; w.draws++; } else { winSide = M.sides[w.f.findIndex((f) => f.decisiveAt === lastT)]; } }
+          if (winSide >= 0) { w.score[winSide] = (w.score[winSide] || 0) + 1; result = winSide === M.sides[0] ? "A" : "B"; }
+          w.round = { state: "over", n: w.round.n, result, resetAt: w.t + P.resetDelay, winSide };
+        }
+      }
+    }
+    const g0 = nS > 2 ? false : gone(0), g1 = nS > 2 ? false : gone(1);
     if (g0 || g1) {
       const when = Math.min(g0 ? last(0) : 1e9, g1 ? last(1) : 1e9);
       if (w.t - when >= P.roundEnd) {
         let result;
         if (g0 && g1 && Math.abs(last(0) - last(1)) <= P.decisiveWindow) { result = "ai-uchi"; w.draws++; }
         else { const win = g1 && (!g0 || last(1) < last(0)) ? 0 : 1; w.score[win]++; result = win === 0 ? "A" : "B"; }
-        w.round = { state: "over", n: w.round.n, result, resetAt: w.t + P.resetDelay };
+        w.round = { state: "over", n: w.round.n, result, resetAt: w.t + P.resetDelay, winSide: result === "A" ? 0 : result === "B" ? 1 : -1 };
       }
     }
   }
@@ -4253,6 +4351,99 @@ function aiStuck(w, i) {
   if (w.many && sep >= P.stuck.kickMin && !st.kicked) out.kickF = w.t - st.t0 > 0.3;   // several: kick them off, there's no time to draw it
   return out;
 }
+// ---------------------------------------------------------------- bench 16: close strikes by the body they land on
+// Nathan (12 December), after playing 15.4: the knees and especially the elbows "feel like they dont do much or
+// provide much strategic value"; neither the reward nor the punishment is of consequence. What he asked for:
+//  - an unhurt body takes the close strikes and body checks much more easily (weaker, hard to break its posture, no
+//    falls), so a fight begins with the swords;
+//  - a hurt body takes them worse, by where it is hurt: a knee in the belly folds a hurt torso deeper and stuns it
+//    longer; a knee to the thigh of a hurt leg breaks the posture and the balance; an elbow on a hurt head (or neck)
+//    stuns longer and snaps it further; the trailing elbow more than the lead one, in both;
+//  - a broken posture is an opening: the next hit (an elbow, above all the one-armed trailing one; a body check; a
+//    front kick at its full length) puts them down, hard to get up from, and the fall goes the way the blow drove
+//    them: for the elbow, round the way it travelled (the twist it puts into the body).
+//
+// How it is done:
+//  - hurtK(o, part) is how much of a strike's effect a body takes there: P.hurt.fresh unhurt; each wound to the
+//    parts that strike works on adds (shallow, deep; a blunt bruise from an earlier elbow or hilt adds a little), up
+//    to P.hurt.max. The strikes multiply their stun (dazed, flinch), their give (the jolt's size and length), their
+//    push and their kuzushi by it. With the hurt-limbs rule off, every body takes 1 (bench 15.4's strength).
+//  - A strike landing with effect E = its power x hurtK of at least P.hurt.posture.need breaks the posture (o.posture,
+//    for P.hurt.posture.dur): the body leans with the blow, the guard sags.
+//  - While the posture is broken, a hit whose power x (hurtK + P.hurt.brokenBonus) reaches P.hurt.fall.need puts
+//    them down (hardFall): the down lasts P.hurt.fall.downMul longer, no roll for a while, and the fall goes the way
+//    the hit drove them; the elbow's twists the body round with it (down.spin).
+//
+// A deliberately simple helper: the body's "hurt" is a sum of its wounds by region, not a model of tissue.
+P.hurt = {
+  fresh: 0.45, shallow: 0.35, deep: 0.85, blunt: 0.15, max: 2.0,
+  parts: { belly: ["torso"], head: ["head", "neck"], body: ["torso", "leg"], leg: ["leg"] },
+  posture: { need: 0.9, dur: 1.0, lean: 0.5, sword: [0, -0.35] },
+  brokenBonus: 0.45,
+  fall: { need: 0.6, downMul: 1.7, noRoll: 0.9, spin: 1.2 },
+  // The roundhouse turns the whole body (Nathan: "more full body commitment (ie. torso motion too)"): the chest turns
+  // with the hips (carry, of the hips' turn) and the sword goes round with it; while it is in the air the hands can't
+  // cut, thrust, receive or change kamae, and the feet can't step (rhInput).
+  rhCarry: 0.7, rhLean: 0.45,
+  headUp: 1.51   // a standing head's height (m): an elbow dips onto a head lower than this
+};
+function hurtK(o, part, side) {
+  if (!o || o.injOff) return 1;
+  const H = P.hurt, regs = H.parts[part] || [part];
+  let k = H.fresh;
+  for (const wd of o.wounds || []) {
+    if (regs.indexOf(wd.region) < 0) continue;
+    if (side !== undefined && wd.region === "leg" && ((wd.at ? wd.at[0] : 0) < 0 ? 0 : 1) !== side) continue;
+    k += wd.blunt ? H.blunt : wd.grade === "deep" || wd.grade === "decisive" ? H.deep : wd.grade === "shallow" ? H.shallow : 0.1;
+  }
+  return Math.min(H.max, k);
+}
+const postureBroken = (o, t) => !!(o && o.posture && t < o.posture.until);
+// A strike of effect e (power x hurtK) landed, driving the body along dir (world [x, z]): the posture breaks if it
+// was enough. Returns true if it broke.
+function breakPosture(w, j, e, dir, why) {
+  const o = w.f[j], H = P.hurt.posture;
+  if (o.down || o.disabled || e < H.need) return false;
+  const dl = Math.hypot(dir[0], dir[1]) || 1;
+  o.posture = { t0: w.t, until: w.t + H.dur * Math.min(1.5, e / H.need), dir: [dir[0] / dl, dir[1] / dl], why };
+  addKuzushi(o, 0.15, o.posture.dir);
+  const ns = [o.s[0] + H.sword[0], o.s[1] + H.sword[1]], nl = Math.hypot(ns[0], ns[1]);   // the guard sags
+  o.s = nl > 1 ? [ns[0] / nl, ns[1] / nl] : ns;
+  cqEvent(w, "posture-broken", j, { why, e: +e.toFixed(2) });
+  return true;
+}
+// A hit of power pow on someone whose posture is broken: down, hard, the way it drove them. hk: hurtK where it landed.
+// spin: the body's turn as it goes (rad, + to its left), for the elbow's twist. Returns true if they went down.
+function hardFall(w, j, pow, hk, dir, why, spin) {
+  const o = w.f[j], F = P.hurt.fall;
+  if (!postureBroken(o, w.t) || o.down || o.disabled) return false;
+  if (pow * (hk + P.hurt.brokenBonus) < F.need) return false;
+  const dl = Math.hypot(dir[0], dir[1]) || 1, d = [dir[0] / dl, dir[1] / dl];
+  // The foot it goes over: the one furthest along the fall.
+  const along = (ft) => (ft.p[0] - o.p[0]) * d[0] + (ft.p[1] - o.p[1]) * d[1], pf = along(o.feet[0]) > along(o.feet[1]) ? o.feet[0] : o.feet[1];
+  o.posture = null;
+  setDown(w, j, why, null, { dir: d, pivot: pf.p.slice() });
+  if (o.down) {
+    o.down.until = o.down.t + P.cq.down.dur * F.downMul; o.down.hard = true; o.down.noRollUntil = w.t + F.noRoll;
+    if (spin) o.down.spin = spin;
+    cqEvent(w, "hard-fall", j, { why, dir: d.slice() });
+  }
+  return true;
+}
+// Each step: a broken posture shows (the body leaning the way it was driven) and passes; a hard fall's twist turns
+// the body as it goes over.
+function hurtStep(w, dt) {
+  for (const o of w.f) {
+    if (o.posture && w.t >= o.posture.until) o.posture = null;
+    if (o.down && o.down.spin && w.t - o.down.t < P.cq.fall.dur) o.yaw = wrap(o.yaw + o.down.spin * dt / P.cq.fall.dur);
+  }
+}
+// The roundhouse takes the whole body: while it is in the air, nothing else (see P.hurt.rhCarry).
+function rhInput(f, x) {
+  if (!f.kick || f.kick.kind !== "roundhouse" || f.down) return x;
+  return Object.assign({}, x, { move: [0, 0], sword: f.s.slice(), commit: 0, thrust: false, receive: false, tame: false, close: false, cross: false,
+    kickF: false, kickR: false, switchLead: false, low: false });
+}
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -4417,7 +4608,7 @@ function aiDecide(w, i, mode, L) {
     const recovering = o.recover && o.recover.t + o.recover.dur - t > 0.15 && !oc;
     const offLine = onCentre(w, 1 - i) > 25 && !oc, unbalanced = o.kuzushi > 0.35, dazed = o.dazed && o.dazed > t;
     // Bench 15.4: a close strike thrown from too far, missed: step in and cut while they come back from it.
-    const whiffed = o.cq && o.cq.missT !== undefined && t - o.cq.missT >= L.react && t - o.cq.missT < 0.4;   // (their sword coming back to kamae reads as a stroke: not one)
+    const whiffed = !!(w.rules && w.rules.punish) && o.cq && o.cq.missT !== undefined && t - o.cq.missT >= L.react && t - o.cq.missT < 0.4;   // (bench 16: experimental, rules.punish)   // (their sword coming back to kamae reads as a stroke: not one)
     if (whiffed && d >= P.close.hikiRange && d < 2.3 && ai.missSeen !== o.cq.missT) { ai.missSeen = o.cq.missT; if (rand(w) < L.openings) { to("strike", { plan: "smallmen", hard: true }); return out; } }
     if (dazed && d < 2.2 && ai.dazeSeen !== o.dazed) { ai.dazeSeen = o.dazed; if (rand(w) < 0.3 + 0.7 * L.openings) { to("strike", { plan: "smallmen", hard: true }); return out; } }   // bench 14.1: rung by the hilt: cut now
     if ((recovering || offLine || unbalanced) && d < 2.2 && rand(w) < L.openings * 0.25) {
@@ -4636,7 +4827,10 @@ function aiClose(w, i, out, ai, d, t, L) {
   // cut, stepping back as it is that close (hiki-waza). An elbow or knee winding up at chest range, read in time, is
   // answered the same way, before it lands.
   const ownCut = (f.cut && f.cut.kind === "cut" && !f.cut.done) || ai.phase === "strike" || ai.phase === "follow";   // already cutting: let it land
-  if (!ownCut && !(ai.cqPlan && ai.cqPlan.kind === "hiki" && ai.cqPlan.until > t) && d < P.close.hikiRange + 0.6 && !o.down && !f.noSword) {
+  // Bench 16: experimental (rules.punish, off by default; Nathan parked it, 12 December: "a waste of credits for now.
+  // keep it in mind though").
+  const punishOn = !!(w.rules && w.rules.punish);
+  if (punishOn && !ownCut && !(ai.cqPlan && ai.cqPlan.kind === "hiki" && ai.cqPlan.until > t) && d < P.close.hikiRange + 0.6 && !o.down && !f.noSword) {
     const missed = d < P.close.hikiRange && o.cq && o.cq.missT !== undefined && t - o.cq.missT < 0.35 && t - o.cq.missT >= L.react * 0.6;   // (further out: a straight cut, aiDecide)
     const winding = d < 1.0 && ((o.elbow && !o.elbow.hit && o.elbow.t < o.elbow.v.from) || (o.kick && o.kick.kind === "knee" && !o.kick.hit && o.kick.t < o.kick.chamber));
     const key = missed ? "m" + o.cq.missT : winding ? "w" + (o.elbow ? o.cq.elbowT : o.cq.footT) : null;
@@ -4748,7 +4942,17 @@ function aiClose(w, i, out, ai, d, t, L) {
   }
   if (w.bind) { out.move = [0, 0.4]; out.sword = [0, 0]; return true; }   // hold the bind until the next move
   // Bench 15.4: their close strike just missed: hold for the punish above (a moment to see it), not a move of my own.
-  if (Lv0.openings > 0 && d < P.close.hikiRange && o.cq && o.cq.missT !== undefined && t - o.cq.missT < Lv0.react) { out.sword = [0, 0]; return true; }
+  if (punishOn && Lv0.openings > 0 && d < P.close.hikiRange && o.cq && o.cq.missT !== undefined && t - o.cq.missT < Lv0.react) { out.sword = [0, 0]; return true; }
+  // Bench 16: a broken posture is the opening the close strikes make: finish it (an elbow up close, else a body check),
+  // once, after the level's reaction time.
+  if (o.posture && t < o.posture.until && !o.down && Lv0.fit > 0.3 && ai.postSeen !== o.posture.t0 && t - o.posture.t0 >= Lv0.react && d < 1.25 && ai.phase !== "strike" && ai.phase !== "follow") {
+    ai.postSeen = o.posture.t0;
+    if (rand(w) < Lv0.openings + 0.3) {
+      const kind = d < P.cq.elbow.range + 0.1 ? "elbow" : "tai";
+      ai.cqPlan = { kind, t0: t, side: rand(w) < 0.5 ? 1 : -1, kneeSide: tapsOn(w) ? aiKneeSide(w, i) : 0, until: t + (kind === "elbow" ? (tapsOn(w) ? 0.75 : 0.5) : 0.4) };
+      ai.cqNext = ai.cqPlan.until + 0.6; return true;
+    }
+  }
   if (d < 1.15 && !w.bind && ai.phase !== "strike" && ai.phase !== "follow" && (!ai.cqNext || t > ai.cqNext)) {
     // Bench 14.1: the roundhouse from its range; a fighter who reads distance keeps it out of the jam.
     const r = rand(w), far = d > 0.98 || Lv0.fit < 0.4, theirLeg = Lv0.craft ? Math.max(limbHurt(o, "leg", 0), limbHurt(o, "leg", 1)) : 0;
@@ -4757,6 +4961,14 @@ function aiClose(w, i, out, ai, d, t, L) {
     // Bench 15: grips off: the knee or elbow when that close, else the body check (a stamp into them).
     if (kind === "grab" && !grappleOn(w)) kind = d < P.cq.elbow.range ? (rand(w) < 0.5 ? "elbow" : "knee") : d < P.cq.knee.range ? "knee" : "tai";
     if (Lv0.fit > 0.4 && rand(w) < 0.3 * Lv0.fit) kind = "hiki";   // bench 15.4: the sword, drawn back as it cuts
+    // Bench 16: the close strikes do little to an unhurt body, much to a hurt one: a fighter who reads it goes for
+    // the hurt part (the knee for a cut belly or leg, the elbow for a cut head) and, against an unhurt one, the sword.
+    if (Lv0.craft && kind !== "grab" && kind !== "hiki") {
+      const hb = hurtK(o, "belly"), hh = hurtK(o, "head"), hl = Math.max(hurtK(o, "leg", 0), hurtK(o, "leg", 1)), hmax = Math.max(hb, hh, hl);
+      if (hmax < P.hurt.fresh + 0.1 && rand(w) < 0.6) kind = rand(w) < 0.6 ? "hiki" : "out";
+      else if (hh >= 1.1 && d < P.cq.elbow.range) kind = "elbow";
+      else if ((hb >= 1.1 || hl >= 1.1) && d < P.cq.knee.range) kind = "knee";
+    }
     ai.cqPlan = { kind, cut: d < P.close.hikiFrom ? "do" : "men", t0: t, side: rand(w) < 0.5 ? 1 : -1, kneeSide: tapsOn(w) ? aiKneeSide(w, i) : 0, until: t + (kind === "grab" ? 1.6 : kind === "knee" || kind === "elbow" ? (tapsOn(w) ? 0.75 : 0.5) : kind === "hiki" ? 0.55 : 0.4) };
     ai.cqNext = ai.cqPlan.until + 0.8 + rand(w);
     return true;
@@ -4765,6 +4977,27 @@ function aiClose(w, i, out, ai, d, t, L) {
 }
 // === SIM CORE END ===
 // ---------------------------------------------------------------- renderer (WebGL2, no libraries)
+// Bench 16: every fighter its own colours. Your side wears the cool ones (indigo, then pine green, then slate), the
+// other side the warm ones (madder red, then rust, then plum); everyone for themselves, each the next in turn. The
+// injury panel uses the same colours (its swatches).
+const OUTFITS = {
+  cool: [{ kimono: [0.16, 0.22, 0.36], hakama: [0.10, 0.11, 0.15], obi: [0.55, 0.50, 0.42], name: "indigo" },
+    { kimono: [0.12, 0.30, 0.22], hakama: [0.09, 0.12, 0.10], obi: [0.62, 0.58, 0.46], name: "pine" },
+    { kimono: [0.30, 0.34, 0.40], hakama: [0.13, 0.13, 0.16], obi: [0.40, 0.18, 0.14], name: "slate" }],
+  warm: [{ kimono: [0.42, 0.14, 0.10], hakama: [0.20, 0.17, 0.14], obi: [0.15, 0.13, 0.12], name: "madder" },
+    { kimono: [0.52, 0.32, 0.10], hakama: [0.18, 0.13, 0.09], obi: [0.20, 0.24, 0.30], name: "rust" },
+    { kimono: [0.30, 0.12, 0.26], hakama: [0.14, 0.10, 0.14], obi: [0.62, 0.56, 0.40], name: "plum" }]
+};
+function outfitFor(world, i) {
+  const m = world.many;
+  if (!m) return i === 0 ? OUTFITS.cool[0] : OUTFITS.warm[0];
+  const sides = m.sides, ffa = new Set(sides).size === sides.length && sides.length > 2;
+  if (ffa) return [OUTFITS.cool[0], OUTFITS.warm[0], OUTFITS.cool[1], OUTFITS.warm[1], OUTFITS.cool[2], OUTFITS.warm[2]][i % 6];
+  let rank = 0; for (let k = 0; k < i; k++) if (sides[k] === sides[i]) rank++;
+  const fam = sides[i] === sides[0] ? OUTFITS.cool : OUTFITS.warm;
+  return fam[rank % fam.length];
+}
+const outfitCss = (o, k) => "rgb(" + o.kimono.map((x) => Math.round(Math.min(1, x * (k || 1.9)) * 255)).join(",") + ")";
 const R3 = (() => {
   // ---- matrices (column-major)
   const M = {
@@ -5047,10 +5280,6 @@ const R3 = (() => {
     tasuki: { c: [0.85, 0.83, 0.78], s: 0.03, sh: 8, pat: 6 },
     under: { c: [0.86, 0.84, 0.80], s: 0.03, sh: 8, pat: 6 }
   };
-  const OUTFIT = [
-    { kimono: [0.16, 0.22, 0.36], hakama: [0.10, 0.11, 0.15], obi: [0.55, 0.50, 0.42] },   // A: indigo and charcoal
-    { kimono: [0.42, 0.14, 0.10], hakama: [0.20, 0.17, 0.14], obi: [0.15, 0.13, 0.12] }     // B: madder red and brown
-  ];
   const cloth = (c, pat) => ({ c, s: 0.04, sh: 10, pat: pat || 6 });
 
   // ---- meshes (built once)
@@ -5108,8 +5337,8 @@ const R3 = (() => {
     const d = V.sub(b, a), len = V.len(d);
     put(meshName, alignY(d, hint), a, mat, stretch ? [1, len / stretch, 1] : null);
   }
-  function fighterDraws(f, i, ps) {
-    const B = P.body, S = P.sword, out = OUTFIT[i], dim = f.disabled ? 0.55 : 1;
+  function fighterDraws(f, i, ps, out) {
+    const B = P.body, S = P.sword, dim = f.disabled ? 0.55 : 1;
     const kim = cloth(out.kimono.map((x) => x * dim)), hak = cloth(out.hakama.map((x) => x * dim), 2), obi = cloth(out.obi);
     const fwd = Q.rot(ps.qPelvis, [0, 0, -1]);
     // Torso, collar, obi, hakama.
@@ -5218,7 +5447,7 @@ const R3 = (() => {
     put("ground", Q.id(), [0, 0, 0], MAT.ground);
     const poses = world.f.map((f) => pose(f));
     placed = 0;
-    world.f.forEach((f, i) => { const from = draws.length; fighterDraws(f, world.many ? world.many.sides[i] : i, poses[i]); try { placePieces(opts.fx, i, poses[i], from); } catch (e) { /* presentation only */ } });
+    world.f.forEach((f, i) => { const from = draws.length; fighterDraws(f, i, poses[i], outfitFor(world, i)); try { placePieces(opts.fx, i, poses[i], from); } catch (e) { /* presentation only */ } });
     if (pieceRel.size > 40 || (opts.fx && opts.fx.piecesNow && !opts.fx.piecesNow().length)) pieceRel.clear();
     for (const sp of opts.sparks || []) {
       const u = sp.age / sp.life;
@@ -5701,7 +5930,7 @@ const NET = {
   maxBytes: 3900,    // presence is capped at 4 KiB of JSON
   stale: 1000,       // ms: a guest's pad older than this is let go (the fighter stands)
 };
-const BITS = ["thrust", "receive", "tame", "switchLead", "close", "low", "katate", "cross", "kickF", "kickR"];
+const BITS = ["thrust", "receive", "tame", "switchLead", "close", "low", "katate", "cross", "kickF", "kickR", "focusNext", "focusPrev"];   // bench 16: the D-pad's turn in a fight of several, online
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const r3a = (a) => a.map(r3);
 
@@ -5829,7 +6058,8 @@ function netSnapshot(w, seq, epoch, evs, ack) {
   const r = w.round;
   return { v: NET.v, bv: typeof BENCH_V === "string" ? BENCH_V : "", k: seq, ep: epoch, t: r3(w.t), ack: ack === undefined ? null : ack,
     r: { n: r.n, state: r.state, result: r.result || null }, sc: w.score.slice(), dr: w.draws || 0, bind: !!w.bind, bb: netSlideOut(w),
-    f: w.f.map((f) => Object.assign({ P: netPoseFlat(pose(f)) }, netHud(f))), ev: evs || [] };   // flat: presence nests at most 8 deep
+    f: w.f.map((f) => Object.assign({ P: netPoseFlat(pose(f)) }, netHud(f))), ev: evs || [],   // flat: presence nests at most 8 deep
+    m: w.many ? { sd: w.many.sides.slice(), fo: w.many.focus.slice(), ws: r.winSide === undefined ? null : r.winSide } : null };   // bench 16: a fight of several (online lobbies)
 }
 // Bench 11.8: blades sliding on each other (where, which way, how fast, how far along), for the guest's sparks and sound.
 function netSlideOut(w) {
@@ -5858,6 +6088,36 @@ function netApply(w, A, B, u, swap) {
     if (fa) { f.p = [0, 1].map((n) => fa.p[n] + (fb.p[n] - fa.p[n]) * u); let dy = fb.yaw - fa.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); f.yaw = fa.yaw + dy * u; }
     f.netPose = netPoseFrom(netLerpFlat(fa && fa.P, fb.P, u));
   }
+}
+// Bench 16: a fight of several drawn into a guest's world. perm[k]: the host's fighter shown as local fighter k (the
+// guest's own first, when they have a seat). Sides are renumbered so the guest's own side is 0 (the page reads side 0
+// as yours: colours, labels, score); the score with them.
+function netApplyMany(w, A, B, u, perm) {
+  const n = B.f.length, inv = []; perm.forEach((h, k) => (inv[h] = k));
+  const hs = B.m.sd, mine = hs[perm[0]], nS = Math.max(...hs) + 1, smap = [];
+  for (let s = 0, k = 1; s < nS; s++) smap[s] = s === mine ? 0 : k++;
+  w.t = A ? A.t + (B.t - A.t) * u : B.t;
+  w.round = { n: B.r.n, state: B.r.state };
+  const ws = B.m.ws;
+  if (B.r.result) w.round.result = B.r.result === "ai-uchi" ? "ai-uchi" : ws === null || ws === undefined ? B.r.result : ws === mine ? "A" : "B";
+  w.score = []; for (let s = 0; s < nS; s++) w.score[smap[s]] = B.sc[s] || 0;
+  w.draws = B.dr; w.bind = B.bind; w.netSlide = null;
+  w.many.sides = perm.map((h) => smap[hs[h]]); w.many.focus = perm.map((h) => (B.m.fo[h] >= 0 && inv[B.m.fo[h]] !== undefined ? inv[B.m.fo[h]] : -1));
+  w.many.counts = []; for (const sd of w.many.sides) w.many.counts[sd] = (w.many.counts[sd] || 0) + 1;
+  for (let k = 0; k < n; k++) {
+    const h = perm[k], f = w.f[k], fb = B.f[h], fa = A && A.f[h];
+    const { P: _, ...hh } = fb; netHudInto(f, hh);
+    if (fa) { f.p = [0, 1].map((q) => fa.p[q] + (fb.p[q] - fa.p[q]) * u); let dy = fb.yaw - fa.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); f.yaw = fa.yaw + dy * u; }
+    f.netPose = netPoseFrom(netLerpFlat(fa && fa.P, fb.P, u));
+    f.slain = !!fb.disabled;
+  }
+  return inv;
+}
+// An event of a fight of several, its fighters named as the guest's page numbers them (inv: host index to local).
+function netMapEvent(e, inv) {
+  const o = Object.assign({}, e);
+  for (const k of ["by", "on", "recvBy", "winner"]) if (typeof o[k] === "number" && inv[o[k]] !== undefined) o[k] = inv[o[k]];
+  return o;
 }
 // A guest's pad sample: [time ms, move x, y, sword x, y, commit, grip, buttons].
 function netInputOut(t, a) {
@@ -5912,7 +6172,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "15.4";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "16";   // this bench, sent with each online snapshot so a guest on another bench is told
 function fightLogParse(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -6009,15 +6269,35 @@ function fightLogSummary(rows) {
     ["forearm", 1, '<rect x="43" y="45" width="5" height="18" rx="2.5"/>'], ["forearm", -1, '<rect x="12" y="45" width="5" height="18" rx="2.5"/>'],
     ["leg", 1, '<rect x="31" y="59" width="9" height="40" rx="4"/>'], ["leg", -1, '<rect x="20" y="59" width="9" height="40" rx="4"/>']];
   let bodyKey = "";
-  function outline(f, label) {
+  // Bench 16: each outline is drawn as that fighter is seen on screen. You (and your allies) from behind, so your right
+  // is on the right; those you face from the front, so their right is on the left. Before, both were drawn from behind:
+  // a cut to their right arm lit up the arm on the side where their left arm was seen (the left/right swap Nathan saw).
+  // A small R marks each body's right. In a fight of several every fighter has one, in their colours (outfitFor).
+  function outline(f, front, sz) {
     const worst = (region, side) => { let g = 0; for (const wd of f.wounds) { if (wd.region !== region) continue; if (side && Math.sign(wd.at[0] || 1) !== side) continue; g = Math.max(g, wd.grade === "deep" ? 2 : 1); } return g; };
     const parts = WOUND_PARTS.map(([r, sd, shape]) => { const g = worst(r, sd); return shape.replace("/>", ` fill="${g === 2 ? "#d0402c" : g === 1 ? "#e3a23a" : "rgba(255,255,255,0.13)"}" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>`); });
-    return `<svg width="60" height="104" viewBox="0 0 60 104">${parts.join("")}</svg>`;
+    const k = sz || 1, rx = front ? 6 : 54;
+    return `<svg width="${Math.round(60 * k)}" height="${Math.round(104 * k)}" viewBox="0 0 60 104"><g${front ? ' transform="translate(60,0) scale(-1,1)"' : ""}>${parts.join("")}</g><text x="${rx}" y="102" font-size="9" fill="rgba(239,231,218,0.6)" text-anchor="middle">R</text></svg>`;
+  }
+  function bodyLabel(i) {
+    const nm = seatName(i); if (nm && i > 0) return esc(nm);   // bench 16: online, by name
+    if (!world.many) return i === 0 ? "you" : "them";
+    const m = world.many, mine = m.sides[i] === m.sides[0];
+    if (i === 0) return "you";
+    let n = 0; for (let k = 1; k <= i; k++) if ((m.sides[k] === m.sides[0]) === mine) n++;
+    const many = world.f.filter((_, k) => k > 0 && (m.sides[k] === m.sides[0]) === mine).length;
+    return (mine ? "ally" : "them") + (many > 1 ? " " + n : "");
   }
   function drawBodies() {
-    const key = world.f.map((f) => f.wounds.length + ":" + f.wounds.map((w) => w.grade[0]).join("")).join("|") + world.round.n;
+    const focus = world.many ? world.many.focus[0] : 1;
+    const key = world.f.map((f) => f.wounds.length + ":" + f.wounds.map((w) => w.grade[0]).join("") + (f.slain ? "x" : "")).join("|") + world.round.n + "/" + focus + "/" + world.f.length;
     if (key === bodyKey) return; bodyKey = key;
-    bodyPanel.innerHTML = `<div style="display:flex"><div>${outline(world.f[0])}<div>you</div></div><div>${outline(duelWorld().f[1])}<div>them</div></div></div>`;
+    const n = world.f.length, sz = n <= 2 ? 0.8 : n === 3 ? 0.68 : 0.58;
+    const order = world.f.map((_, i) => i).sort((a, b) => (a === 0 ? -1 : b === 0 ? 1 : 0) || ((world.many && world.many.sides[a] === world.many.sides[0] ? 0 : 1) - (world.many && world.many.sides[b] === world.many.sides[0] ? 0 : 1)) || a - b);
+    bodyPanel.innerHTML = `<div class="bp-h">injuries</div><div style="display:flex;align-items:flex-end">` + order.map((i) => {
+      const f = world.f[i], front = world.many ? world.many.sides[i] !== world.many.sides[0] : i !== 0, col = outfitCss(outfitFor(world, i));
+      return `<div class="bp${i === focus && i !== 0 ? " bp-f" : ""}${f.slain ? " bp-x" : ""}">${outline(f, front, sz)}<div><span class="sw" style="background:${col}"></span>${bodyLabel(i)}</div></div>`;
+    }).join("") + `</div>`;
   }
   const WAZA_EN = { "de-ashi-harai": "De-ashi-harai (the foot taking weight, swept)", "ko-uchi-gari": "Ko-uchi-gari (inside reap, to the heel)", "o-soto-gari": "O-soto-gari (outside reap)", "sasae-tsurikomi-ashi": "Sasae-tsurikomi-ashi (ankle blocked, drawn over)" };
   function drawPrompt() {
@@ -6148,7 +6428,9 @@ function fightLogSummary(rows) {
     else if (cam.pos && V.dot(V.sub(cam.pos, mid), right) * CINE.side < -0.5) CINE.side = -CINE.side;   // they changed places: stay on this side
     CINE.k += (want - CINE.k) * Math.min(1, dt / 0.9);
     const k = smooth(0, 1, CINE.k), swY = clamp(0.5 * (ps[0].sword.tsuba[1] + ps[1].sword.tsuba[1]), 0.95, 1.6);
-    return { pos: at(V.madd(mid, right, CINE.side * lerp(4.6 + 0.45 * d, 3.0, k)), lerp(1.2, 1.2, k)), look: at(mid, lerp(1.05, swY, 0.45 * k)) };
+    if (CINE.cut) { CINE.tiltRt = null; CINE.tiltUp = 0; }
+    const tl = sideTilt(CINE, V.scale(right, CINE.side), V.scale(right, CINE.side));   // bench 16: the slow follow and the rise (kcView)
+    return { pos: at(V.madd(mid, tl.rt, lerp(4.6 + 0.45 * d, 3.0, k)), 1.2 + tl.up), look: at(mid, lerp(1.05, swY, 0.45 * k)) };
   }
   function camTarget() {
     // Bench 15.1: against several, the camera frames you and the one you face (it swings with the D-pad, and moves on
@@ -6486,7 +6768,7 @@ function fightLogSummary(rows) {
   function logBegin() {
     const online = net.role === "host";
     LOG.world = world; LOG.lastEv = world.nEvents; LOG.sampT = world.t; LOG.bindT = -1; LOG.awkT = world.t;
-    LOG.cur = { v: FIGHT_LOG_V, b: "15.4", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
+    LOG.cur = { v: FIGHT_LOG_V, b: "16", d: new Date().toISOString().slice(0, 16), m: online ? "online" : "ai", o: online ? "online player" : `${ui.level}, ${MODES[ui.mode]}`, me: 0,
       id: (online ? net.code : "solo") + "-" + net.epoch + "-" + world.round.n + "-" + Date.now().toString(36),
       n: world.round.n, t0: world.t, dur: 0, res: null, k: [{}, {}], h: [[0, 0], [0, 0]], f: [[0, 0], [0, 0]], c: [], bl: {}, q: [{}, {}], s: [{}, {}], w: [], z: [0, 0, 0], ce: [0, 0], g: [{}, {}], x: [], a: [[0, 0, 0, 0, 0, ""], [0, 0, 0, 0, 0, ""]] };
     LOG.hist = [[], []];
@@ -6534,30 +6816,31 @@ function fightLogSummary(rows) {
   const recJSON = (x) => JSON.stringify(x, (k, v) => (typeof v === "number" && !Number.isFinite(v) ? { $n: String(v) } : v));
   const recParse = (s) => JSON.parse(s, (k, v) => (v && typeof v === "object" && !Array.isArray(v) && "$n" in v && Object.keys(v).length === 1 ? Number(v.$n) : v));
   const q4 = (x) => Math.round((x || 0) * 1e4) / 1e4;
-  const BITS = ["thrust", "receive", "tame", "switchLead", "close", "low", "katate", "cross", "kickF", "kickR"];   // bench 15.1: the last three new
+  const BITS = ["thrust", "receive", "tame", "switchLead", "close", "low", "katate", "cross", "kickF", "kickR", "focusNext", "focusPrev"];   // bench 15.1: kickF, kickR new; bench 16: the D-pad's turn in a fight of several
   function canonInput(x) {   // what the fight sees, and what a replay stores: the same numbers
     return { move: [q4(x.move[0]), q4(x.move[1])], sword: [q4(x.sword[0]), q4(x.sword[1])], commit: q4(x.commit), grip: q4(x.grip),
       thrust: !!x.thrust, receive: !!x.receive, tame: !!x.tame, switchLead: !!x.switchLead, close: !!x.close, low: !!x.low, katate: !!x.katate,
-      cross: !!x.cross, kickF: !!x.kickF, kickR: !!x.kickR };
+      cross: !!x.cross, kickF: !!x.kickF, kickR: !!x.kickR, focusNext: !!x.focusNext, focusPrev: !!x.focusPrev };
   }
   const packInput = (x) => { let b = 0; BITS.forEach((k, i) => { if (x[k]) b |= 1 << i; }); return [x.move[0], x.move[1], x.sword[0], x.sword[1], x.commit, x.grip, b]; };
   const unpackInput = (a) => { const x = { move: [a[0], a[1]], sword: [a[2], a[3]], commit: a[4], grip: a[5] }; BITS.forEach((k, i) => (x[k] = !!(a[6] & (1 << i)))); return x; };
   function recStart() {
     if (net.role === "guest" || REC.play) { REC.cur = null; return; }
+    if (world.many) { applyRules(); REC.cur = { n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MANY_TEXT[ui.many] || "several", when: new Date().toISOString(), many: true }; return; }   // bench 16: fights of several are recorded too (before, their rounds were kept empty: a 0 s replay)
     const aiSide = !net.role && MODES[ui.mode] !== "pad2", aiSee = (AI_LEVELS[ui.level] || AI_LEVELS.skilled).react;
-    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, see: [P.facing.see, aiSide ? aiSee : P.facing.see] });   // bench 13.4: how late each side's facing answers   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
+    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, see: [P.facing.see, aiSide ? aiSee : P.facing.see] });   // bench 13.4: how late each side's facing answers   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
     REC.cur = { n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MODES[ui.mode], when: new Date().toISOString() };
   }
   function recStep(inputs) {   // before the step: inputs[] already canonical
     const c = REC.cur; if (!c) return;
-    const row = [packInput(inputs[0]), packInput(inputs[1]), world.rng], k = JSON.stringify(row);
-    if (k === c.last) c.runs[c.runs.length - 1][0]++; else { c.runs.push([1, row[0], row[1], row[2]]); c.last = k; }
+    const row = inputs.map(packInput).concat([world.rng]), k = JSON.stringify(row);   // bench 16: everyone's inputs (a duel's two, or a fight of several's), then the dice
+    if (k === c.last) c.runs[c.runs.length - 1][0]++; else { c.runs.push([1].concat(row)); c.last = k; }
     c.steps++;
   }
   function recResult() { const r = world.round; return r.state === "over" ? (r.result === "ai-uchi" ? "ai-uchi" : r.result === "A" ? "you" : "them") : "unfinished"; }
   function recFile(c) {
     return { format: "katana-duel-replay", bench: BENCH_V, round: c.n, when: c.when, result: c.result || recResult(), seconds: +(c.steps * P.dt).toFixed(2),
-      opponent: c.mode + (c.mode === "pad2" ? "" : " " + c.level), snap: c.snap, runs: c.runs };
+      opponent: c.mode + (c.mode === "pad2" ? "" : " " + c.level), snap: c.snap, runs: c.runs, many: c.many ? true : undefined };
   }
   function recIndex() { try { return JSON.parse(localStorage.getItem(REC.key) || "[]"); } catch (e) { return []; } }
   // Bench 13.31: a star keeps a round. Saving one (Triangle) stars it; any can be starred or unstarred in the Replays tab.
@@ -6651,7 +6934,7 @@ function fightLogSummary(rows) {
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
     world = recParse(file.snap); world.events = world.events || [];
     REC.play = { file, run: 0, inRun: 0, done: false }; REC.cur = null;
-    trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; lastEvents = world.nEvents; slowMo = hitStop = 0;
+    trails.length = 0; for (let k = 0; k < Math.max(2, world.f.length); k++) trails.push([]);   // bench 16: a trail for each fighter (fights of several) trace.length = marks.length = 0; lastEvents = world.nEvents; slowMo = hitStop = 0;
     FX.reset();
     if (ui.title) titleStart(); if (ui.menu) closeMenu();
     say(`Replay: round ${file.round}, ${file.seconds} s (Options or Esc for the menu; R ends it)`);
@@ -6662,7 +6945,7 @@ function fightLogSummary(rows) {
     if (VID.rec) { const r = VID.rec; VID.rec = null; try { r.stop(); } catch (e) {} vidCleanup(); }
     world = REC.liveWorld; REC.cur = REC.liveCur || null; lastEvents = REC.liveEvents !== undefined ? REC.liveEvents : world.nEvents;
     REC.liveWorld = REC.liveCur = null; REC.play = null;
-    trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; slowMo = hitStop = 0; acc = 0;
+    trails.length = 0; for (let k = 0; k < Math.max(2, world.f.length); k++) trails.push([]); trace.length = marks.length = 0; slowMo = hitStop = 0; acc = 0;
     FX.reset(); KC.prevState = world.round.state; KC.shownN = world.round.n; KC.buf.length = 0; KC.ev.length = 0;
     net.menuKey = null; say("Back to the fight");
     return true;
@@ -6670,8 +6953,9 @@ function fightLogSummary(rows) {
   function replayStep() {   // one step of the replay; false when it has ended
     const pl = REC.play, run = pl.file.runs[pl.run];
     if (!run) { if (!pl.done) { pl.done = true; pl.doneAt = performance.now(); if (!pl.video) say("End of the replay: Menu, Replays to watch it again; R to fight"); net.menuKey = null; } return false; }
-    world.rng = run[3];
-    step(world, [unpackInput(run[1]), unpackInput(run[2])], P.dt);
+    world.rng = run[run.length - 1];   // bench 16: [count, each fighter's input, dice]; a fight of several steps as one
+    const ins = run.slice(1, -1).map(unpackInput);
+    if (world.many) stepMany(world, ins, P.dt); else step(world, ins, P.dt);
     if (++pl.inRun >= run[0]) { pl.run++; pl.inRun = 0; }
     return true;
   }
@@ -6768,9 +7052,13 @@ function fightLogSummary(rows) {
     if (ui.swallow) { if (active(a)) a = IDLE; else ui.swallow = false; }
     if (active(a)) { ui.playT += dt || 0; if (ui.playT > 6 && !ui.hinted) { ui.hinted = true; hintEl.style.opacity = 0; } }
     let b;
-    if (net.role === "guest") b = IDLE;                                   // a guest's page never steps the fight
+    if (net.role === "guest" && !net.waitLocal) b = IDLE;                 // a guest's page never steps the fight (bench 16: unless it is fighting the computer while it waits)
     else if (net.role === "host" && net.player) b = netInputAt(net.guestIn, (dt || 1 / 60) * 1000, performance.now()) || IDLE;   // the friend's pad
     else b = REC.play ? IDLE : mode === "pad2" ? (ps[1] ? padInput(ps[1], 1) : IDLE) : dummyInput(world, 1, mode);   // bench 13: a replay plays its own
+    if (world.many && net.role === "host" && net.match && !REC.play) {   // bench 16: an online fight of several: the seats' pads, the computer in the empty ones
+      const ins = [a]; for (let k = 1; k < world.f.length; k++) { const pr = net.lob.seats[k]; ins.push(pr ? netInputAt(lobIns(pr), (dt || 1 / 60) * 1000, performance.now()) || IDLE : aiInputMany(world, k, "attack")); }
+      return { inputs: ins, pads: ps.length };
+    }
     if (world.many && !net.role && !REC.play) {   // bench 15: everyone but you is the computer
       const ins = [ui.autoYou ? aiInputMany(world, 0, mode) : a]; for (let k = 1; k < world.f.length; k++) ins.push(aiInputMany(world, k, mode));   // (autoYou: a test hook, the computer plays you; not in the menu)
       return { inputs: ins, pads: ps.length };
@@ -6784,7 +7072,7 @@ function fightLogSummary(rows) {
   // one you face (duelWorld: a pair view of the two).
   const MANY_SIDES = { "1v2": [1, 2], "1v3": [1, 3], "2v1": [2, 1] }, MANY_TEXT = { off: "off (a duel)", "1v2": "you against 2", "1v3": "you against 3", "2v1": "you and an ally against 1" };
   // The rules a fight of several runs by (a duel takes them as each round is recorded: recStart).
-  function applyRules() { world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks }); }
+  function applyRules() { world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish }); }
   function manyNow() { return !!MANY_SIDES[ui.many] && !net.role && MODES[ui.mode] === "attack"; }
   function duelWorld() { return world.many ? pairView(world, 0, foeOf(world, 0)) : world; }
   let lastMark = null, strokePeak = 0, lastStroke = null, lastStrokeEnd = null, slowMo = 0;
@@ -6974,7 +7262,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 15.4</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 16</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -6982,7 +7270,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 15.4</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 16</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -6993,7 +7281,7 @@ function fightLogSummary(rows) {
       strokeHtml(A) +
       `<div class="row"><span>Tame</span>${bar(A.tame)}<span>Balance</span>${bar(1 - A.kuzushi, "b")}</div>` +
       `<div class="row"><span>Wounds</span><span>${wounds(A)} <span class="dim">| them: ${wounds(B)}</span></span></div>` +
-      `<div class="row"><span>Score</span><b>You ${world.score[0]} : ${world.score[1]} Them</b>&nbsp;<span class="dim">ai-uchi ${world.draws}</span></div>` +
+      `<div class="row"><span>Score</span><b>You ${world.score[0]} : ${world.score.slice(1).reduce((a, b) => a + (b || 0), 0)} Them</b>&nbsp;<span class="dim">ai-uchi ${world.draws}</span></div>` +
       `<div class="sec">Last exchange</div><div>${ex}</div>${bl}` +
       `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]}${MODES[ui.mode] === "pad2" && info.pads < 2 ? ' <span class="warn">(no second pad)</span>' : ""} &middot; Options: menu &middot; ${ui.cam} camera${ui.slow ? " &middot; slow 0.25x" : ""}${ui.paused ? " &middot; paused" : ""}${ui.softRS[0] ? " &middot; soft right stick" : ""} &middot; sound ${SND.on ? (sndOk() ? "on" : "on, click or press a key to start") : "off"} &middot; ${info.pads ? info.pads + " pad" : "keyboard"}</div>`;
   }
@@ -7601,7 +7889,8 @@ function fightLogSummary(rows) {
     if (typeof x === "object") { const o = {}; for (const k of Object.keys(x).slice(0, 60)) if (k !== "__proto__" && k !== "constructor" && k !== "prototype") o[k] = netClean(x[k], d + 1); return o; }
     return null;
   }
-  const snapOk = (s) => s && s.v === NET.v && typeof s.t === "number" && typeof s.k === "number" && s.r && Array.isArray(s.sc) && s.sc.length === 2 && Array.isArray(s.f) && s.f.length === 2 &&
+  const snapOk = (s) => s && s.v === NET.v && typeof s.t === "number" && typeof s.k === "number" && s.r && Array.isArray(s.sc) && s.sc.length >= 2 && s.sc.length <= 4 && Array.isArray(s.f) && s.f.length >= 2 && s.f.length <= 4 &&
+    (s.f.length === 2 || (s.m && Array.isArray(s.m.sd) && s.m.sd.length === s.f.length && s.m.sd.every((x) => Number.isInteger(x) && x >= 0 && x < 4) && Array.isArray(s.m.fo) && s.m.fo.length === s.f.length && s.m.fo.every((x) => Number.isInteger(x) && x >= -1 && x < s.f.length))) &&   // bench 16: a fight of several
     s.f.every((f) => f && Array.isArray(f.P) && f.P.length === 95 && Array.isArray(f.p) && f.p.length === 2 && Array.isArray(f.s) && f.s.length === 2 && Array.isArray(f.vs) && f.vs.length === 2 && Array.isArray(f.wounds) && f.wounds.every((w) => w && typeof w === "object")) && Array.isArray(s.ev);
   const CODE_RE = /^[a-z0-9]{3,8}$/, CODE_ABC = "abcdefghjkmnpqrstuvwxyz23456789";
   const newCode = (n) => { let c = ""; for (let k = 0; k < n; k++) c += CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]; return c; };
@@ -7658,7 +7947,7 @@ function fightLogSummary(rows) {
     L.send = (msg) => {
       if (!L.rm) return;
       if (msg.t === "s") L.rm.presence({ role: "host", pl: msg.pl, s: msg.s, pz: msg.pz || 0 }).catch(() => {});
-      else if (msg.t === "i") L.rm.presence({ role: "guest", g: msg.g, rs: msg.rs, rp: msg.rp || 0 }).catch(() => {});
+      else if (msg.t === "i") L.rm.presence({ role: "guest", g: msg.g, rs: msg.rs, rp: msg.rp || 0, nm: msg.nm || "", wt: msg.wt || 0 }).catch(() => {});
     };
     L.recv = () => {
       const out = [];
@@ -7666,12 +7955,12 @@ function fightLogSummary(rows) {
         if (L.seen.get(p.peer) === p.presence) continue;
         L.seen.set(p.peer, p.presence);
         const pr = p.presence;
-        if (L.role === "host" && pr.role === "guest") out.push({ from: p.peer, msg: { t: "i", g: pr.g, rs: pr.rs, rp: pr.rp } });
+        if (L.role === "host" && pr.role === "guest") out.push({ from: p.peer, msg: { t: "i", g: pr.g, rs: pr.rs, rp: pr.rp, nm: pr.nm, wt: pr.wt } });
         if (L.role === "guest" && pr.role === "host") out.push({ from: p.peer, msg: { t: "s", s: pr.s, pl: pr.pl, pz: pr.pz } });
       }
       return out;
     };
-    L.busy = (b) => { if (L.role === "host" && b !== L.busySent) { L.busySent = b; room.presence({ kd: { open: net.code, busy: b } }).catch(() => {}); } };
+    L.busy = (b) => { if (L.role === "host" && b !== L.busySent) { L.busySent = b; room.presence({ kd: { open: net.code, busy: b, nm: myName(), f: net.fmt } }).catch(() => {}); } };
     L.ok = () => room.connected();
     L.leave = () => { if (L.rm) L.rm.leave().catch(() => {}); if (L.role === "host") room.presence({ kd: null }).catch(() => {}); L.rm = null; };
     return L;
@@ -7737,7 +8026,7 @@ function fightLogSummary(rows) {
   // in (the guest's own are put back on leaving, and never overwritten in storage). Sound, camera, the soft stick,
   // steel sound and volumes stay each person's own. The rules (hurt limbs, grappling) already ran on the host's
   // world; sending them keeps the guest's menu true to the fight. Slow motion, opponent and level are the host's sim.
-  const SHARED = [["trails", "tr"], ["killCam", "kc"], ["gmeter", "gm"], ["injury", "in"], ["grapple", "gr"], ["slow", "sl"], ["comboKicks", "ck"]];
+  const SHARED = [["trails", "tr"], ["killCam", "kc"], ["gmeter", "gm"], ["injury", "in"], ["grapple", "gr"], ["slow", "sl"], ["comboKicks", "ck"], ["punish", "pu"]];
   function hostCfg() { const o = {}; for (const [k, s] of SHARED) o[s] = ui[k] === false ? 0 : ui[k] ? 1 : 0; o.md = ui.mode; o.lv = LEVELS.indexOf(ui.level); return o; }
   function takeHostCfg(c) {
     if (!net.ownCfg) { net.ownCfg = {}; for (const [k] of SHARED) net.ownCfg[k] = ui[k]; net.ownCfg.mode = ui.mode; net.ownCfg.level = ui.level; }
@@ -7759,6 +8048,7 @@ function fightLogSummary(rows) {
     for (const { from, msg } of L.recv()) {
       if (!msg || typeof msg !== "object") continue;
       net.lastHeard.set(from, now);
+      if (msg.t === "i") { lobHeard(from, msg, now); if (net.fmt !== "1v1") continue; }   // bench 16: names, wishes, and in a fight of several each seat's pad
       if (msg.t === "i" && from === net.player) {
         netInputTake(net.guestIn, msg.g, now);
         net.guestRp = msg.rp ? now : 0;   // bench 14.2: the player is watching a replay
@@ -7770,8 +8060,11 @@ function fightLogSummary(rows) {
     if (net.player && guests.includes(net.player)) net.playerGoneT = null;
     else if (net.player && net.playerGoneT == null) net.playerGoneT = performance.now();
     if (net.player && !guests.includes(net.player) && performance.now() - net.playerGoneT > 400) { net.player = null; net.playerGoneT = null; net.guestIn = netInputPlayer(); net.guestRs = null; notice("The online player left", "the computer fights you until someone else joins", true); }
-    if (!net.player && guests.length) { net.player = guests[0]; net.guestIn = netInputPlayer(); net.guestRs = null; notice("A player joined your game", `game ${net.code}: they are your opponent`); }
-    const nw = Math.max(0, guests.length - (net.player && guests.includes(net.player) ? 1 : 0));
+    const wantsSeat = (g) => net.lob.want.get(g) !== "watch";
+    if (net.fmt === "1v1" && net.player && !wantsSeat(net.player)) { net.player = null; net.guestIn = netInputPlayer(); net.guestRs = null; }   // bench 16: they asked to watch
+    if (net.fmt === "1v1" && !net.player && guests.some(wantsSeat)) { net.player = guests.find(wantsSeat); net.guestIn = netInputPlayer(); net.guestRs = null; notice("A player joined your game", `game ${net.code}: ${lobName(net.player)} is your opponent`); matchIntro("1 v 1", `${myName()} against ${lobName(net.player)}`); }
+    if (net.fmt !== "1v1") lobSeatTick(guests, now);   // bench 16: the seats of a fight of several
+    const nw = net.fmt !== "1v1" ? guests.filter((g) => !net.lob.seats.includes(g)).length : Math.max(0, guests.length - (net.player && guests.includes(net.player) ? 1 : 0));
     if (nw > net.watchers) notice(nw - net.watchers > 1 ? `${nw - net.watchers} watchers joined` : "A watcher joined", `${nw} watching game ${net.code}`);
     net.watchers = nw;
     if (now - net.lastSend >= 1000 / NET.sendHz - 1) {
@@ -7779,9 +8072,10 @@ function fightLogSummary(rows) {
       const snap = netSnapshot(world, ++net.seq, net.epoch, netEventsFor(world), net.guestIn ? net.guestIn.ack : null);
       snap.kc = KC.on && !REC.play ? KC.skips.map(Number) : null;
       snap.cfg = hostCfg();   // bench 15: the host's settings that are the game's, not one person's   // bench 13.3: the kill replay is on, and who has skipped
+      snap.lob = lobOut(L);   // bench 16: the lobby (format, seats, names, whether the match is on)
       netFit(snap);
       L.send({ t: "s", pl: net.player, s: snap, pz: netPause() });   // bench 14.2: pz, the fight is held (1 the host, 2 the player is watching a replay)
-      if (L.busy) L.busy(!!net.player);
+      if (L.busy) L.busy(net.fmt === "1v1" ? !!net.player : !!net.match);
       if (LOG.sent && now < LOG.sent.until && now - LOG.sent.last > 500) { LOG.sent.last = now; L.send({ t: "lg", r: LOG.sent.r }); }   // unreliable link: sent a few times
     }
   }
@@ -7789,7 +8083,7 @@ function fightLogSummary(rows) {
   function netGuestFrame(dtF, now, a) {
     const L = net.link;
     net.inBuf.push(netInputOut(now, a)); while (net.inBuf.length > NET.inWindow) net.inBuf.shift();
-    if (now - net.lastSend >= 1000 / NET.sendHz - 1) { net.lastSend = now; L.send({ t: "i", g: net.inBuf, rs: net.rs, rp: REC.play && net.isPlayer ? 1 : 0 }); }
+    if (now - net.lastSend >= 1000 / NET.sendHz - 1) { net.lastSend = now; L.send({ t: "i", g: net.inBuf, rs: net.rs, rp: REC.play && net.isPlayer ? 1 : 0, nm: myName(), wt: ui.wantWatch ? 1 : 0 }); }   // bench 16: your name and whether you'd rather watch
     for (const { msg } of L.recv()) {
       if (msg && typeof msg === "object" && msg.t === "lg") { logFromHost(msg); continue; }
       if (!msg || typeof msg !== "object" || msg.t !== "s") continue;
@@ -7798,7 +8092,9 @@ function fightLogSummary(rows) {
       if (net.snaps.length && s.ep === net.snaps[net.snaps.length - 1].s.ep && s.k < net.snaps[0].s.k) continue;   // arrived too late to matter
       // Bench 14.1: who plays is sticky. A snapshot relayed between rounds can come without the player (or with an old
       // one); flipping on it swapped the view to the other side for a moment, and the camera with it.
-      if (msg.pl === L.me) { if (!net.isPlayer && !net.toldRole) { net.toldRole = true; notice("You are in: you're the opponent", `the host's settings apply for this game`); } net.isPlayer = true; net.notMeT = null; }
+      lobIn(s.lob, L, now);   // bench 16: the lobby as the host sees it
+      if (net.lob.fmt !== "1v1") { net.isPlayer = net.lob.mySeat > 0 && net.lob.started; net.toldRole = true; }   // a fight of several: a seat in a started match plays
+      else if (msg.pl === L.me) { if (!net.isPlayer && !net.toldRole) { net.toldRole = true; notice("You are in: you're the opponent", `the host's settings apply for this game`); matchIntro("1 v 1", `${myName()} against ${net.lob.hostName || "the host"}`); } net.isPlayer = true; net.notMeT = null; }
       else if (!net.toldRole && net.snaps.length > 30) { net.toldRole = true; notice("You are watching", "someone else is the host's opponent"); }
       else if (net.isPlayer) { if (net.notMeT == null) net.notMeT = now; if (now - net.notMeT > (msg.pl ? 1000 : 3000)) { net.isPlayer = false; net.notMeT = null; } }
       else net.isPlayer = false;
@@ -7811,6 +8107,7 @@ function fightLogSummary(rows) {
     }
     const S = net.snaps;
     if (!S.length) return;
+    if (net.waitLocal) { while (S.length > 2) S.shift(); return; }   // bench 16: waiting for a match, fighting the computer here: the host's fight isn't drawn
     const last = S[S.length - 1];
     if (last.s.ep !== net.ep) {   // the host reset: event numbers start again
       if (net.ep !== null) reset();
@@ -7823,15 +8120,207 @@ function fightLogSummary(rows) {
     let k = 0; while (k + 1 < S.length && S[k + 1].s.t <= net.gpt) k++;
     const A = S[k], B = S[Math.min(k + 1, S.length - 1)], u = B.s.t > A.s.t ? clamp((net.gpt - A.s.t) / (B.s.t - A.s.t), 0, 1) : 1;
     const swap = net.isPlayer;   // the player sees the fight from their own side; a watcher as the host does
-    netApply(world, A === B ? null : A.s, B.s, u, swap);
+    let inv = null;
+    if (B.s.m) {   // bench 16: a fight of several
+      const n = B.s.f.length, me = net.isPlayer && net.lob.mySeat > 0 ? net.lob.mySeat : 0, perm = [me]; for (let k = 0; k < n; k++) if (k !== me) perm.push(k);
+      guestManyWorld(B.s.m.sd, perm);
+      inv = netApplyMany(world, A === B || (A.s.f.length !== n) ? null : A.s, B.s, u, perm);
+    } else { if (world.many || world.f.length !== 2) { world = newWorld(7); trails.length = 0; trails.push([], []); } netApply(world, A === B ? null : A.s, B.s, u, swap); }
     if (net.roundN !== world.round.n) { net.roundN = world.round.n; trails[0].length = trails[1].length = 0; trace.length = marks.length = 0; }
-    for (const e of last.s.ev) if (typeof e.id === "number" && e.id > net.seen && typeof e.t === "number") { net.seen = e.id; net.pending.push(swap ? netSwapEvent(e) : e); }
+    for (const e of last.s.ev) if (typeof e.id === "number" && e.id > net.seen && typeof e.t === "number") { net.seen = e.id; net.pending.push(inv ? netMapEvent(e, inv) : swap ? netSwapEvent(e) : e); }
     net.pending.sort((x, y) => x.id - y.id);
     while (net.pending.length && net.pending[0].t <= world.t + 1e-6) { const e = net.pending.shift(); world.events.push(e); world.nEvents = Math.max(world.nEvents, e.id); }
     if (world.events.length > 200) world.events.splice(0, world.events.length - 200);
     while (S.length > 2 && S[1].s.t < net.gpt - 0.3) S.shift();
     while (S.length > 24) S.shift();
     sampleTrails();
+  }
+  // ---------------------------------------------------------------- bench 16: online lobbies
+  // Nathan (12 December): lobbies of up to four, team battles (2 v 1, 3 v 1, 2 v 2) or everyone for themselves,
+  // spectators, a name kept between visits, a list of open games, fighting the computer (or watching) while waiting,
+  // and a message and transition as a match starts.
+  // - The host picks the format. A duel (1 v 1) is as before: the first friend in is the opponent, at once. Any other:
+  //   friends take the seats in the order they come (the host can move them, or make them watchers) and the host starts
+  //   the match; an empty seat is the computer's. The host's page runs the fight of several (core-k) with every seat's
+  //   pad; the guests draw it from the host's snapshots, each from their own side (netApplyMany).
+  // - Until the match starts, a guest fights the computer on their own page (or watches the host's fight: Online tab).
+  // - Names: Online tab; kept in this browser (kd.name); sent with each guest's pad, and in the host's snapshots.
+  // - The list of open games: inside claude.ai, the room's presences (as before); on the published page, a directory
+  //   (DIR below): the first page to look takes the well-known name PEER_PREFIX + "lobby" and keeps the list; hosts
+  //   tell it about their games every two seconds, browsers ask it. If that page closes, the next one to look takes
+  //   the name over (the list comes back within a few seconds). A deliberately simple helper, not a server.
+  const FMT = { "1v1": [1, 1], "2v1": [2, 1], "3v1": [3, 1], "2v2": [2, 2], ffa3: [1, 1, 1], ffa4: [1, 1, 1, 1] };
+  const FMT_TEXT = { "1v1": "1 v 1 (a duel)", "2v1": "2 v 1", "3v1": "3 v 1", "2v2": "2 v 2", ffa3: "everyone for themselves (3)", ffa4: "everyone for themselves (4)" };
+  const fmtN = (f) => (FMT[f] || FMT["1v1"]).reduce((a, b) => a + b, 0);
+  const fmtSides = (f) => { const c = FMT[f] || FMT["1v1"], o = []; c.forEach((m, sd) => { for (let k = 0; k < m; k++) o.push(sd); }); return o; };
+  net.fmt = "1v1"; net.lob = { seats: [], names: new Map(), want: new Map(), ins: new Map(), gone: new Map(), mySeat: -1, started: false, fmt: "1v1", hostName: "", seatNames: [] }; net.match = null; net.matchN = 0;
+  ui.name = ""; ui.wantWatch = false; ui.waitFight = true;
+  try { ui.name = (localStorage.getItem("kd.name") || "").slice(0, 16); if (localStorage.getItem("kd.waitfight") === "0") ui.waitFight = false; } catch (e) { /* storage unavailable */ }
+  const cleanName = (x) => String(x || "").replace(/[<>&"'`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
+  function myName() { return cleanName(ui.name) || (net.role === "host" ? "Host" : "Player"); }
+  function lobName(peer) { return peer === "host" ? myName() : cleanName(net.lob.names.get(peer)) || "a friend"; }
+  function lobIns(peer) { if (!net.lob.ins.has(peer)) net.lob.ins.set(peer, netInputPlayer()); return net.lob.ins.get(peer); }
+  // Host: a guest's message: their name, whether they'd rather watch, and (a fight of several) their pad.
+  function lobHeard(from, msg, now) {
+    if (typeof msg.nm === "string") net.lob.names.set(from, cleanName(msg.nm));
+    if (msg.wt === 1 || msg.wt === 0) { const w9 = msg.wt ? "watch" : "play"; if (net.lob.want.get(from) !== w9) { net.lob.want.set(from, w9); net.menuKey = null; } }
+    if (net.fmt !== "1v1" && Array.isArray(msg.g)) netInputTake(lobIns(from), msg.g, now);
+    if (net.fmt !== "1v1" && typeof msg.rs === "number") { const rs0 = net.lob.rs && net.lob.rs.get(from); (net.lob.rs || (net.lob.rs = new Map())).set(from, msg.rs); if (rs0 !== undefined && rs0 !== msg.rs && net.lob.seats.includes(from)) { reset(); say(`reset (asked by ${lobName(from)})`); } }
+  }
+  // Host: the seats (0 is the host's own): friends who want to play take the free ones in the order they come; one who
+  // has gone (0.4 s missing) or asked to watch leaves theirs to the computer.
+  function lobSeatTick(guests, now) {
+    const n = fmtN(net.fmt), S = net.lob.seats;
+    while (S.length < n) S.push(null); S.length = n; S[0] = "host";
+    for (let k = 1; k < n; k++) {
+      const g = S[k]; if (!g) continue;
+      if (guests.includes(g)) { net.lob.gone.delete(g); if (net.lob.want.get(g) === "watch") { S[k] = null; net.menuKey = null; } continue; }
+      if (!net.lob.gone.has(g)) net.lob.gone.set(g, now);
+      else if (now - net.lob.gone.get(g) > 400) { S[k] = null; net.lob.gone.delete(g); net.lob.ins.delete(g); notice(`${lobName(g)} left`, net.match ? "the computer takes their place" : "their seat is free", true); net.menuKey = null; }
+    }
+    for (const g of guests) {
+      if (S.includes(g) || net.lob.want.get(g) === "watch") continue;
+      const k = S.indexOf(null, 1); if (k < 0) break;
+      S[k] = g; net.lob.ins.set(g, netInputPlayer()); net.menuKey = null;
+      notice(`${lobName(g)} joined`, `seat ${k + 1} of ${n}, ${seatSideText(net.fmt, k)}${net.match ? "" : ": start the match when everyone is in (Online tab)"}`);
+    }
+    if (world.many && net.match) for (let k = 1; k < world.f.length; k++) world.many.human[k] = !!S[k];
+  }
+  function seatSideText(fmt, k) { const sd = fmtSides(fmt)[k]; return fmt.startsWith("ffa") ? "for themselves" : sd === 0 ? "your side" : "the other side"; }
+  function lobOut(L) {
+    if (net.fmt === "1v1") return { f: "1v1", hn: myName(), gn: net.player ? lobName(net.player) : "", st: 0 };
+    return { f: net.fmt, s: net.lob.seats.map((x) => (x === "host" ? L.me : x || "")), nm: net.lob.seats.map((x) => (x ? lobName(x) : "")), st: net.match ? net.match.mt : 0, hn: myName() };
+  }
+  // Guest: the lobby from the host's snapshot. Waiting for a match (not started), fight the computer here or watch.
+  function lobIn(lo, L, now) {
+    const was = net.lob.started, wasN = net.lob.mt || 0, wasSeat = net.lob.mySeat;
+    if (!lo || typeof lo !== "object") lo = { f: "1v1" };
+    const f = FMT[lo.f] ? lo.f : "1v1";
+    net.lob.fmt = f; net.lob.hostName = cleanName(lo.hn); net.lob.guestName = cleanName(lo.gn);
+    net.lob.seatIds = Array.isArray(lo.s) ? lo.s.slice(0, 4).map(String) : [];
+    net.lob.seatNames = Array.isArray(lo.nm) ? lo.nm.slice(0, 4).map(cleanName) : [];
+    net.lob.mySeat = net.lob.seatIds.indexOf(L.me);
+    net.lob.mt = typeof lo.st === "number" ? lo.st : 0; net.lob.started = f !== "1v1" && net.lob.mt > 0;
+    const waitLocal = f !== "1v1" && !net.lob.started && ui.waitFight;
+    if (waitLocal !== !!net.waitLocal) { net.waitLocal = waitLocal; reset(); net.ep = null; net.menuKey = null; }
+    if (f !== "1v1" && net.lob.started && (!was || wasN !== net.lob.mt)) {
+      const sides = fmtSides(f), me = net.lob.mySeat;
+      const who = (sd) => sides.map((x, k) => (x === sd ? net.lob.seatNames[k] || "the computer" : null)).filter(Boolean).join(" & ");
+      matchIntro(FMT_TEXT[f], f.startsWith("ffa") ? net.lob.seatNames.map((x) => x || "the computer").join(", ") : `${who(0)}  against  ${who(1)}`, me > 0 ? `you are seat ${me + 1}, ${me > 0 && sides[me] === 0 ? "with the host" : f.startsWith("ffa") ? "on your own" : "against the host"}` : "you are watching");
+      net.ep = null;
+    }
+    if (f !== "1v1" && was && !net.lob.started) { notice("The match is over", "back to the lobby"); net.menuKey = null; }
+    if (wasSeat !== net.lob.mySeat) net.menuKey = null;
+  }
+  // Guest: the world a fight of several is drawn into (never stepped here): as many fighters as the host's, on their
+  // sides as this page numbers them (yours first).
+  function guestManyWorld(hostSides, perm) {
+    const key = hostSides.join(",") + "/" + perm.join(",");
+    if (world.many && world.netKey === key) return;
+    const w = newWorld(7), n = hostSides.length;
+    w.f = hostSides.map(() => newFighter([0, 0], 0));
+    for (const f of w.f) f.feet = stanceTargets(f, blendPose(f.s)).map((t) => ({ p: t.p, yaw: t.yaw, heel: t.heel, swing: null }));
+    w.many = { sides: perm.map((h) => hostSides[h]), focus: w.f.map(() => -1), pairs: {}, aiMem: w.f.map(() => ({ lost: {} })), press: w.f.map(() => true), cmd: null, counts: [], human: [], cmds: [], order: [], orders: w.f.map(() => []), pickTs: [] };
+    w.score = [0, 0]; w.netKey = key; w.events = [];
+    world = w; trails.length = 0; for (let k = 0; k < Math.max(2, n); k++) trails.push([]); KC.buf.length = 0; KC.ev.length = 0; KC.clips = [];
+  }
+  // Guest: the pad sent to the host. In a fight of several the D-pad's left and right go as a tap (focusPrev/Next).
+  function guestPad(a) {
+    if (!world.many || !world.many.cmd) return a;
+    const o = Object.assign({}, a, { focusNext: world.many.cmd === "next", focusPrev: world.many.cmd === "prev" }); world.many.cmd = null; return o;
+  }
+  // The match begins: a moment of black, the format and who is in it, then the fight.
+  const MATCH = { el: null };
+  function matchIntro(title, line, sub2) {
+    const el = MATCH.el || (MATCH.el = document.getElementById("mstart")); if (!el) return;
+    el.innerHTML = `<div class="mt">${esc(title)}</div><div class="mn">${esc(line || "")}</div>${sub2 ? `<div class="ms">${esc(sub2)}</div>` : ""}`;
+    el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+    try { if (SND.on && SND.ctx && SND.ctx.state === "running") { const t = SND.ctx.currentTime + 0.05; tone(t, 196, 0.9, 0.16, 0, "sine", SND.master); tone(t + 0.02, 98, 1.2, 0.12, 0, "sine", SND.master); } } catch (e) { /* presentation only */ }
+  }
+  // Host: start a match of the chosen format (the seats as they are; the computer in the empty ones), or end it.
+  function lobStart() {
+    if (net.role !== "host" || net.fmt === "1v1") return;
+    lobSeatTick(net.link ? net.link.peers() : [], performance.now());
+    const sides = FMT[net.fmt], lv = fmtSides(net.fmt).map((sd, k) => (k === 0 ? null : sd === 0 ? ui.allyLevel : ui.level));
+    net.match = { fmt: net.fmt, mt: ++net.matchN, t0: performance.now() };
+    if (LOG.cur) logEnd(); recKeepCurrent("reset"); REC.cur = null; FX.reset(); net.epoch++; slowMo = 0; hitStop = 0;
+    world = newWorldMany(7, sides, lv); applyRules(); world.many.human = net.lob.seats.map((x, k) => k === 0 || !!x);
+    trails.length = 0; for (let k = 0; k < world.f.length; k++) trails.push([]); lastEvents = 0;
+    const who = (sd) => fmtSides(net.fmt).map((x, k) => (x === sd ? (k === 0 ? myName() : net.lob.seats[k] ? lobName(net.lob.seats[k]) : "the computer") : null)).filter(Boolean).join(" & ");
+    matchIntro(FMT_TEXT[net.fmt], net.fmt.startsWith("ffa") ? net.lob.seats.map((x, k) => (k === 0 ? myName() : x ? lobName(x) : "the computer")).join(", ") : `${who(0)}  against  ${who(1)}`, "the match begins");
+    net.menuKey = null;
+  }
+  function lobEnd() { if (net.role !== "host" || !net.match) return; net.match = null; reset(); notice("The match is over", "back to the lobby: the computer fights you meanwhile"); net.menuKey = null; }
+  function lobSetFmt(f) {
+    if (net.role === "guest" || !FMT[f] || net.match) return;
+    net.fmt = f; net.lob.seats = []; net.player = null; net.guestIn = netInputPlayer(); net.menuKey = null;
+    try { localStorage.setItem("kd.fmt", f); } catch (e) {}
+  }
+  try { const f0 = localStorage.getItem("kd.fmt"); if (FMT[f0]) net.fmt = f0; } catch (e) { /* storage unavailable */ }
+  // Host: move a friend to the next free seat, or make them a watcher.
+  function lobMove(k) { const S = net.lob.seats, g = S[k]; if (!g || g === "host") return; const free = S.findIndex((x, j) => j > 0 && j !== k && !x); if (free < 0) return; S[free] = g; S[k] = null; net.menuKey = null; }
+  function lobWatch(k) { const S = net.lob.seats, g = S[k]; if (!g || g === "host") return; net.lob.want.set(g, "watch"); S[k] = null; net.menuKey = null; }
+  // The name each fighter goes by on this page (null: none known, the page's own words are used).
+  function seatName(i) {
+    if (!net.role) return null;
+    if (!world.many) { if (i === 0) return myName(); if (net.role === "host") return net.player ? lobName(net.player) : null; return net.isPlayer ? net.lob.hostName || null : null; }
+    if (net.role === "host") { const x = net.lob.seats[i]; return x ? lobName(x) : "computer"; }
+    const me = net.isPlayer && net.lob.mySeat > 0 ? net.lob.mySeat : 0, perm = [me]; for (let k = 0; k < world.f.length; k++) if (k !== me) perm.push(k);
+    const h = perm[i]; if (h === undefined) return null; return h === 0 ? net.lob.hostName || "host" : net.lob.seatNames[h] || "computer";
+  }
+
+  // -- the list of open games on the published page (DIR, above): who keeps it, and asking it.
+  const DIR = { cl: null, conn: null, sv: null, serving: false, games: new Map(), list: [], at: 0, retry: 0, state: "off", tries: 0 };
+  const DIR_ID = PEER_PREFIX + "lobby";
+  function dirWanted() { return net.kind === "p2p" && net.avail === "ok" && ((ui.menu && ui.menuTab === "online" && !net.role) || net.role === "host"); }
+  function dirGame() {
+    if (net.role !== "host") return null;
+    const n = fmtN(net.fmt), seated = net.fmt === "1v1" ? 1 + (net.player ? 1 : 0) : net.lob.seats.filter(Boolean).length;
+    return { code: net.code, nm: myName(), f: net.fmt, n, in: seated, st: net.fmt === "1v1" ? !!net.player : !!net.match, w: net.watchers || 0 };
+  }
+  function dirClean(g) {
+    if (!g || typeof g !== "object" || !CODE_RE.test(String(g.code))) return null;
+    return { code: String(g.code), nm: cleanName(g.nm), f: FMT[g.f] ? g.f : "1v1", n: clamp(+g.n || 2, 2, 4), in: clamp(+g.in || 1, 0, 4), st: !!g.st, w: clamp(+g.w || 0, 0, 99) };
+  }
+  function dirServe(c) {
+    c.on("data", (d) => {
+      if (!d || typeof d !== "object") return;
+      if (d.t === "reg") { const g = dirClean(d.g); if (g) DIR.games.set(g.code, { g, at: performance.now() }); }
+      else if (d.t === "unreg" && CODE_RE.test(String(d.code))) DIR.games.delete(String(d.code));
+      else if (d.t === "ls") try { c.send({ t: "games", g: dirNow() }); } catch (e) {}
+    });
+  }
+  function dirNow() { const now = performance.now(); for (const [k, v] of DIR.games) if (now - v.at > 7000) DIR.games.delete(k); const own = dirGame(); const out = [...DIR.games.values()].map((v) => v.g); if (own) { const i = out.findIndex((g) => g.code === own.code); if (i >= 0) out[i] = own; else out.push(own); } return out.slice(0, 30); }
+  function dirTick(now) {
+    if (net.kind !== "p2p" || net.avail !== "ok") return;
+    const PeerC = window.Peer || (window.peerjs && window.peerjs.Peer); if (!PeerC) return;
+    if (DIR.serving) { DIR.list = dirNow().filter((g) => !net.code || g.code !== net.code); if (!dirWanted() && !DIR.games.size && net.role !== "host") { /* keep serving while the page is open: others may rely on it */ } return; }
+    if (!dirWanted()) return;
+    if (DIR.conn && DIR.conn.open) {
+      if (now - DIR.at > 2000) { DIR.at = now; const g = dirGame(); try { if (g) DIR.conn.send({ t: "reg", g }); else DIR.conn.send({ t: "ls" }); } catch (e) {} }
+      return;
+    }
+    if (now < DIR.retry || DIR.state === "connecting" || DIR.state === "claiming") return;
+    DIR.retry = now + 1500;
+    try {
+      if (!DIR.cl || DIR.cl.destroyed) { DIR.cl = new PeerC({ debug: 0 }); DIR.cl.on("error", (e) => { if (e && e.type === "peer-unavailable" && DIR.state === "connecting") dirClaim(PeerC); }); DIR.state = "waiting"; DIR.cl.on("open", () => { DIR.state = "idle"; }); return; }
+      if (DIR.state === "waiting") return;
+      DIR.state = "connecting";
+      const c = DIR.cl.connect(DIR_ID, { reliable: false, serialization: "json" });
+      c.on("open", () => { DIR.conn = c; DIR.state = "idle"; DIR.at = 0; });
+      c.on("data", (d) => { if (d && d.t === "games" && Array.isArray(d.g)) { DIR.list = d.g.map(dirClean).filter((g) => g && (!net.code || g.code !== net.code)); net.menuKey = null; } });
+      c.on("close", () => { DIR.conn = null; DIR.state = "idle"; });
+      setTimeout(() => { if (DIR.state === "connecting") DIR.state = "idle"; }, 6000);
+    } catch (e) { DIR.state = "idle"; }
+  }
+  function dirClaim(PeerC) {
+    DIR.state = "claiming";
+    try {
+      const sv = new PeerC(DIR_ID, { debug: 0 });
+      sv.on("open", () => { DIR.sv = sv; DIR.serving = true; DIR.state = "serving"; net.menuKey = null; });
+      sv.on("connection", (c) => dirServe(c));
+      sv.on("error", (e) => { if (!DIR.serving) { DIR.state = "idle"; try { sv.destroy(); } catch (er) {} } });
+    } catch (e) { DIR.state = "idle"; }
   }
   // Bench 14.2: the online fight is held while a player watches a replay: 1, the host is; 2, the online player is (as
   // the host sees it). The menu alone never holds it.
@@ -7899,33 +8388,53 @@ function fightLogSummary(rows) {
   function cyclePanel() { setPanel(PANELS[(PANELS.indexOf(ui.panel) + 1) % PANELS.length]); say(`right panel: ${ui.panel}`); }
   function setPanel(p) { ui.panel = p; try { localStorage.setItem("kd.panel", p); } catch (e) {} hudT = 0; net.menuKey = ""; }
   const B_ = (act, label, opts) => `<button data-act="${act}"${opts && opts.disabled ? " disabled" : ""}${opts && opts.cls ? ` class="${opts.cls}"` : ""}${opts && opts.v !== undefined ? ` data-v="${esc(opts.v)}"` : ""}>${label}</button>`;
+  // Bench 16: your name (kept in this browser), and the host's view of the seats.
+  function lobNameRow() { return `<div class="sec">Your name</div><div><input id="netname" maxlength="16" size="16" autocomplete="off" spellcheck="false" value="${esc(ui.name)}" placeholder="${net.role === "host" ? "Host" : "Player"}"> ${B_("name", "Save")} <span class="dim">shown to the others</span></div>`; }
+  function lobSeatsHtml() {
+    const n = fmtN(net.fmt), S = net.lob.seats; let h = `<div class="sec">Seats</div>`;
+    for (let k = 0; k < n; k++) { const x = S[k]; h += `<div>${k + 1}. ${k === 0 ? `<b>${esc(myName())}</b> (you)` : x ? `<b>${esc(lobName(x))}</b>` : '<span class="dim">the computer (free)</span>'} <span class="dim">${seatSideText(net.fmt, k)}</span>${k > 0 && x ? ` ${B_("seatmove", "Move", { v: k })}${B_("seatwatch", "Make a watcher", { v: k })}` : ""}</div>`; }
+    h += `<div>${net.match ? B_("lobend", "End the match (back to the lobby)") : B_("lobstart", "Start the match", { cls: "big" })} <span class="dim">${net.watchers ? `${net.watchers} watching. ` : ""}${net.match ? "on: the computer takes a seat whose player leaves" : "an empty seat is the computer's"}</span></div>`;
+    return h;
+  }
   function menuPanes() {
     const guest = net.role === "guest", lv = AI_LEVELS[ui.level].label, mode = MODE_TEXT[MODES[ui.mode]];
     const play = `<div>${B_("resume", "Back to the fight", { cls: "big" })} ${B_("reset", guest ? "Ask the host to reset" : "Reset the round", { disabled: guest && !net.isPlayer })}</div>` +
       `<div class="sec">Right panel</div><div>${PANELS.map((p) => B_("panel", (ui.panel === p ? "&#10003; " : "") + p, { v: p })).join("")} <span class="dim">Create / X switches it during the fight.</span></div>` +
       `<div class="sec">The fight</div><div>${net.role ? netFoot() : world.many ? `${MANY_TEXT[ui.many][0].toUpperCase() + MANY_TEXT[ui.many].slice(1)}, all on the computer: the other side ${lv}${ui.many === "2v1" ? `, your ally ${ui.allyLevel === "master2" ? "master 2" : ui.allyLevel}` : ""}. Grappling ${ui.grapple ? "on" : "off"}.` : `Alone against the computer: ${mode}${MODES[ui.mode] === "attack" ? ", " + lv : ""}.`}</div>` +
-      `<div class="sec">Score</div><div>You ${world.score[0]} : ${world.score[1]} them, ai-uchi ${world.draws}</div>` +
+      `<div class="sec">Score</div><div>You ${world.score[0]} : ${world.score.slice(1).reduce((a, b) => a + (b || 0), 0)} them, ai-uchi ${world.draws}</div>` +
       `<div class="sec">New here?</div><div>Controls explains the game (how strokes work, then the controller); Online plays a friend on another computer.</div>` +
       `<div class="sec">Get the game</div><div>${appHtml()}</div>`;
     let on = "";
     if (net.avail === "connecting") on = `<div class="dim">checking how this page can go online&hellip;</div>`;
     else if (net.avail !== "ok") on = `<div>Online play isn't available here. ${typeof RTCPeerConnection !== "function" ? "This browser can't connect directly." : "The connection library didn't load (no internet, or it was blocked)."} You can still fight the computer.</div>`;
     else if (!net.role) {
-      on = `<div>Play a friend on another computer. One of you hosts; the other joins with the code or the invite link.</div>` +
-        `<div class="sec">Host</div><div>${B_("host", "Host a game", { cls: "big", disabled: net.busy })} <span class="dim">you fight; the first friend in is your opponent, anyone after watches</span></div>` +
-        `<div class="sec">Join</div><div>Code <input id="netcode" maxlength="8" size="8" autocomplete="off" spellcheck="false"> ${B_("joincode", "Join", { disabled: net.busy })}</div>`;
+      on = `<div>Play friends on other computers. One of you hosts; the others join with the code, the invite link, or from the list of open games.</div>` +
+        lobNameRow() +
+        `<div class="sec">Host</div><div>${Object.keys(FMT).map((f) => B_("fmt", (net.fmt === f ? "&#10003; " : "") + FMT_TEXT[f], { v: f, disabled: net.kind === "room" && f !== "1v1" })).join("")}</div>` +
+        `<div>${B_("host", "Host a game", { cls: "big", disabled: net.busy })} <span class="dim">${net.fmt === "1v1" ? "you fight; the first friend in is your opponent, anyone after watches" : "friends take the seats as they come (an empty seat is the computer's); you start the match"}</span>${net.kind === "room" ? ' <span class="dim">(inside claude.ai, duels only: the room carries 4 KiB at a time)</span>' : ""}</div>` +
+        `<div class="sec">Join</div><div>Code <input id="netcode" maxlength="8" size="8" autocomplete="off" spellcheck="false"> ${B_("joincode", "Join", { disabled: net.busy })}</div>` +
+        `<div class="sec">While a match waits</div><div>${B_("waitmode", (ui.waitFight ? "&#10003; " : "") + "fight the computer", { v: "fight" })}${B_("waitmode", (!ui.waitFight ? "&#10003; " : "") + "watch the host's fight", { v: "watch" })} <span class="dim">a lobby of several: until the host starts it</span></div>`;
+      if (net.kind === "p2p") {   // bench 16: the directory's list
+        const gl = DIR.list || [];
+        on += `<div class="sec">Open games</div>` + (gl.length ? gl.map((g) => `<div>${esc(g.nm || "a host")} &middot; ${esc(FMT_TEXT[g.f] || g.f)} &middot; ${g.in}/${g.n} in${g.st ? ' <span class="dim">(playing: join to watch)</span>' : ""}${g.w ? ` <span class="dim">${g.w} watching</span>` : ""} ${B_("join", "Join", { v: g.code })}</div>`).join("") : `<div class="dim">${DIR.serving || DIR.conn ? "none yet" : "looking&hellip;"}</div>`);
+      }
       if (net.kind === "room") {
-        const games = net.room.peers().filter((p) => !p.sameTab && p.presence && p.presence.kd && CODE_RE.test(String(p.presence.kd.open))).map((p) => ({ code: p.presence.kd.open, busy: !!p.presence.kd.busy }));
-        on += `<div class="sec">Open games</div>` + (games.length ? games.map((g) => `<div>${esc(g.code)} ${g.busy ? '<span class="dim">(playing: join to watch)</span>' : ""} ${B_("join", "Join", { v: g.code })}</div>`).join("") : `<div class="dim">none yet</div>`);
+        const games = net.room.peers().filter((p) => !p.sameTab && p.presence && p.presence.kd && CODE_RE.test(String(p.presence.kd.open))).map((p) => ({ code: p.presence.kd.open, busy: !!p.presence.kd.busy, nm: cleanName(p.presence.kd.nm) }));
+        on += `<div class="sec">Open games</div>` + (games.length ? games.map((g) => `<div>${esc(g.nm ? g.nm + " &middot; " : "")}${esc(g.code)} ${g.busy ? '<span class="dim">(playing: join to watch)</span>' : ""} ${B_("join", "Join", { v: g.code })}</div>`).join("") : `<div class="dim">none yet</div>`);
       }
       on += `<div class="sec">How it works</div><div class="dim">${net.kind === "p2p" ? "Your browsers connect directly; a free introduction server (PeerJS) only puts them in touch. Some strict networks (some school, work or hotspot connections) block direct connections: then joining times out." : "Inside claude.ai the fight travels through the page's room; friends need to be invited to the page and signed in."} The host plays with no delay; the guest plays a little behind. Swap who hosts to keep it fair.</div>`;
     } else if (net.role === "host") {
       on = `<div>Your game:</div><div class="code">${esc(net.code)}</div>` +
         (net.kind === "p2p" ? `<div>Invite link (opening it joins the game):</div><div class="link">${esc(inviteUrl())}</div><div>${B_("copy", "Copy invite link")} <span class="dim" id="copied"></span></div>` : `<div>Your friend opens this page, goes to Online and joins ${esc(net.code)}.</div>`) +
-        `<div class="sec">Opponent</div><div>${net.player ? '<b class="ok">An online player is your opponent.</b>' : '<span class="dim">Waiting for a player; the computer fights you meanwhile.</span>'}${net.watchers ? ` ${net.watchers} watching.` : ""}</div>` +
+        lobNameRow() +
+        `<div class="sec">Format</div><div>${Object.keys(FMT).map((f) => B_("fmt", (net.fmt === f ? "&#10003; " : "") + FMT_TEXT[f], { v: f, disabled: !!net.match || (net.kind === "room" && f !== "1v1") })).join("")}${net.match ? ' <span class="dim">(end the match to change it)</span>' : ""}</div>` +
+        (net.fmt === "1v1" ? `<div class="sec">Opponent</div><div>${net.player ? `<b class="ok">${esc(lobName(net.player))} is your opponent.</b>` : '<span class="dim">Waiting for a player; the computer fights you meanwhile.</span>'}${net.watchers ? ` ${net.watchers} watching.` : ""}</div>` : lobSeatsHtml()) +
         `<div class="sec">&nbsp;</div><div>${B_("leave", "Stop hosting")}</div>`;
     } else {
-      on = `<div>In game <b>${esc(net.code)}</b> as ${net.isPlayer ? "the player: your pad works as at home" : "a watcher (someone else is playing)"}.</div>` +
+      on = `<div>In game <b>${esc(net.code)}</b>${net.lob.hostName ? ` (${esc(net.lob.hostName)}'s)` : ""}, ${esc(FMT_TEXT[net.lob.fmt] || "")}: ${net.lob.fmt !== "1v1" ? (net.lob.mySeat > 0 ? `seat ${net.lob.mySeat + 1}, ${seatSideText(net.lob.fmt, net.lob.mySeat)}${net.lob.started ? ": the match is on" : ": waiting for the host to start"}` : "watching") : net.isPlayer ? "the player: your pad works as at home" : "a watcher (someone else is playing)"}.</div>` +
+        lobNameRow() +
+        `<div>${B_("wantwatch", ui.wantWatch ? "Take a seat" : "Watch instead")}${net.lob.fmt !== "1v1" && !net.lob.started ? ` ${B_("waitmode", (ui.waitFight ? "&#10003; " : "") + "fight the computer while waiting", { v: "fight" })}${B_("waitmode", (!ui.waitFight ? "&#10003; " : "") + "watch the host", { v: "watch" })}` : ""}</div>` +
+        (net.lob.fmt !== "1v1" ? `<div class="sec">Seats</div>` + net.lob.seatNames.map((x, k) => `<div>${k + 1}. ${esc(x || (k === 0 ? net.lob.hostName : "the computer"))}${k === net.lob.mySeat ? " <b>(you)</b>" : ""} <span class="dim">${seatSideText(net.lob.fmt, k).replace("your side", "the host's side")}</span></div>`).join("") : "") +
         `<div>${netFoot()}</div><div class="dim">The host's page runs the fight. Reset asks the host. Opponent mode, level and slow motion are the host's.</div>` +
         `<div class="sec">&nbsp;</div><div>${B_("leave", "Leave the game")}</div>`;
     }
@@ -7941,7 +8450,6 @@ function fightLogSummary(rows) {
       `<span>Fight</span><div>${Object.keys(MANY_TEXT).map((k) => B_("many", (ui.many === k ? "&#10003; " : "") + MANY_TEXT[k], { v: k, disabled: !!net.role })).join("")} <span class="dim">${net.role ? "duels only online" : MODES[ui.mode] !== "attack" && ui.many !== "off" ? 'waits for Opponent: "opponent fights" (chosen with it)' : "against the computer; D-pad left / right: the next one, in the order they came"}</span></div>` +
       (ui.many === "2v1" ? `<span>Ally level</span><div>${LEVELS.map((l) => B_("ally", (ui.allyLevel === l ? "&#10003; " : "") + (l === "master2" ? "master 2" : l), { v: l })).join("")}</div>` : "") +
       `<span>Grappling (grips)</span><div>${B_("grapple", ui.grapple ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">on: hold &#9675; takes their arm, and the throws and sweeps from it. The elbows and knees (taps of &#10005; and &#9675;), kicks, the hilt, the shot and the body check are there either way (from the next round)</span></div>` +
-      `<span>Kicks as presses</span><div>${B_("combo", ui.comboKicks ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">experimental: &#10005; &#10005; &#9675; the front kick quickly, instead of D-pad up (and &#9675; &#9675; &#10005; a second way to the roundhouse) (from the next round)</span></div>` +
       `<span>Slow motion</span><div>${B_("slow", yes(ui.slow), { disabled: !host })} <span class="dim">Z</span></div>` +
       `<span>Sound</span><div>${B_("sound", yes(SND.on))} <span class="dim">touchpad / N</span></div>` +
       `<span>Soft right stick</span><div>${B_("soft", yes(ui.softRS[0]))} <span class="dim">D-pad up / V: a less sensitive sword</span></div>` +
@@ -7951,7 +8459,6 @@ function fightLogSummary(rows) {
         `<br><span class="dim">Nothing, though it says playing? A controller plugged in by USB (a Switch 2 Pro or a PS5 pad) can become the speaker: choose your speakers here, or Windows, Sound settings, Output. Listing them by name asks for the microphone once; nothing is recorded.</span></div>` +
       `<span style="align-self: start; padding-top: 9px">Sound volume</span><div class="vols">${VOL_KEYS.map(([k, l]) => `<div class="vrow"><span class="vl">${l}</span>${B_("vol", "&minus;", { v: k + ":-", disabled: VOL[k] <= 0 })}<b class="vp">${Math.round(VOL[k] * 100)}%</b>${B_("vol", "+", { v: k + ":+", disabled: VOL[k] >= 1.5 })}${k === "steel" && ui.clash === "off" ? ' <span class="dim">(Steel sound is off, below)</span>' : ""}</div>`).join("")}</div>` +
       `<span>Kill replay</span><div>${B_("killcam", ui.killCam ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">after a round is decided; Cross skips it</span></div>` +
-      `<span>Grapple meters</span><div>${B_("gmeter", ui.gmeter !== false ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">a trial: up close, bars for balance, weight, grips, the push at the guards and a stagger's save; what hurt limbs do</span></div>` +
       `<span>Hurt limbs</span><div>${B_("injury", ui.injury ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">a leg cut deep limps and is easier to sweep; an arm cut deep is slower and harder to free (from the next round)</span></div>` +
       `<span>Camera up close</span><div>${B_("dyncam", ui.dynCam ? "&#10003; on" : "off")} <span class="dim">three-quarter view: swings round a little as you close, to keep the swords in view</span></div>` +
       `<span>Swing sound</span><div>${[["classic", "as in 13"], ["soft", "less whistle"]].map(([k, l]) => B_("swingv", (ui.swingVoice === k ? "&#10003; " : "") + l, { v: k })).join("")} ${B_("swingtest", "Hear it")}</div>` +
@@ -7962,6 +8469,13 @@ function fightLogSummary(rows) {
       `${B_("logcopy", "Copy summary", { disabled: !logN })}${B_("logshow", LOG.show ? "Hide summary" : "Show summary", { disabled: !logN })}${B_("logdl", "Download log", { disabled: !logN })}` +
       `${B_("logclear", performance.now() < LOG.clearArm ? "Press again to clear" : "Clear", { disabled: !logN })}` +
       `${LOG.note ? `<br><span class="ok">${esc(LOG.note)}</span>` : ""}${LOG.show && logN ? `<pre class="logsum">${esc(logSummary())}</pre>` : ""}</div>` +
+      `</div>` +
+      // Bench 16 (Nathan): the experimental switches together, in their own section.
+      `<div class="sec">Experimental</div><div class="set">` +
+      `<span>Kicks as presses</span><div>${B_("combo", ui.comboKicks ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">&#10005; &#10005; &#9675; the front kick quickly, instead of D-pad up (and &#9675; &#9675; &#10005; a second way to the roundhouse) (from the next round)</span></div>` +
+      `<span>Grapple meters</span><div>${B_("gmeter", ui.gmeter !== false ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">a trial: up close, bars for balance, weight, grips, the push at the guards and a stagger's save; what hurt limbs do</span></div>` +
+      `<span>Master 2 punishes</span><div>${B_("punish", ui.punish ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">bench 15.4's, parked: the computer cuts back (stepping away as it cuts) at an elbow or knee that misses or is stopped, and raises its guard at one it sees coming (from the next round)</span></div>` +
+      `<span>Kill replay transitions</span><div>${[["off", "none (a cut)"], ["white", "fade through white"], ["black", "fade through black"], ["dissolve", "dissolve"]].map(([k, l]) => B_("kctrans", (ui.kcTrans === k ? "&#10003; " : "") + l, { v: k })).join("")} <span class="dim">between kills far apart in a fight of several (kills close together play straight through)</span></div>` +
       `</div>${host ? "" : '<div class="dim" style="margin-top:8px">Online as the guest, the opponent and slow motion are the host\'s.</div>'}`;
     const seen = pads().some((q) => q.sw2);
     // Bench 11.9: folded away unless wanted (the Controls tab was crowded); it opens itself once a Switch 2 is seen.
@@ -8004,7 +8518,7 @@ function fightLogSummary(rows) {
   }
   function menuRender() {
     if (!ui.menu) return;
-    const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.many, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, world.rules && world.rules.dashTiers, SW2.status, pads().some((q) => q.sw2), sndOutName, sndOuts.length,
+    const key = JSON.stringify([ui.menuTab, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.many, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().some((q) => q.sw2), sndOutName, sndOuts.length,
       world.score, world.draws, REC.ver, !!REC.last, !!REC.play, REC.play && REC.play.done, REC.note, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
@@ -8033,6 +8547,16 @@ function fightLogSummary(rows) {
     else if (act === "mode" && net.role !== "guest") { ui.mode = +v; world.ai = world.f.map(() => ({})); if (world.many || manyNow()) reset(); }
     else if (act === "many" && !net.role) { ui.many = v; if (v !== "off") ui.mode = MODES.indexOf("attack"); try { localStorage.setItem("kd.many", v); } catch (e) {} reset(); }   // several: against the computer
     else if (act === "ally") { ui.allyLevel = v; try { localStorage.setItem("kd.ally", v); } catch (e) {} }
+    else if (act === "fmt") lobSetFmt(v);   // bench 16: the lobby
+    else if (act === "lobstart") lobStart();
+    else if (act === "lobend") lobEnd();
+    else if (act === "seatmove") lobMove(+v);
+    else if (act === "seatwatch") lobWatch(+v);
+    else if (act === "name") { const el = document.getElementById("netname"); ui.name = cleanName(el && el.value); try { localStorage.setItem("kd.name", ui.name); } catch (e) {} say(`your name: ${myName()}`); }
+    else if (act === "wantwatch") { ui.wantWatch = !ui.wantWatch; }
+    else if (act === "waitmode") { ui.waitFight = v === "fight"; try { localStorage.setItem("kd.waitfight", ui.waitFight ? "1" : "0"); } catch (e) {} }
+    else if (act === "punish" && net.role !== "guest") { ui.punish = !ui.punish; try { localStorage.setItem("kd.punish", ui.punish ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 16
+    else if (act === "kctrans") { ui.kcTrans = v; try { localStorage.setItem("kd.kctrans", v); } catch (e) {} }   // bench 16
     else if (act === "combo" && net.role !== "guest") { ui.comboKicks = !ui.comboKicks; try { localStorage.setItem("kd.combo", ui.comboKicks ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }
     else if (act === "grapple" && net.role !== "guest") { ui.grapple = !ui.grapple; try { localStorage.setItem("kd.grapple", ui.grapple ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }
     else if (act === "level" && net.role !== "guest") { ui.level = v; setLevel(0); }
@@ -8157,6 +8681,8 @@ function fightLogSummary(rows) {
   // fight waits for it. Cross skips it once every player has pressed (the count shows when two play); Settings turns it off.
   ui.killCam = true;
   ui.injury = true;
+  ui.punish = false; ui.kcTrans = "off";   // bench 16: experimental
+  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; const kt = localStorage.getItem("kd.kctrans"); if (kt) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
   // Bench 15: grappling (the grips) off unless switched on; a duel unless a fight of several is chosen.
   ui.grapple = false; ui.many = "off"; ui.allyLevel = "skilled";
   ui.comboKicks = false;   // bench 15.1, experimental: the kicks as Cross Cross Circle and Circle Circle Cross instead of the D-pad
@@ -8166,6 +8692,7 @@ function fightLogSummary(rows) {
   try { if (localStorage.getItem("kd.gmeter") === "0") ui.gmeter = false; } catch (e) { /* storage unavailable */ }
   try { if (localStorage.getItem("kd.injury") === "0") ui.injury = false; } catch (e) { /* storage unavailable */ }
   try { if (localStorage.getItem("kd.killcam") === "0") ui.killCam = false; } catch (e) { /* storage unavailable */ }
+  const KC_GAP = 3.0;   // bench 16: kills further apart than this (s) are separate segments of a fight of several's replay
   const KC = { buf: [], ev: [], on: false, shownN: 0, prevState: "fight", rt: 0, t0: 0, t1: 0, tk: 0, kill: null, fxSave: null, skips: [false, false],
     need: 1, prevX: [false, false], click: false, hold: 0, side: 1, saved: null, sawHost: false, wall: 0 };
   const kcEl = document.getElementById("kc");
@@ -8219,7 +8746,8 @@ function fightLogSummary(rows) {
     KC.saved = null;
   }
   function kcSpeed(t) {   // replay time per second: full, slowing into the cut, slowest through it, easing after
-    const d = t - KC.tk;
+    let d = t - KC.tk;
+    if (KC.kills && KC.kills.length > 1) { for (const k of KC.kills) if (Math.abs(t - k.t) < Math.abs(d)) d = t - k.t; if (d > 0.6) d = 0.6; }   // bench 16: the nearest kill of a segment (between two, back to full speed)
     return d < -0.32 ? 1 : d < -0.14 ? lerp(1, 0.22, (d + 0.32) / 0.18) : d < 0.16 ? 0.22 : d < 0.34 ? lerp(0.22, 0.5, (d - 0.16) / 0.18) : 0.5;
   }
   // Bench 15.1: only people count toward skipping: the computer's side never, and a second pad's side only when a
@@ -8238,8 +8766,21 @@ function fightLogSummary(rows) {
       kcClips(true);
       const q = (KC.clips || []).filter((c) => c.frames && c.frames.length >= 20).slice(-4);
       if (!q.length) return false;
-      KC.queue = q; KC.qi = 0; KC.fxSave = FX.save();
-      return kcClip(q[0], true);
+      // Bench 16 (Nathan): kills close together play straight through as one shot, the camera moving from one to the
+      // next; only kills far apart (more than KC_GAP s) are separate, with a cut between them, or the transition chosen
+      // in Settings, Experimental. One segment: the frames and events of its kills put together.
+      const segs = [];
+      for (const c of q) {
+        const sg = segs[segs.length - 1];
+        if (sg && c.k.t - sg.kills[sg.kills.length - 1].t <= KC_GAP) { sg.kills.push(c.k); sg.parts.push(c); } else segs.push({ kills: [c.k], parts: [c] });
+      }
+      for (const sg of segs) {
+        const fr = new Map(), ev = new Map();
+        for (const c of sg.parts) { for (const b of c.frames) fr.set(b.t, b); for (const e of c.ev || []) ev.set(e.id, e); }
+        sg.frames = [...fr.values()].sort((a, b) => a.t - b.t); sg.ev = [...ev.values()].sort((a, b) => a.t - b.t); sg.k = sg.kills[0];
+      }
+      KC.queue = segs; KC.qi = 0; KC.fxSave = FX.save(); KC.nKills = q.length;
+      return kcClip(segs[0], true);
     }
     KC.queue = null; KC.src = null; KC.srcEv = null;
     return kcClip({ k: null, frames: null }, true);
@@ -8248,10 +8789,11 @@ function fightLogSummary(rows) {
   function kcClip(c, first) {
     if (c.frames) { KC.src = c.frames; KC.srcEv = c.ev; }
     const B = KC.src || KC.buf, EV = KC.srcEv || KC.ev;
-    const kills = c.k ? [c.k] : EV.filter((e) => e.type === "cut" && e.decisive && e.t > world.t - 3.6);
+    const kills = c.kills || (c.k ? [c.k] : EV.filter((e) => e.type === "cut" && e.decisive && e.t > world.t - 3.6));
     if (!kills.length || B.length < 20) return false;
-    // Bench 13.31: from about 3 s before the cut (not before the round began) to a second after it.
-    const k = kills[0], t1 = Math.min(B[B.length - 1].t, k.t + 1.1);
+    KC.kills = kills; KC.ki = 0;   // bench 16: a segment's kills, in order (one in a duel)
+    // Bench 13.31: from about 3 s before the cut (not before the round began) to a second after it (the last one's).
+    const k = kills[0], t1 = Math.min(B[B.length - 1].t, kills[kills.length - 1].t + 1.1);
     let t0 = Math.max(B[0].t, k.t - 3.2, (KC.rStart || -1e9) + 0.15);
     if (t0 > k.t - 0.5) t0 = Math.max(B[0].t, k.t - 3.2);   // bench 15.3: never a replay that starts after its cut
     // Everything is worked out first: only then is the replay on (a failure here leaves the fight as it was).
@@ -8261,10 +8803,9 @@ function fightLogSummary(rows) {
     if (!first) FX.restore(typeof structuredClone === "function" ? structuredClone(KC.fxSave) : JSON.parse(JSON.stringify(KC.fxSave)));   // a copy: the saved state must stay as it was for the end
     const who = k.by === 0 ? (net.role === "guest" && !net.isPlayer ? "Red" : "You") : (net.role === "guest" && !net.isPlayer ? "Blue" : "They");
     const draw = world.round.result === "ai-uchi";
-    const Q9 = KC.queue, head = Q9 ? (KC.qi === Q9.length - 1 ? (Q9.length > 1 ? "FINAL KILL" : "IPPON") : `KILL ${KC.qi + 1} / ${Q9.length}`) : draw ? "AI-UCHI" : "IPPON";
-    const whoM = Q9 ? (k.by === 0 ? "You" : world.many.sides[k.by] === world.many.sides[0] ? "Your ally" : "They") : who;
-    kcEl.querySelector(".kcap").innerHTML = `${head} <span class="dim">&middot; ${esc(whoM)}: ${esc(k.label || k.kind || "cut")} to the ${esc(k.region || "body")}</span>`;
-    Object.assign(KC, { kill: k, tk: k.t, t0, t1, rt: t0, hold: 0, wall: 0, trans: null }, first ? { skips: [false, false], click: false, sawHost: false, need: kcPlayers(), prevX: [true, true] } : {});
+    KC.killBase = first ? 0 : KC.killBase + (KC.prevKills || 0); KC.prevKills = kills.length;
+    kcCaption(k, who, draw);
+    Object.assign(KC, { kill: k, tk: k.t, t0, t1, rt: t0, hold: 0, wall: 0, tiltRt: null, tiltUp: 0 }, first ? { trans: null } : {}, first ? { skips: [false, false], click: false, sawHost: false, need: kcPlayers(), prevX: [true, true] } : {});
     Object.assign(KC, {   // a button already down doesn't skip: press it again
       fxSave, u, right, mid, vi, shot: null, shotT0: t0, cm: null, side: cam.pos && V.dot(V.sub(cam.pos, mid), right) < 0 ? -1 : 1 });
     KC.on = true; KC.dtR = 0; sparks.length = 0;
@@ -8272,6 +8813,21 @@ function fightLogSummary(rows) {
     if (!first) kcUndo();
     kcEl.classList.add("on"); document.body.classList.add("kcon");
     return true;
+  }
+  // Bench 16: the caption for the kill now in view (a segment can hold several, numbered across the whole replay).
+  function kcCaption(k, who, draw) {
+    const Q9 = KC.queue, n = KC.nKills || 1, at = (KC.killBase || 0) + (KC.ki || 0);
+    const head = Q9 ? (at === n - 1 ? (n > 1 ? "FINAL KILL" : "IPPON") : `KILL ${at + 1} / ${n}`) : draw ? "AI-UCHI" : "IPPON";
+    const whoM = (k.by !== 0 && seatName(k.by)) || (Q9 ? (k.by === 0 ? "You" : world.many.sides[k.by] === world.many.sides[0] ? "Your ally" : "They") : who);   // bench 16: online, by name
+    kcEl.querySelector(".kcap").innerHTML = `${head} <span class="dim">&middot; ${esc(whoM)}: ${esc(k.label || k.kind || "cut")} to the ${esc(k.region || "body")}</span>`;
+  }
+  // Bench 16: within a segment, the camera and caption move on to the next kill once the one before it is done.
+  function kcFocus() {
+    const K9 = KC.kills; if (!K9 || K9.length < 2) return;
+    let ki = 0; while (ki < K9.length - 1 && KC.rt > K9[ki].t + 0.45) ki++;
+    if (ki === KC.ki) return;
+    KC.ki = ki; const k = K9[ki]; KC.kill = k; KC.tk = k.t; KC.vi = typeof k.on === "number" ? k.on : 1 - k.by;
+    kcCaption(k, k.by === 0 ? "You" : "They", false);
   }
   function kcEnd() {
     kcUndo(); KC.src = null; KC.srcEv = null; KC.queue = null; KC.trans = null; kcEl.querySelector(".kwipe").classList.remove("go");
@@ -8310,19 +8866,30 @@ function fightLogSummary(rows) {
       }
       kcApply(t2); try { FX.update(world, t2 - KC.rt); } catch (er) { /* presentation only */ } FX.takeFeel();
       KC.dtR = t2 - KC.rt;
-      KC.rt = t2;
+      KC.rt = t2; kcFocus();
     } else { KC.hold += dtF; KC.dtR = 0; }
     // Bench 15.2: between a fight of several's kills, a wipe: a dark band sweeps across, and under it the next kill
     // takes the screen. Skipping ends them all.
+    // Bench 16: between segments, by default a straight cut; Settings, Experimental: fade through white, through black,
+    // or dissolve (the last frame held over the next and fading away).
     if (KC.trans) {
       KC.trans.t += dtF;
-      if (!KC.trans.swapped && KC.trans.t >= 0.3) { KC.trans.swapped = true; KC.qi++; if (!kcClip(KC.queue[KC.qi], false)) { kcEnd(); return; } KC.trans = { t: 0.3, swapped: true }; }
-      if (KC.trans && KC.trans.t >= 0.65) KC.trans = null;
+      const T9 = KC.trans, half = T9.kind === "dissolve" ? 0 : T9.kind === "off" ? 0 : 0.35, len = T9.kind === "off" ? 0 : T9.kind === "dissolve" ? 0.7 : 0.7;
+      if (!T9.swapped && T9.t >= half) {
+        T9.swapped = true;
+        if (T9.kind === "dissolve") kcSnapshot();
+        KC.qi++; if (!kcClip(KC.queue[KC.qi], false)) { kcEnd(); return; }
+        KC.trans = T9;
+      }
+      const fe = kcEl.querySelector(".kfade");
+      if (T9.kind === "white" || T9.kind === "black") { fe.style.background = T9.kind === "white" ? "#f4efe6" : "#000"; fe.style.opacity = String(T9.t < half ? T9.t / half : Math.max(0, 1 - (T9.t - half) / (len - half))); }
+      else if (T9.kind === "dissolve") fe.style.opacity = String(Math.max(0, 1 - T9.t / len));
+      if (T9.t >= len) { KC.trans = null; fe.style.opacity = "0"; fe.style.backgroundImage = ""; }
     }
     const skipAll = KC.skips.filter(Boolean).length >= need;
     const clipDone = (KC.rt >= KC.t1 && KC.hold > 0.4) || KC.wall > 9;
     if (!G && !skipAll && clipDone && KC.queue && KC.qi < KC.queue.length - 1 && !KC.trans) {
-      KC.trans = { t: 0, swapped: false }; const wp = kcEl.querySelector(".kwipe"); wp.classList.remove("go"); void wp.offsetWidth; wp.classList.add("go");
+      KC.trans = { t: 0, swapped: false, kind: ui.kcTrans || "off" };   // bench 16 (the wipe of 15.2 is gone)
       return;
     }
     if (KC.trans) return;
@@ -8336,10 +8903,29 @@ function fightLogSummary(rows) {
   // the cut comes and holding there through the fall.
   function kcView() {
     const d = KC.rt - KC.tk, f0 = cam.fov || 0.62, pa = kcPose(KC.kill.by, KC.rt), pv = kcPose(KC.vi, KC.rt), A = pa.pelvis, Vp = pv.pelvis;
-    const mid = V.scale(V.add(A, Vp), 0.5), sep = Math.hypot(Vp[0] - A[0], Vp[2] - A[2]), rt = V.scale(KC.right, KC.side), at = (p, y) => [p[0], y, p[2]];
+    const mid = V.scale(V.add(A, Vp), 0.5), sep = Math.hypot(Vp[0] - A[0], Vp[2] - A[2]), at = (p, y) => [p[0], y, p[2]];
+    // Bench 16: a little life in the side view. It follows the line between them slowly (so a sidestep shows as the
+    // pair turning on the screen rather than the camera turning with them) and rises a little while the line turns
+    // under it, looking down on the step; then settles back to the side.
+    const now = V.norm([Vp[0] - A[0], 1e-6, Vp[2] - A[2]]), perp = V.scale([-now[2], 0, now[0]], V.dot([-now[2], 0, now[0]], V.scale(KC.right, KC.side)) < 0 ? -1 : 1);
+    const tl = sideTilt(KC, perp, V.scale(KC.right, KC.side)), rt = tl.rt;
     KC.cm = KC.cm ? V.lerp(KC.cm, mid, 0.06) : mid;
     const k = 0.6 * smooth(-0.7, 0, d) + 0.4 * (1 - smooth(1.2, 2.6, sep)), c = KC.cm;
-    return { pos: at(V.madd(c, rt, lerp(4.4 + 0.3 * sep, 2.9, k)), 1.2), look: at(c, lerp(1.05, 1.15, k)), fov: f0 * lerp(0.72, 0.62, k) };
+    return { pos: at(V.madd(c, rt, lerp(4.4 + 0.3 * sep, 2.9, k)), 1.2 + tl.up), look: at(c, lerp(1.05, 1.15, k)), fov: f0 * lerp(0.72, 0.62, k) };
+  }
+  // Bench 16: the side view's slow follow and its rise (both replay cameras). st keeps the smoothed side; want: the
+  // side square to them now; start: where it began. Returns the side to put the camera on and how far up (m).
+  function sideTilt(st, want, start) {
+    const now = performance.now(), dt = clamp((now - (st.tiltT || now)) / 1000, 0, 0.1); st.tiltT = now;
+    if (st.tiltRt && V.dot(st.tiltRt, want) < -0.2) st.tiltRt = null;   // the sides changed over: start again there
+    st.tiltRt = st.tiltRt ? V.norm(V.lerp(st.tiltRt, want, Math.min(1, dt / 1.1))) : start;
+    const lag = Math.abs(Math.asin(clamp(st.tiltRt[0] * want[2] - st.tiltRt[2] * want[0], -1, 1)));
+    st.tiltUp = (st.tiltUp || 0) + (Math.min(0.9, lag * 1.6) - (st.tiltUp || 0)) * Math.min(1, dt / 0.35);
+    return { rt: st.tiltRt, up: st.tiltUp };
+  }
+  // Bench 16: the dissolve: the frame on screen as the next segment begins, held over it and fading away.
+  function kcSnapshot() {
+    try { const cv = document.getElementById("view"), fe = kcEl.querySelector(".kfade"); fe.style.background = "transparent"; fe.style.backgroundImage = `url(${cv.toDataURL("image/jpeg", 0.85)})`; fe.style.backgroundSize = "100% 100%"; fe.style.opacity = "1"; } catch (e) { /* presentation only */ }
   }
 
   // ---------------------------------------------------------------- bench 13.3: music
@@ -8511,8 +9097,8 @@ function fightLogSummary(rows) {
     // Bench 14.2: online, a replay doesn't run over the fight. A guest's replay plays here while the live fight is kept
     // aside (the host's snapshots go into it, and the host holds the fight); the host's own replay holds it too.
     if (net.role === "guest" && REC.liveWorld) { const w0 = world; world = REC.liveWorld; try { netGuestFrame(dtF, now, IDLE); } finally { REC.liveWorld = world; world = w0; } }
-    else if (net.role === "guest") { if (hitStop > 0) hitStop -= dtF; netGuestFrame(dtF, now, info.inputs[0]); }
-    if (net.role === "guest" && !REC.play) { /* the host steps the fight */ }
+    else if (net.role === "guest") { if (hitStop > 0) hitStop -= dtF; netGuestFrame(dtF, now, guestPad(info.inputs[0])); }
+    if (net.role === "guest" && !REC.play && !net.waitLocal) { /* the host steps the fight */ }
     else if (pausedByMenu) acc = 0;
     else if (netPause() === 2 && !REC.play) acc = 0;                    // bench 14.2: the online player is watching a replay
     else if (KC.on) acc = 0;                                              // bench 13.3: the fight waits for the kill replay
@@ -8524,8 +9110,7 @@ function fightLogSummary(rows) {
       while (acc >= P.dt) {
         const n = world.round.n;
         if (REC.play) { if (!replayStep()) { acc = 0; break; } }
-        else if (world.many) stepMany(world, live, P.dt);   // bench 15: not recorded (replays are of duels)
-        else { if (!REC.cur) recStart(); recStep(live); step(world, live, P.dt); }
+        else { if (!REC.cur) recStart(); recStep(live); if (world.many) stepMany(world, live, P.dt); else step(world, live, P.dt); }   // bench 16: fights of several recorded too
         if (world.round.n !== n) { for (const tr of trails) tr.length = 0; trace.length = marks.length = 0; FX.reset(); if (!REC.play) { recKeepCurrent("round"); recStart(); } }
         sampleTrails();
         acc -= P.dt;
@@ -8533,6 +9118,7 @@ function fightLogSummary(rows) {
     }
     if (net.role !== "guest" && !REC.play) logTick();
     if (net.role === "host" && net.link) { if (REC.liveWorld) { const w0 = world; world = REC.liveWorld; try { netHostFrame(now); } finally { REC.liveWorld = world; world = w0; } } else netHostFrame(now); }
+    try { dirTick(now); } catch (e) { /* the list of open games is a nicety */ }   // bench 16
     fightCall();
     takeEvents(); if (!KC.on) kcRecord(); kcFrame(dtF, info.inputs, pausedByMenu); vidFrame(); try { musFrame(dtF); } catch (er) { /* presentation only */ } soundWind(pausedByMenu || KC.on ? 0 : dtF); menuRender();
     if (!pausedByMenu && !KC.on) { try { FX.update(world, dtF * (ui.paused ? 1 : (hitStop > 0 ? 0.15 : 1) * (ui.slow ? 0.25 : 1) * fleshScale())); } catch (er) { /* presentation only */ } }
@@ -8558,7 +9144,7 @@ function fightLogSummary(rows) {
     shake = Math.max(0, shake - dtF * 0.25);
     if (KC.on) { try { kcApply(KC.rt); R3.render(world, kcView(), [[], []], { trails: false, sparks, fx: FX }); } catch (er) { kcUndo(); kcEnd(); throw er; } finally { kcUndo(); } }   // bench 13.3
     else R3.render(world, view, trails, { trails: ui.trails, sparks, fx: FX });
-    drawMap(); drawTrace(); drawContact(); drawGrapple();
+    drawMap(); drawContact(); drawGrapple();   // (bench 16: the point-speed graph is gone; the injury outlines are in its place)
     hudT -= dtF;
     if (hudT <= 0) { hud.className = "panel " + ui.panel; if (ui.panel !== "hidden") hud.innerHTML = hudHtml(info); hudT = 0.1;
       const hw = ui.panel === "hidden" ? 14 : hud.offsetWidth + 28;
@@ -8578,7 +9164,7 @@ function fightLogSummary(rows) {
   requestAnimationFrame(frame);
   sw2Init();
   soundStart();   // bench 11.91: made now; it plays at once where the browser allows, otherwise at the first click or key
-  window.__bench = { get world() { return world; }, kc: KC, get sparks() { return sparks; }, slideNow, clashSparks, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
+  window.__bench = { get world() { return world; }, get lob() { return net.lob; }, get dir() { return DIR; }, kc: KC, get sparks() { return sparks; }, slideNow, clashSparks, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     titleStart, get title() { return ui.title; }, netCfg: { host: hostCfg, take: takeHostCfg, restore: restoreOwnCfg }, notice,
     rec: { REC, save: recSave, watch: recWatch, back: recBackToFight, netPause, netPauseText, kcHuman, keep: recKeepCurrent, index: recIndex, file: recFile, json: recJSON, parse: recParse, canon: canonInput }, fx: FX,
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
