@@ -485,7 +485,10 @@ const P = {
     // Bench 11.9: R1 with R2 held is a committed tsuki, as R2 commits a cut: the body drives in behind the point (the
     // committed cut's step), the arms reach further (reach x over), and it can't be pulled back for dur s; then it
     // comes back slower (backC s). R1 alone stays the arms-only thrust: quick, and it can be withdrawn.
-    committed: { over: 1.25, dur: 0.42, backC: 0.4 } },
+    // Bench 17.3 (Nathan: "make it so also the R2 + R1 commited stab extends at a much faster rate"): its point goes out
+    // with a time constant of outC (0.03 s, a third of the plain thrust's 0.09): nine-tenths of the way in about 0.07 s
+    // (it was about 0.2 s).
+    committed: { over: 1.25, dur: 0.42, backC: 0.4, outC: 0.03 } },
   // L1: a receiving stroke, driven, with the side of the blade (shinogi) to the incoming cut. Tap to make it,
   // hold to stay there (a block). The stick picks it: up or centred suriage, left or right a roof over the head
   // that the cut slides off (ukenagashi), down a low receive.
@@ -1946,7 +1949,7 @@ function swordStep(f, w, inp, dt) {
   const tc = f.tsukiC && w.t - f.tsukiC.t0 < TC.dur && !limp;
   if (f.tsukiC && !tc) { if (!f.tsukiC.done) { f.tsukiC.done = true; f.tsukiC.end = w.t; } if (w.t - f.tsukiC.end > TC.backC) f.tsukiC = null; }
   const thrT = tc ? TC.over : !limp && inp.thrust && !recv ? 1 : 0;
-  f.thrust += (thrT - f.thrust) * Math.min(1, dt / (thrT > f.thrust ? P.thrust.out : f.tsukiC ? TC.backC : P.thrust.back));
+  f.thrust += (thrT - f.thrust) * Math.min(1, dt / (thrT > f.thrust ? (tc ? TC.outC : P.thrust.out) : f.tsukiC ? TC.backC : P.thrust.back));   // bench 17.3: outC
   // Give: the hands and wrists yield to a knock and spring back, stiffer and quieter with a firm grip.
   const fr = TAU * lerp(G.loose.spring, G.firm.spring, gq), k = fr * fr, cd = 2 * lerp(G.loose.damping, G.firm.damping, gq) * fr, gv = f.give;
   for (let i = 0; i < 3; i++) {
