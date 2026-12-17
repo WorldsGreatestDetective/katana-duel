@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 20</title>
+<title>Katana duel, bench 21</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -247,10 +247,10 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 20 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 21 &middot; a PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 20 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 21 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -528,7 +528,7 @@ const POSES = [
     lead: "L", hanmi: -0.7, twist: 0.15, lean: 0.02, drop: 0.06, stance: [0.24, 0.24, 0.12] },
   { name: "Gedan", a: [0, -1], detent: true, hands: [0, 0.9, -0.28], b: [0, -0.38, -0.92], e: [0, -1, 0.3],
     lead: "R", hanmi: 0, twist: 0, lean: 0.08, drop: 0.06, stance: [0.2, 0.22, 0.11] },
-  { name: "Kasumi", a: [-0.71, 0.71], detent: true, hands: [0.1, 1.5, -0.22], out: [0, 0, -0.15] /* bench 19: held 15 cm further out (only near the guard itself: blendPose): with the hilt at the chin the left wrist ran out, and the elbow had to fold across the chest to hold it */, b: [-0.12, 0.02, -1], e: [0, 1, 0],
+  { name: "Kasumi", a: [-0.71, 0.71], detent: true, hands: [0.1, 1.5, -0.22], out: [0, 0.02, -0.18] /* bench 21: 3 cm further and 2 cm higher, for shoulders that rise to it. Bench 19: held 15 cm further out (only near the guard itself: blendPose): with the hilt at the chin the left wrist ran out, and the elbow had to fold across the chest to hold it */, b: [-0.12, 0.02, -1], e: [0, 1, 0],
     lead: "R", hanmi: 0, twist: -0.1, lean: 0, drop: 0.04, stance: [0.2, 0.22, 0.11] },
   { name: "Right", a: [1, 0], detent: false, hands: [0.24, 1.18, -0.16], b: [0.95, 0.12, -0.05], e: [0.1, 0, -1],
     lead: "R", hanmi: -0.25, twist: -0.45, lean: 0, drop: 0.05, stance: [0.2, 0.22, 0.12] },
@@ -550,9 +550,9 @@ function flatFrame(b, face) {                      // sword frame with its flat 
 // slanting down to one side, that the cut slides off. `knock` is where the incoming cut is sent (body frame).
 const RECEIVES = {
   suriage: { hands: [0.15, 1.2, -0.42], b: [-0.36, 0.72, -0.6], face: [0.75, 0.55, -0.2], s: [-0.1, 0.55], knock: [1, 0.15, 0], label: "suriage" },
-  // Bench 18: the two high ones 3 cm higher (1.68 before), over a head 4 cm higher.
-  left: { hands: [0.14, 1.71, -0.24], b: [-0.75, -0.25, -0.65], face: [0, 1, -0.2], s: [0.6, 0.75], knock: [-1, -0.3, 0], label: "ukenagashi (left)" },
-  right: { hands: [-0.1, 1.71, -0.3], b: [0.6, -0.25, -0.8], face: [0, 1, -0.2], s: [-0.6, 0.75], knock: [1, -0.3, 0], label: "ukenagashi (right)" },
+  // Bench 18: the two high ones 3 cm higher (1.68 before), over a head 4 cm higher. Bench 21: 3 more: the shoulders rise to them; the left one 6 cm nearer the middle, where both hands stay closed on the hilt.
+  left: { hands: [0.08, 1.74, -0.24], b: [-0.75, -0.25, -0.65], face: [0, 1, -0.2], s: [0.6, 0.75], knock: [-1, -0.3, 0], label: "ukenagashi (left)" },
+  right: { hands: [-0.1, 1.74, -0.3], b: [0.6, -0.25, -0.8], face: [0, 1, -0.2], s: [-0.6, 0.75], knock: [1, -0.3, 0], label: "ukenagashi (right)" },
   low: { hands: [-0.06, 1.02, -0.36], b: [0.42, -0.8, -0.42], face: [0.35, 0.3, -0.9], s: [0.25, -0.75], knock: [0.9, -0.4, 0], label: "low receive" },
   lowLeft: { hands: [0.06, 1.02, -0.36], b: [-0.42, -0.8, -0.42], face: [-0.35, 0.3, -0.9], s: [-0.25, -0.75], knock: [-0.9, -0.4, 0], label: "low receive (left)" }
 };
@@ -776,15 +776,15 @@ function swordPoseAt(f, s) {
   if (pm > 0) hands = V.lerp(hands, P.cq.pommel.to, pm);
   hands = V.add(hands, f.give.h);
   if (f.idle > 0) { const io = idleOffsets(f); if (io) hands = V.add(hands, io.hands); }   // bench 14.1: the point lives
-  { const bl = bodyLean(f), r = P.body.spine * 0.85; if (bl.F || bl.R) hands = V.add(hands, [Math.sin(bl.R) * r, -(2 - Math.cos(bl.F) - Math.cos(bl.R)) * r, -Math.sin(bl.F) * r]); }   // bench 14.1: with the chest's lean
+  { const bl = bodyLean(f); if (bl.F || bl.R) hands = V.add(hands, bendOffset(bl.F, bl.R, P.body.spine * 0.85)); }   // bench 14.1: with the chest's lean (bench 21: bent at the waist)
   if (f.kick) { const kp = kickPhase(f.kick), kb = f.kick.kind === "roundhouse" ? rhBody(kp) : kickBody(kp); hands = V.add(hands, [0, -(1 - Math.cos(kb.lean)) * 0.4, -0.85 * kb.shift + Math.sin(kb.lean) * 0.4]); }   // bench 14.1: the hands go with the hips into a kick, and back with the shoulders
   if (f.low) hands = V.add(hands, [0, -P.orimi.drop * P.orimi.hands * f.low, -0.06 * f.low]);   // bench 11: the hands come down with the hips
   if (f.katate) hands = V.madd(hands, V.norm([0.3 * b[0], 0, -1]), P.katate.reach * f.katate * (f.cut && f.cut.kind === "cut" ? 1 : 0.4));   // one hand: the shoulder turns in, the reach is longer
   // Bench 20: the hands go round his own face, not across it (JodanPosErr: from jodan to kasumi and back they brushed it).
   // Near the head's height and closer than P.sword.faceR, the sword goes further out in front.
   if (!(f.cut && (f.cut.kind === "receive" || f.cut.great)) && !f.down) {
-    const B = P.body, bd = f.bd, qC = Q.mul(yawQ(bd.hanmi + bd.twist), Q.axis([1, 0, 0], -bd.lean));
-    const nb = V.add([0, B.pelvisY - bd.drop, 0.05 * bd.lean - bd.shift], Q.rot(qC, [0, B.spine, 0])), hd = V.add(V.add(nb, Q.rot(qC, [0, B.neck * 0.6, -B.neckFwd])), [0, B.headUp, -B.headFwd]);
+    const B = P.body, bd = f.bd, tk = trunkFrom([0, B.pelvisY - bd.drop, 0.05 * bd.lean - bd.shift], bd.hanmi, bd.hanmi + bd.twist, bd.lean, 0, 0), qC = tk.qChest;
+    const nb = tk.neckBase, hd = V.add(V.add(nb, Q.rot(qC, [0, B.neck * 0.6, -B.neckFwd])), [0, B.headUp, -B.headFwd]);
     let out = 0;
     for (const off of [S.handsMid - S.leftHand, S.handsMid, S.handsMid - S.rightHand]) {
       const h = V.madd(hands, b, off), d = V.sub(h, hd), R = P.sword.faceR, side = Math.hypot(d[0], d[1] * 0.8);
@@ -835,11 +835,10 @@ function limitSword(f, dt) {
 // Bench 19: the arm ends at the wrist, and the hand holds the hilt from there the way it is rolled round it.
 function withinReach(f, hands, b, e) {
   const B = P.body, S = P.sword, bd = f.bd, L = B.upperArm + B.forearm - 0.012, toW = [0, 1].map((i) => wristOff(f, i, b, e));
-  const pelvis = [0, B.pelvisY - bd.drop, 0.05 * bd.lean - bd.shift], qChest = Q.mul(yawQ(bd.hanmi + bd.twist), Q.axis([1, 0, 0], -bd.lean));
-  const neckBase = V.add(pelvis, Q.rot(qChest, [0, B.spine, 0]));
-  const sh = [-1, 1].map((side) => V.add(neckBase, Q.rot(qChest, [side * B.shoulderX, -B.shoulderDown, 0.01])));
+  const { qChest, neckBase } = trunkFrom([0, B.pelvisY - bd.drop, 0.05 * bd.lean - bd.shift], bd.hanmi, bd.hanmi + bd.twist, bd.lean, 0, 0);
   for (let it = 0; it < 3; it++) {
-    const tsuba = V.madd(hands, b, S.handsMid), hs = [V.add(V.madd(tsuba, b, -S.leftHand), toW[0]), V.add(V.madd(tsuba, b, -S.rightHand), toW[1])];
+    const tsuba = V.madd(hands, b, S.handsMid), gr = [V.madd(tsuba, b, -S.leftHand), V.madd(tsuba, b, -S.rightHand)], hs = [V.add(gr[0], toW[0]), V.add(gr[1], toW[1])];
+    const sh = [shoulderAt(0, neckBase, qChest, gr[0]), shoulderAt(1, neckBase, qChest, gr[1])];   // bench 21: the shoulder goes with the hand
     let worst = 0, dir = null;
     for (let i = f.grab || (f.katate || 0) > 0.5 ? 1 : 0; i < 2; i++) { const d = V.sub(sh[i], hs[i]), x = V.len(d) - L; if (x > worst) { worst = x; dir = V.scale(d, 1 / V.len(d)); } }
     if (!dir) break;
@@ -925,15 +924,13 @@ function pose(f) {                                   // world positions and fram
   // Chest: twisted over the hips and leaning forward.
   const bl = bodyLean(f), kzF = bl.F, kzR = bl.R;   // bench 14.1: off balance the body goes the way it is broken
   const chestYaw = pelvisYaw + bd.twist - P.living.counter * gait.yaw - (rh ? (1 - P.hurt.rhCarry) * kk.side * kb.turn : 0);   // bench 14.1: in a roundhouse the shoulders stay nearly square: the hips turn over; bench 16: no, the chest turns with them (rhCarry)
-  const qChest = Q.mul(Q.mul(yawQ(chestYaw), Q.axis([0, 0, 1], -kzR)), Q.axis([1, 0, 0], -(bd.lean - kb.lean + kzF)));
-  const neckBase = V.add(pelvis, Q.rot(qChest, [0, B.spine, 0]));
+  const { qChest, qWaist, waist, neckBase } = trunkFrom(pelvis, pelvisYaw, chestYaw, bd.lean - kb.lean, kzF, kzR);   // bench 21: in two pieces
   // Sword and hands in the world.
   const qSword = Q.mul(yawQ(yawW), sp.q), tsuba = toWorld(f, sp.tsuba);
   const along = (d) => V.add(tsuba, Q.rot(qSword, [0, d, 0]));
   const hand = [along(-S.leftHand), along(-S.rightHand)];   // [left, right]
   if (f.grab) hand[0] = V.lerp(hand[0], f.grab.at, f.grab.k);   // the left hand off the hilt, on their wrist
   if (f.heldBy && f.struggle) hand[1] = V.add(hand[1], [f.struggle[0] * 0.1, 0.03 * Math.hypot(f.struggle[0], f.struggle[1]), f.struggle[1] * 0.1]);   // the held wrist strains toward the pull
-  // Shoulders shrug a little when the hands go above them.
   // Bench 13.3: one hand on the sword, the other hangs loose by the left thigh, a little out and forward, carried round by
   // the chest's turn (not the feet's). Bench 11 put it at a point fixed by the feet: in a level cut the chest turned away
   // from it, and the arm stuck out at the elbow or reached behind the back and through the body to get there.
@@ -948,10 +945,7 @@ function pose(f) {                                   // world positions and fram
       hand[0] = V.lerp(hand[0], V.add(neckBase, Q.rot(qChest, fh)), k);
     }
   }
-  const shoulder = [0, 1].map((i) => {
-    const side = i ? 1 : -1, base = V.add(neckBase, Q.rot(qChest, [side * B.shoulderX, -B.shoulderDown, 0.01]));
-    return V.add(base, [0, clamp((hand[i][1] - base[1]) * 0.12, 0, 0.035), 0]);
-  });
+  const shoulder = [0, 1].map((i) => shoulderAt(i, neckBase, qChest, hand[i]));   // bench 21: on their collarbones (core-q.js)
   // Head: faces the opponent, stays nearly level when the body leans.
   let qHead = Q.mul(yawQ(yawW + 0.25 * (bd.hanmi + bd.twist)), Q.axis([1, 0, 0], -0.15 * bd.lean));   // eyes stay on the opponent
   if (jsh) qHead = Q.mul(Q.mul(yawQ(yawW + 0.25 * (bd.hanmi + bd.twist) - jsh.hy), Q.axis([0, 0, 1], -jsh.hr)), Q.axis([1, 0, 0], -0.15 * bd.lean - jsh.hp));   // bench 15.3: snapped round, thrown back, dropped
@@ -982,7 +976,7 @@ function pose(f) {                                   // world positions and fram
     let on = f.noSword ? 0 : 1;
     if (i === 0) on *= f.grab ? 1 - f.grab.k : 1 - (f.katate || 0);
     if (f.elbow && i === f.elbow.side) { const t = f.elbow.t, D = f.elbow.v.dur; on *= 1 - smooth(0, 0.08, t) * (1 - smooth(D - 0.08, D, t)); }
-    const A = { sh: shoulder[i], grip: hand[i], rest: V.sub(r.joint, shoulder[i]), yc: Yc, zc: Zc, b: bladeW, e: edgeW, on, head, trunk: [V.add(pelvis, Q.rot(qChest, [0, 0.05, 0])), V.add(neckBase, Q.rot(qChest, [0, -0.12, 0]))] };
+    const A = { sh: shoulder[i], grip: hand[i], rest: V.sub(r.joint, shoulder[i]), yc: Yc, zc: Zc, b: bladeW, e: edgeW, on, head, trunk: [V.add(pelvis, Q.rot(qWaist, [0, 0.05, 0])), V.add(neckBase, Q.rot(qChest, [0, -0.12, 0]))] };
     if (i === 1 && f.heldBy && f.struggle) A.grip = hand[1];
     inArms.push(A);
     return Object.assign({ shoulder: shoulder[i] }, armSolve(f, i, A, r));
@@ -1001,7 +995,7 @@ function pose(f) {                                   // world positions and fram
     return { hip, knee: r.joint, ankle: r.end, ball: V.add(r.end, V.add(V.scale(fd, 0.13), [0, -0.05, 0])), footYaw: fy, footPitch: pitch, planted: !ft.swing };
   });
   const out = {
-    root: [f.p[0], 0, f.p[1]], pelvis, qPelvis, neckBase, qChest, neckTop, head, qHead, arm, leg,
+    root: [f.p[0], 0, f.p[1]], pelvis, qPelvis, waist, qWaist, neckBase, qChest, neckTop, head, qHead, arm, leg,
     sword: f.noSword ? droppedSword(f, S) : { tsuba, q: qSword, tip: along(S.nagasa), kashira: along(-S.tsuka), blade: Q.rot(qSword, [0, 1, 0]), edge: Q.rot(qSword, [1, 0, 0]), omote: Q.rot(qSword, [0, 0, -1]) },
     reachShort: Math.max(arm[0].short, arm[1].short)
   };
@@ -1019,7 +1013,7 @@ function toppled(f, ps) {
   const dn = f.down, pvx = dn.pivotOff ? [f.p[0] + dn.pivotOff[0], f.p[1] + dn.pivotOff[1]] : dn.pivot;
   const d = dn.dir, ax = V.norm([d[1], 0, -d[0]]), q = Q.fromRotVec(V.scale(ax, th)), pv = [pvx[0], 0, pvx[1]];
   const P3 = (p) => V.add(pv, Q.rot(q, V.sub(p, pv))), R = (r) => Q.mul(q, r);
-  const o = { root: ps.root, pelvis: P3(ps.pelvis), qPelvis: R(ps.qPelvis), neckBase: P3(ps.neckBase), qChest: R(ps.qChest), neckTop: P3(ps.neckTop), head: P3(ps.head), qHead: R(ps.qHead),
+  const o = { root: ps.root, pelvis: P3(ps.pelvis), qPelvis: R(ps.qPelvis), waist: P3(ps.waist), qWaist: R(ps.qWaist), neckBase: P3(ps.neckBase), qChest: R(ps.qChest), neckTop: P3(ps.neckTop), head: P3(ps.head), qHead: R(ps.qHead),
     arm: ps.arm.map((a) => ({ shoulder: P3(a.shoulder), elbow: P3(a.elbow), wrist: P3(a.wrist), hand: P3(a.hand), short: a.short })),
     leg: ps.leg.map((l) => ({ hip: P3(l.hip), knee: P3(l.knee), ankle: P3(l.ankle), ball: P3(l.ball), footYaw: l.footYaw, footPitch: l.footPitch - th, planted: false })),
     reachShort: ps.reachShort };
@@ -1033,7 +1027,7 @@ function toppled(f, ps) {
   if (low > 0) low *= smooth(0.4, 1, th / (P.cq.fall.ang * DEG));
   if (Math.abs(low) > 1e-4) {
     const up = (p) => [p[0], p[1] - low, p[2]];
-    for (const k of ["pelvis", "neckBase", "neckTop", "head"]) o[k] = up(o[k]);
+    for (const k of ["pelvis", "waist", "neckBase", "neckTop", "head"]) o[k] = up(o[k]);
     o.arm = o.arm.map((a) => ({ shoulder: up(a.shoulder), elbow: up(a.elbow), wrist: up(a.wrist), hand: up(a.hand), short: a.short }));
     o.leg = o.leg.map((l) => Object.assign({}, l, { hip: up(l.hip), knee: up(l.knee), ankle: up(l.ankle), ball: up(l.ball) }));
     if (!s.dropped) for (const k of ["tsuba", "tip", "kashira"]) o.sword[k] = up(o.sword[k]);
@@ -1077,11 +1071,11 @@ const volR = (v, t) => (v[4] === undefined ? v[2] : v[2] + (v[4] - v[2]) * t);
 const volArm = (j) => (j >= 12 ? j - 12 : j >= 4 && j < 8 ? (j - 4) >> 1 : -1);   // which arm a part in the list is of (0 left, 1 right), or -1
 function hitVolumes(f, ps) {
   const up = (p, d) => V.add(p, Q.rot(ps.qChest, [0, d, 0]));
-  const v = [
+  const v = [   // bench 21: the trunk's two shapes meet at the waist, each along its own piece of the spine
     [ps.head, ps.head, 0.105, "head"],
     [ps.neckBase, ps.neckTop, 0.06, "neck"],
-    [up(ps.pelvis, 0.22), up(ps.neckBase, -0.07), 0.15, "torso"],
-    [up(ps.pelvis, 0.02), up(ps.pelvis, 0.22), 0.14, "torso"]
+    [ps.waist, up(ps.neckBase, -0.07), 0.15, "torso"],
+    [V.add(ps.pelvis, Q.rot(ps.qWaist, [0, 0.02, 0])), ps.waist, 0.14, "torso"]
   ];
   for (const a of ps.arm) { v.push([a.shoulder, a.elbow, 0.05, "upper arm"]); v.push([a.elbow, a.wrist, P.wrist.foreR[0], "forearm", P.wrist.foreR[1]]); }
   for (const l of ps.leg) { v.push([l.hip, l.knee, 0.08, "leg"]); v.push([l.knee, l.ankle, 0.06, "leg"]); }
@@ -2098,11 +2092,12 @@ function bodyStep(f, dt) {
   if (c11) f.lastDirX = c11.dir[0];
   const load = f.loadT !== undefined ? Math.max(0, 1 - (f.tNow - f.loadT) / Rd.load) : 0, check = f.checkT !== undefined ? Math.max(0, 1 - (f.tNow - f.checkT) / Rd.check) : 0;
   t.lean += Rd.lean * f.hardB - 0.12 * check; t.drop += Rd.drop * f.hardB + 0.03 * load; t.shift += Rd.shift * f.hardB - 0.07 * check;
-  t.twist += -Rd.twist * dirX * (f.hardB - 0.6 * load);
+  // Bench 21: the hips are driven into it too, not the chest alone (P.trunk.drive: their share of the same turn).
+  { const x = -Rd.twist * dirX * (f.hardB - 0.6 * load), k = P.trunk.drive; t.hanmi += k * x; t.twist += (1 - k) * x; }
   // Bench 14: winding a great cut, the body coils away from the cut to come (shoulders turned, the weight back);
   // in the cut, it turns through and on past square, the hips under it.
   if (f.wind) { const k = smooth(0, 1, f.wind.k), G = P.great; t.twist -= G.twist * k * f.wind.dir[0]; t.lean -= 0.1 * k * Math.max(0, f.wind.dir[1]); t.shift -= 0.05 * k; t.drop += 0.03 * k; }
-  if (isGreat(f)) { const g = f.cut, u = clamp(cutU({ s0: g.sStart, s1: g.s1 }, f.s), 0, 1.2), G = P.great; t.twist -= G.twist * 1.4 * g.dir[0] * smooth(0, 1, u); t.drop += 0.06 * Math.sin(Math.PI * Math.min(1, u)); t.lean += 0.12 * smooth(0.3, 1, u); t.shift += 0.06; }
+  if (isGreat(f)) { const g = f.cut, u = clamp(cutU({ s0: g.sStart, s1: g.s1 }, f.s), 0, 1.2), G = P.great; { const x = -G.twist * 1.4 * g.dir[0], k = P.trunk.great; t.hanmi += k * x * smooth(0, 0.35, u); t.twist += x * (smooth(0, 1, u) - k * smooth(0, 0.35, u)); } t.drop += 0.06 * Math.sin(Math.PI * Math.min(1, u)); t.lean += 0.12 * smooth(0.3, 1, u); t.shift += 0.06; }
   // Orimi: the level change.
   t.drop += P.orimi.drop * (f.low || 0); t.lean += P.orimi.lean * (f.low || 0);
   // Held by the wrist: the struggle shows (leaning away from the hold, the hips turning into the pull).
@@ -2117,7 +2112,18 @@ function bodyStep(f, dt) {
   if (f.disabled) { t.drop = 0.32; t.lean = 0.5; t.twist *= 0.3; t.shift = 0.05; }
   // Second-order: the body moves into a stance with a little follow, not in a straight snap.
   const w0 = TAU * 3.2, z = 0.8;
-  for (const key of ["hanmi", "twist", "lean", "drop", "shift"]) {
+  // Bench 21: the hips go first and the chest follows them: it heads for where the hips and the turn over them will have it,
+  // a moment later (P.trunk.after) and a little less briskly, and turns over the hips no further than a spine does.
+  // What the spine can't give, the hips do (the great cut, most of all).
+  const T = P.trunk, tc = t.hanmi + t.twist;
+  t.hanmi += t.twist - softMost(t.twist, T.most[0], T.most[1]);
+  f.chestTo = f.chestTo === undefined ? tc : f.chestTo + (tc - f.chestTo) * Math.min(1, dt / T.after);
+  const wh = TAU * T.hips, wc = TAU * T.chest, aH = wh * wh * (t.hanmi - bd.hanmi) - 2 * z * wh * f.bdV.hanmi;
+  const aC = wc * wc * (f.chestTo - bd.hanmi - bd.twist) - 2 * z * wc * (f.bdV.hanmi + f.bdV.twist);
+  f.bdV.hanmi += aH * dt; f.bdV.twist += (aC - aH) * dt;
+  bd.hanmi += f.bdV.hanmi * dt; bd.twist += f.bdV.twist * dt;
+  if (Math.abs(bd.twist) > T.most[1]) { bd.twist = Math.sign(bd.twist) * T.most[1]; if (f.bdV.twist * bd.twist > 0) f.bdV.twist = 0; }
+  for (const key of ["lean", "drop", "shift"]) {
     f.bdV[key] += (w0 * w0 * (t[key] - bd[key]) - 2 * z * w0 * f.bdV[key]) * dt;
     bd[key] += f.bdV[key] * dt;
   }
@@ -3760,7 +3766,7 @@ function cqAfter(w, inp, dt, only) {
       if (!pm.hit && pm.t > 0.06 && pm.t < 0.17 && w.round.state === "fight") {
         const ps = pose(f), po = pose(o), a = ps.arm[1].hand, b = ps.sword.kashira;
         const qh = closestSegSeg(a, b, po.head, po.head), up = (p, dd) => V.add(p, Q.rot(po.qChest, [0, dd, 0]));
-        const qc = closestSegSeg(a, b, up(po.pelvis, 0.22), up(po.neckBase, -0.07));
+        const qc = closestSegSeg(a, b, po.waist, up(po.neckBase, -0.07));
         if (qh.dist < 0.105 + K.pommel.tol) {
           pm.hit = true;
           o.flinch = Math.max(o.flinch, K.pommel.flinch); o.dazed = w.t + K.pommel.daze; addKuzushi(o, K.pommel.kuzushi, n);
@@ -5584,6 +5590,68 @@ function wristReport(f, ps) {
     return { deg: x.map((v) => v / DEG), use: Math.max(...wristUse(x)), open: Math.hypot(over(x[0], R.turn), over(x[1], R.bend), over(x[2], R.tilt)) / DEG };
   });
 }
+// ================================================================ bench 21: the shoulders and a two-piece spine (Docs/RULES_BODY.md, layer 2)
+// Before, the trunk was one stiff piece from the hips to the neck, and the shoulders were fixed to the top of it (they
+// shrugged up to 3.5 cm). Now:
+// - The trunk bends and turns at a waist: below it the hips' piece (the belly), above it the chest. A person's lower back
+//   hardly turns (1 to 2 degrees a joint): nearly all of the chest's turn over the hips is above the waist. Leaning into a
+//   cut is a hinge at the hips with the back nearly straight; a body folded by a blow, or off balance, bends at the waist.
+// - Each shoulder hangs on a collarbone that turns at its root by the breastbone: it rises with a raised hand, reaches
+//   with a hand that reaches (and round, for one across the body), and draws back with a hand drawn back beside him.
+//   The collarbone keeps its length: the shoulder moves on a ball round the root.
+// - The hips go into a stroke first and the chest follows (bodyStep).
+// Like the wrists, the shoulders follow the sword: nothing here moves it, but a hand can go as much further as the
+// shoulder really goes with it (withinReach).
+P.trunk = {
+  low: 0.265,                                          // m: the waist above the pelvis (Kelvin's spine_04, 26.5 cm)
+  twist: 0.17, lean: 0.85, bend: 0.5,                  // the lower piece's share of the chest's turn, of his own lean, and of a bend from a blow or lost balance
+  most: [35 * DEG, 45 * DEG],                          // how far the chest turns over the hips: free to the first, never past the second
+  drive: 0.4, great: 0.5,                              // the hips' share of the turn a hard stroke puts in, and of the great cut's (it begins with them)
+  hips: 3.8, chest: 3.2, after: 0.04                   // Hz, Hz, s: how briskly each follows the stroke, and how long the chest waits for the hips
+};
+P.girdle = {
+  root: [0.0155, -0.008, 0.002],                       // m: the collarbone's root from the neck's base (Kelvin's clavicle joints); from there to the shoulder is 18.2 cm
+  rise: 0.07, riseAt: [-0.2, 0.45],                    // m: how far the shoulder goes up, and between which heights of the hand over it
+  fwd: 0.045, fwdAt: [0.28, 0.52],                      // m: forward, with a hand this far in front
+  across: 0.02, acrossAt: [0.2, 0.4],                 // m: more for a hand this far over toward the other side
+  back: 0.035, backAt: [-0.22, 0.02], bent: [0.8, 0.92],   // m: back, with a bent arm's hand beside or behind him (an arm hanging straight draws nothing back)
+  drop: 0.015, dropAt: [0.3, 0.48],                    // m: down, with a hand low in front
+  range: { up: 45 * DEG, down: -10 * DEG, fwd: 20 * DEG, back: -15 * DEG }   // a person's (the checks hold it to these)
+};
+// The trunk from the hips up: pelvis and the hips' yaw, the chest's yaw, his own lean (+ forward), and a bend (F forward,
+// R to the right) from a blow or lost balance.
+function trunkFrom(pelvis, yawHips, yawChest, lean, F, R) {
+  const T = P.trunk, at = (yaw, r, l) => Q.mul(Q.mul(yawQ(yaw), Q.axis([0, 0, 1], -r)), Q.axis([1, 0, 0], -l));
+  const qChest = at(yawChest, R, lean + F), qWaist = at(yawHips + T.twist * (yawChest - yawHips), R * T.bend, lean * T.lean + F * T.bend);
+  const waist = V.add(pelvis, Q.rot(qWaist, [0, T.low, 0]));
+  return { qChest, qWaist, waist, neckBase: V.add(waist, Q.rot(qChest, [0, P.body.spine - T.low, 0])) };
+}
+// How far something carried with the chest, r up the trunk, goes with a bend (body frame).
+function bendOffset(F, R, r) {
+  const T = P.trunk, a = T.low, b = r - a, f1 = F * T.bend, r1 = R * T.bend;
+  return [Math.sin(r1) * a + Math.sin(R) * b, -(2 - Math.cos(f1) - Math.cos(r1)) * a - (2 - Math.cos(F) - Math.cos(R)) * b, -Math.sin(f1) * a - Math.sin(F) * b];
+}
+// Where shoulder i (1 the right) is with that hand there. Frame-free: neckBase, qChest and the hand in the same frame.
+function shoulderAt(i, neckBase, qChest, hand) {
+  const G = P.girdle, B = P.body, side = i ? 1 : -1, root = [side * G.root[0], G.root[1], G.root[2]], rest = [side * B.shoulderX, -B.shoulderDown, 0.01];
+  const d = V.sub(Q.rot(Q.conj(qChest), V.sub(hand, neckBase)), rest), far = V.len(d) / (B.upperArm + B.forearm + 0.04);
+  const out = smooth(0.15, 0.35, -d[2]), up = G.rise * smooth(G.riseAt[0], G.riseAt[1], d[1]) - G.drop * smooth(G.dropAt[0], G.dropAt[1], -d[1]) * out;
+  const z = -G.fwd * smooth(G.fwdAt[0], G.fwdAt[1], -d[2]) - G.across * smooth(G.acrossAt[0], G.acrossAt[1], -side * d[0]) * smooth(0.02, 0.15, -d[2])
+    + G.back * smooth(G.backAt[0], G.backAt[1], d[2]) * (1 - smooth(G.bent[0], G.bent[1], far));
+  const r0 = V.sub(rest, root), v = V.norm(V.add(r0, [0, up, z]));
+  return V.add(neckBase, Q.rot(qChest, V.madd(root, v, V.len(r0))));
+}
+// What each collarbone is doing, for the checks, the log and Unreal: degrees up and forward of its rest.
+function girdleReport(ps) {
+  const G = P.girdle, B = P.body, q = Q.conj(ps.qChest);
+  return ps.arm.map((a, i) => {
+    const side = i ? 1 : -1, v = V.sub(Q.rot(q, V.sub(a.shoulder, ps.neckBase)), [side * G.root[0], G.root[1], G.root[2]]), r = [B.shoulderX - G.root[0], -B.shoulderDown - G.root[1], 0.01 - G.root[2]];
+    const el = (x, y, z) => Math.atan2(y, Math.hypot(x, z)), az = (x, z) => Math.atan2(-z, x);
+    return { up: (el(v[0], v[1], v[2]) - el(r[0], r[1], r[2])) / DEG, fwd: (az(side * v[0], v[2]) - az(r[0], r[2])) / DEG, len: V.len(v) };
+  });
+}
+// A turn eased into the end of its range, never past it.
+function softMost(x, a, b) { const u = Math.abs(x); return u <= a ? x : Math.sign(x) * (a + (b - a) * (1 - Math.exp(-(u - a) / (b - a)))); }
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -6453,6 +6521,7 @@ const R3 = (() => {
     G.belly = lathe([[0.135, 0], [0.14, 0.08], [0.15, 0.2], [0.156, 0.25]], 26, 1, 0.68);
     G.chest = lathe([[0.15, 0.17], [0.165, 0.32], [0.165, 0.43], [0.135, B.spine - 0.02], [0.085, B.spine + 0.02], [0.062, B.spine + 0.045]], 26, 1, 0.68);   // bench 18: sloping up to the neck, which is longer
     G.shoulderCap = ellipsoid(0.072, 0.062, 0.07, 10);
+    G.yoke = lathe(roundCap(0.05, 0.06, 0.15, 4), 14);
     G.elbow = ellipsoid(0.043, 0.043, 0.043, 8);
     G.ear = ellipsoid(0.012, 0.026, 0.016, 6);
     G.sleeve = lathe([[0.058, 0.01], [0.062, -0.06], [0.066, -0.18], [0.06, -0.24], [0.046, -0.27]], 16, 1, 0.9);
@@ -6494,9 +6563,10 @@ const R3 = (() => {
     const fwd = Q.rot(ps.qPelvis, [0, 0, -1]);
     // Torso, collar, obi, hakama.
     // Bench 12: the belly turns and leans about half as far as the chest; the chest breathes (faster off balance).
-    const qBelly = slerp(ps.qPelvis, ps.qChest, 0.55), tb = (f.tNow || 0) + i * 1.7, br = 0.011 * Math.sin(tb * TAU * (0.27 + 0.35 * (f.kuzushi || 0)));
-    tag = "belly"; put("belly", qBelly, V.add(ps.pelvis, Q.rot(ps.qChest, [0, 0.02, 0])), kim);
-    tag = "upper"; put("chest", ps.qChest, V.add(ps.pelvis, Q.rot(ps.qChest, [0, 0.02, 0])), kim, [1 + br, 1, 1 + 1.6 * br]);
+    // Bench 21: the belly is the hips' piece of the spine, the chest the piece above the waist.
+    const qBelly = slerp(ps.qWaist, ps.qChest, 0.35), tb = (f.tNow || 0) + i * 1.7, br = 0.011 * Math.sin(tb * TAU * (0.27 + 0.35 * (f.kuzushi || 0)));
+    tag = "belly"; put("belly", qBelly, V.add(ps.pelvis, Q.rot(ps.qWaist, [0, 0.02, 0])), kim);
+    tag = "upper"; put("chest", ps.qChest, V.add(ps.waist, Q.rot(ps.qChest, [0, 0.02 - P.trunk.low, 0])), kim, [1 + br, 1, 1 + 1.6 * br]);
     put("collar", ps.qChest, V.add(ps.neckBase, Q.rot(ps.qChest, [0, 0.0, -0.005])), MAT.under);
     tag = "hips"; put("obi", ps.qPelvis, V.add(ps.pelvis, [0, 0.02, 0]), obi);
     put("hakamaTop", ps.qPelvis, V.add(ps.pelvis, [0, 0.06, 0]), hak);
@@ -6519,12 +6589,14 @@ const R3 = (() => {
       put("sole", fq, V.add(ankle, Q.rot(fq, [0, -0.078, -0.06])), MAT.sole);
     });
     // Arms: sleeves tied back by the tasuki, bare forearms, hands on the tsuka.
+    const back0 = Q.rot(ps.qChest, [0, 0, 1]);
     for (let k = 0; k < 2; k++) {
       const a = ps.arm[k];
       tag = "arm" + k; put("sleeve", alignY(V.sub(a.shoulder, a.elbow), fwd), V.add(a.shoulder, [0, 0.02, 0]), kim, [1, V.len(V.sub(a.elbow, a.shoulder)) / 0.27, 1]);
       tag = "fore" + k; segment("forearm", a.elbow, a.wrist || a.hand, MAT.skin, fwd); tag = "arm" + k;
       put("elbow", ps.qChest, a.elbow, MAT.skin);
       tag = "upper"; put("shoulderCap", ps.qChest, V.add(a.shoulder, Q.rot(ps.qChest, [(k ? 1 : -1) * -0.01, 0.012, 0])), kim);
+      segment("yoke", V.add(ps.neckBase, Q.rot(ps.qChest, [(k ? 1 : -1) * 0.05, -0.03, 0])), a.shoulder, kim, back0, 0.15);   // bench 21: over the collarbone, so a raised or drawn shoulder shows
       // On the hilt, the hand as the wrist has it (bench 19: core-p.js); off it, it follows the forearm, open.
       tag = "fore" + k;
       const off = ps.sword.dropped || !a.wrist || (k === 0 && ((f.katate || 0) > 0.5 || !!f.grab));
@@ -6538,8 +6610,8 @@ const R3 = (() => {
     }
     // Tasuki: the cord that ties the sleeves, crossed over the back.
     const back = Q.rot(ps.qChest, [0, 0, 1]);
-    const sL = V.madd(V.lerp(ps.arm[0].shoulder, ps.neckBase, 0.3), back, 0.1), sR = V.madd(V.lerp(ps.arm[1].shoulder, ps.neckBase, 0.3), back, 0.1);
-    const hL = V.madd(V.add(ps.pelvis, Q.rot(ps.qChest, [-0.12, 0.14, 0])), back, 0.105), hR = V.madd(V.add(ps.pelvis, Q.rot(ps.qChest, [0.12, 0.14, 0])), back, 0.105);
+    const onChest = (x, y) => V.madd(V.add(ps.neckBase, Q.rot(ps.qChest, [x, y, 0.007])), back, 0.1), sL = onChest(-0.1365, -0.0245), sR = onChest(0.1365, -0.0245);   // bench 21: tied over the chest; the shoulders move under it
+    const hL = V.madd(V.add(ps.waist, Q.rot(ps.qChest, [-0.12, -0.12, 0])), back, 0.112), hR = V.madd(V.add(ps.waist, Q.rot(ps.qChest, [0.12, -0.12, 0])), back, 0.112);
     tag = "upper"; for (const [a, b] of [[sL, hR], [sR, hL]]) { const d = V.sub(b, a); put("tasuki", alignY(d, back), a, MAT.tasuki, [1, V.len(d), 1]); }
     // Head and neck.
     tag = "neck"; segment("neck", V.add(ps.neckBase, Q.rot(ps.qChest, [0, -0.04, 0])), ps.neckTop, MAT.skin, fwd);
@@ -7107,7 +7179,7 @@ const r3a = (a) => a.map(r3);
 // ---- the host's fight, as plain JSON
 function netPoseFlat(ps) {
   const o = [], put = (a) => { for (const x of a) o.push(r3(x)); };
-  put(ps.root); put(ps.pelvis); put(ps.qPelvis); put(ps.neckBase); put(ps.qChest); put(ps.neckTop); put(ps.head); put(ps.qHead);
+  put(ps.root); put(ps.pelvis); put(ps.qPelvis); put(ps.waist); put(ps.qWaist); put(ps.neckBase); put(ps.qChest); put(ps.neckTop); put(ps.head); put(ps.qHead);
   for (const a of ps.arm) { put(a.shoulder); put(a.elbow); put(a.wrist); put(a.hand); o.push(r3(a.short)); }
   for (const l of ps.leg) { put(l.hip); put(l.knee); put(l.ankle); o.push(r3(l.footYaw), r3(l.footPitch), l.planted ? 1 : 0); }
   const s = ps.sword; put(s.tsuba); put(s.q); put(s.tip); put(s.kashira);   // bench 19: not blade, edge and omote (q says them): room for the wrists, four fighters in 4 KiB
@@ -7117,7 +7189,7 @@ function netPoseFlat(ps) {
 function netPoseFrom(a, raw) {
   let k = 0;
   const take = (n) => { const r = a.slice(k, k + n); k += n; return r; }, one = () => a[k++];
-  const ps = { root: take(3), pelvis: take(3), qPelvis: take(4), neckBase: take(3), qChest: take(4), neckTop: take(3), head: take(3), qHead: take(4) };
+  const ps = { root: take(3), pelvis: take(3), qPelvis: take(4), waist: take(3), qWaist: take(4), neckBase: take(3), qChest: take(4), neckTop: take(3), head: take(3), qHead: take(4) };
   ps.arm = [0, 1].map(() => ({ shoulder: take(3), elbow: take(3), wrist: take(3), hand: take(3), short: one() }));
   ps.leg = [0, 1].map(() => ({ hip: take(3), knee: take(3), ankle: take(3), footYaw: one(), footPitch: one(), planted: !!one() }));
   ps.sword = { tsuba: take(3), q: take(4), tip: take(3), kashira: take(3) };
@@ -7375,7 +7447,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "20";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "21";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -8521,7 +8593,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 20</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 21</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -8529,7 +8601,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 20</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 21</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
