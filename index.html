@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 23</title>
+<title>Katana duel, bench 24</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -259,12 +259,12 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 23 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 24 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div>
 <div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
 </div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 23 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 24 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -696,7 +696,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 23;
+const RULES_V = 24;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -705,7 +705,9 @@ const v22 = (w) => !!w.rules && w.rules.v >= 22;
 const v221 = (w) => !!w.rules && w.rules.v >= 22.1;
 // Bench 23: the great cut's release, and what the footage of 23 December gave (Bench/Docs/BENCH_23_DESIGN.md).
 const v23 = (w) => !!w.rules && w.rules.v >= 23;
-const stampRules = (w) => { const on = v22(w), on1 = v221(w), on2 = v23(w); guardsFor(on, on2); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; } };
+// Bench 24: the feet (core-s.js; Bench/Docs/BENCH_24_DESIGN.md).
+const v24 = (w) => !!w.rules && w.rules.v >= 24;
+const stampRules = (w) => { const on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w); guardsFor(on, on2); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; } };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -1207,7 +1209,7 @@ function pose(f) {                                   // world positions and fram
     const L = B.thigh + B.shin - 0.01;
     if (hd < L) need = Math.min(need, ankles[i][1] + Math.sqrt(L * L - hd * hd) + B.hipDown);
   }
-  pelvisY = Math.max(need, pelvisY - 0.05);
+  pelvisY = f.v24 && !f.down && f.hipSink !== undefined ? pelvisY - Math.max(0, f.hipSink) : Math.max(need, pelvisY - 0.05);   // bench 24: eased (hipGive)
   const pelvis = [pelvisXZ[0], pelvisY, pelvisXZ[2]];
   // Chest: twisted over the hips and leaning forward.
   const bl = bodyLean(f), kzF = bl.F, kzR = bl.R;   // bench 14.1: off balance the body goes the way it is broken
@@ -1535,8 +1537,8 @@ function tapStep(f, inp, w) {
   f.lunge = { t: 0, v: [(dirB[0] * c + dirB[1] * s) * sp, (-dirB[0] * s + dirB[1] * c) * sp], dur, step: kind };
   f.turnBoost = dur + 0.12;                      // the body turns to face them from the new angle as it lands
   f.dashT0 = w.t; f.dashDur = dur; f.dashChain = false; f.dashMiss = false;   // bench 13.3: a dash to chain off
-  const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
-  startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * dur * 1.1, tg[li].p[1] + f.lunge.v[1] * dur * 1.1], tg[li].yaw, 0.05, 0.3, false, dur);
+  const tg = stanceTargets(f, blendPose(f.s)), ld = tg[1].lead ? 1 : 0, li = !f.v24 ? ld : kind === "hiraki-ashi" ? (m[0] > 0 ? 1 : 0) : 1 - ld;   // bench 24: which foot goes first (core-s.js)
+  gaitDrive(f, li); startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * dur * 1.1, tg[li].p[1] + f.lunge.v[1] * dur * 1.1], tg[li].yaw, 0.05, 0.3, false, dur);
   w.events.push({ id: ++w.nEvents, type: "step", t: w.t, by: w.f.indexOf(f), kind });
   return true;
 }
@@ -1751,16 +1753,18 @@ function feetStep(f, w, dt) {
   const lead = tg[1].lead ? "R" : "L";
   // Advance swings.
   for (let i = 0; i < 2; i++) {
-    const ft = f.feet[i], sw = ft.swing;
-    if (!sw) { ft.heel += (tg[i].heel - ft.heel) * Math.min(1, dt * 8); continue; }
+    const ft = f.feet[i], sw = ft.swing, walk = f.v24 && !f.down;
+    if (!sw) { ft.heel += ((walk ? gaitHeel(f, i, tg[i]) : tg[i].heel) - ft.heel) * Math.min(1, dt * (walk ? 14 : 8)); continue; }
     sw.t += dt;
+    if (sw.gait) gaitAim(f, i, sw, tg[i], dt);
     const u = clamp(sw.t / sw.dur, 0, 1), e = u * u * (3 - 2 * u);
     ft.p = [lerp(sw.from[0], sw.to[0], e), lerp(sw.from[1], sw.to[1], e)];
     ft.yaw = sw.yaw0 + wrap(sw.yaw1 - sw.yaw0) * e;
     sw.h = sw.lift * Math.sin(Math.PI * Math.min(1, u * (sw.stamp ? 1.15 : 1)));
     sw.toeUp = sw.stamp ? 0.25 * Math.sin(Math.PI * u) : 0;
     ft.heel = lerp(sw.heel0, tg[i].heel, e);
-    if (!sw.ext && !sw.stamp) ft.heel += St.heelPeel * (sw.slide ? 0.25 : 1) * Math.sin(Math.PI * Math.min(1, u * 1.4)) * (1 - 0.5 * u);   // bench 12: heel first, then the toes leave
+    if (sw.gait) { if (sw.fwd && sw.gait === 1) sw.toeUp = P.gait.toe * Math.sin(Math.PI * u); }   // (bench 24: the heel is up already; it comes down with the foot)
+    else if (!sw.ext && !sw.stamp) ft.heel += St.heelPeel * (sw.slide ? 0.25 : 1) * Math.sin(Math.PI * Math.min(1, u * 1.4)) * (1 - 0.5 * u);   // bench 12: heel first, then the toes leave
     if (sw.cq === "kick") {                          // bench 12: the leg is in the air (posed by kickPhase); it lands in its place
       ft.p = tg[i].p.slice(); ft.yaw = tg[i].yaw; sw.h = 0; sw.toeUp = 0; ft.heel = 0;
     } else if (sw.ext) {                                    // a kick or sweep: out to the target and back
@@ -1776,9 +1780,10 @@ function feetStep(f, w, dt) {
         const ahead = (sw.to[0] - sw.from[0]) * -Math.sin(f.yaw) + (sw.to[1] - sw.from[1]) * -Math.cos(f.yaw);
         f.bdV.drop += L.landDip * k; f.bdV.lean += L.landLean * clamp(ahead / 0.25, -1, 1) * Math.min(1, k);
       }
-      if (!sw.cq) f.plantT = w.t; ft.swing = null;               // bench 14.3: down, it stays down a moment (footRested)
+      if (!sw.cq) { f.plantT = w.t; if (f.v24) f.plantFoot = i; } ft.swing = null;               // bench 14.3: down, it stays down a moment (footRested)
     }
   }
+  if (gaitOn(f, w)) { gaitNext(f, w, tg, lead); return; }   // bench 24 (core-s.js)
   // Start a step when a planted foot has fallen behind its place in the stance.
   // Bench 14.3: a foot in the air (not a slide) is landed before the other lifts, unless the body is hurrying.
   const hurry = Math.hypot(f.v[0], f.v[1]) > P.foot.slideV;
@@ -1835,7 +1840,7 @@ function startLDash(f, w, dirB, legs, c, s) {
   f.turnBoost = L9.dur + 0.12;
   f.kuzushi = clamp(f.kuzushi + L9.kuzushi, 0, 1);
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
-  startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * L9.dur * 1.1, tg[li].p[1] + f.lunge.v[1] * L9.dur * 1.1], tg[li].yaw, 0.05, 0.3, false, L9.dur);
+  gaitDrive(f, li); startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * L9.dur * 1.1, tg[li].p[1] + f.lunge.v[1] * L9.dur * 1.1], tg[li].yaw, 0.05, 0.3, false, L9.dur);
   f.dashT0 = w.t; f.dashDur = L9.dur; f.dashChain = true; f.dashMiss = false;
   w.events.push({ id: ++w.nEvents, type: "step", t: w.t, by: w.f.indexOf(f), kind: "l-dash" });
 }
@@ -1848,7 +1853,7 @@ function fumikomi(f, w, move, tame, legs, c, s, tier) {
   f.dashT0 = w.t; f.dashDur = dur; f.dashChain = false; f.dashMiss = false;
   if (tier) { f.kuzushi = clamp(f.kuzushi + DT.kuzushi[tier], 0, 1); w.events.push({ id: ++w.nEvents, type: "step", t: w.t, by: w.f.indexOf(f), kind: tier === 2 ? "fumikomi, third tier" : "fumikomi, second tier" }); }
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
-  startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * dur * 1.1, tg[li].p[1] + f.lunge.v[1] * dur * 1.1], tg[li].yaw, P.lunge.lift * (1 + 0.25 * tier), 0.5, true);
+  gaitDrive(f, li); startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * dur * 1.1, tg[li].p[1] + f.lunge.v[1] * dur * 1.1], tg[li].yaw, P.lunge.lift * (1 + 0.25 * tier), 0.5, true);
   f.tame = 0;
   f.okoriT = w.t;
   taiArm(f, w);   // bench 15: into their body, a body check
@@ -1953,7 +1958,7 @@ function startCommitStep(f, w, inp, size) {
   const St = size || P.commit.step, c = Math.cos(f.yaw), s = Math.sin(f.yaw), sp = St.speed * (1 - 0.6 * f.kuzushi);
   f.lunge = { t: 0, v: [-s * sp, -c * sp], dur: St.dur, commit: true };
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
-  startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * St.dur * 1.1, tg[li].p[1] + f.lunge.v[1] * St.dur * 1.1], tg[li].yaw, St.lift, 0.3, true, St.dur);
+  gaitDrive(f, li); startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * St.dur * 1.1, tg[li].p[1] + f.lunge.v[1] * St.dur * 1.1], tg[li].yaw, St.lift, 0.3, true, St.dur);
 }
 // Taiatari: bodies that run into each other exchange momentum; the one that was not driving in loses balance.
 function bodyContact(w, dt) {
@@ -4348,6 +4353,7 @@ function idleOffsets(f) {
 // ---- weight
 function footLoads(f, w, dt) {
   f.injOff = injuryOff(w);
+  if (f.v24) hipGive(f, dt);
   const L = P.load, fwd = [-Math.sin(f.yaw), -Math.cos(f.yaw)], sh = f.bd.shift * L.shift;
   const c0 = [f.p[0] + fwd[0] * sh + f.v[0] * L.vel, f.p[1] + fwd[1] * sh + f.v[1] * L.vel];
   // Bench 14.3: where the weight sits over the feet is eased (P.foot.centreT), relative to the body so a walk doesn't lag.
@@ -4468,7 +4474,7 @@ function greatStep(f, w, inp) {
   f.lunge = { t: 0, v: [fwd[0] * sp, fwd[1] * sp], dur: G.stepDur, commit: true, great: true };
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0, j = back ? 1 - li : li;
   if (f.feet[j].swing && !f.feet[j].swing.cq) f.feet[j].swing = null;
-  startStep(f, j, [tg[j].p[0] + f.lunge.v[0] * G.stepDur, tg[j].p[1] + f.lunge.v[1] * G.stepDur], tg[j].yaw, G.lift, Math.abs(dist), true, G.stepDur);
+  gaitDrive(f, j); startStep(f, j, [tg[j].p[0] + f.lunge.v[0] * G.stepDur, tg[j].p[1] + f.lunge.v[1] * G.stepDur], tg[j].yaw, G.lift, Math.abs(dist), true, G.stepDur);
   f.okoriT = w.t;
 }
 // Every step: how far past the rim the sword is drawn (f.over). Winding, it grows; launched, the sword comes back in
@@ -4651,6 +4657,131 @@ function drawStep(w, i, dt) {
 }
 // Where the feet step to: the stance, moved on by where the hold is drawing them.
 function drawOffset(f) { const dr = f.cq && f.cq.draw; return dr && Math.hypot(dr[0], dr[1]) > 1e-4 ? dr : null; }
+// ---------------------------------------------------------------- bench 24: how a man walks
+// The feet of every bench before this one took eleven steps a second and were both off the floor nine tenths of the time at a
+// walk (Nathan, 13 December: "still too inhuman [...] to read a foot coming off the ground"). From his clips (Docs/FOOTWORK.md):
+// - One foot at a time. The other is down, and has the weight.
+// - The foot on the side the body is going goes first (forward the lead foot, back the rear one, sideways that side's): okuri-ashi. The
+//   other follows as soon as the first is down (okuriAshi 211 to 233, tsugiAshiJ 1063 to 1080). They never cross, but in a passing
+//   step (ayumi-ashi), which is asked for (L3).
+// - A foot lands ahead of its place under the body and leaves from behind it, by the same: the stance opens, then closes.
+// - The rear heel is up already. Before the foot leaves, it peels up to the toes (okuriAshi 219 to 225). The front foot slides low, toes a
+//   little up.
+// Where the BODY goes is as it was: its speed, start, stop and every driving step. Only what the feet do under it is new, so
+// distance and the sword are not. In the clinch, going down, and held, the feet are bench 14.3's (the grappling waits for its own clips).
+P.gait = {
+  v0: 0.25,                      // m/s: slower than this the feet only tidy the stance
+  cycle: [0.72, 0.44], vFull: 1.7,   // s for both feet to have gone once, slow and at a full walk (the clips: 0.6 to 1.1 at demonstration speed)
+  first: 0.45, second: 0.4,      // the share of it each is in the air; what is left, both are down
+  aim: 0.75, aimV: 5,            // the landing is corrected as the body changes speed, over the first of the flight, m/s at most
+  due: 0.8,                      // how far of the way behind its place a foot is let fall before it goes
+  lift: { first: 0.02, second: 0.045, pass: 0.055 }, toe: 0.14,
+  peel: 1.3, peelAt: [0.03, 0.26],   // how far the heel goes up past the stance's own as the foot falls behind (m behind)
+  pass: 0.3,                     // s a passing step is in the air (ayumiAshiJ: 0.33)
+  tidy: { trigger: 0.09, dur: [0.18, 0.28], rest: 0.18, down: 0.03 },
+  drive: { from: 0.45, behind: 0.3, dur: 0.2 },   // in a driving step the rear foot has pushed off and follows before the lead lands, once it is this far through and that far behind (m)
+  apart: 0.12,                   // m the feet are kept apart across the hips: they close, they don't cross
+  reach: 0.44,                   // m the body may leave a planted foot behind before the one in the air is put down for it
+  sink: { max: 0.03, v: 0.25 },   // the hips give this much (m) to a leg at full stretch, and no faster (m/s); the rest is the foot coming up on its toes
+  hurry: 0.05,                   // s a foot in the air has left to come down when a driving step begins
+};
+// The gait's own timing at speed v: both feet's cycle, how long each is up, and how far (s of travel) ahead of its place each lands.
+function gaitAt(v) {
+  const G = P.gait, T = lerp(G.cycle[0], G.cycle[1], clamp(v / G.vFull, 0, 1)), a = G.first * T, b = G.second * T;
+  return { T, up: [a, b], ahead: [(T - a) / 2, (T - b) / 2], down: (T - a - b) / 2 };
+}
+const gaitOn = (f, w) => !!f.v24 && !f.down && !inClinch(f, w) && !drawOffset(f) && !f.heldBy;
+// Which foot goes first that way (0 left, 1 right).
+function gaitFirst(f, tg) {
+  const c = Math.cos(f.yaw), s = Math.sin(f.yaw), x = f.v[0] * c - f.v[1] * s, z = f.v[0] * s + f.v[1] * c;
+  return Math.abs(z) >= Math.abs(x) ? ((z < 0) === tg[1].lead ? 1 : 0) : x > 0 ? 1 : 0;
+}
+// Where foot i may land: not across the other one. A foot that would is put down beside it.
+function gaitClear(f, i, to) {
+  const o = f.feet[1 - i].p, c = Math.cos(f.yaw), s = Math.sin(f.yaw), side = i ? 1 : -1, gap = ((to[0] - o[0]) * c - (to[1] - o[1]) * s) * side, m = P.gait.apart - gap;
+  return m > 0 ? [to[0] + c * side * m, to[1] - s * side * m] : to;
+}
+// A step of the walk in the air: where it lands follows the body.
+function gaitAim(f, i, sw, tg, dt) {
+  const G = P.gait, u = sw.t / sw.dur;
+  if (u > G.aim) return;
+  const v = Math.hypot(f.v[0], f.v[1]), g = gaitAt(v), k = Math.min(Math.max(0, sw.dur - sw.t), f.lunge ? Math.max(0, (f.lunge.dur || P.lunge.dur) - f.lunge.t) : 9) + (f.lunge || v < G.v0 ? 0 : g.ahead[sw.gait - 1]);
+  const at = gaitClear(f, i, [tg.p[0] + f.v[0] * k, tg.p[1] + f.v[1] * k]), d = [at[0] - sw.to[0], at[1] - sw.to[1]], dl = Math.hypot(d[0], d[1]), m = G.aimV * dt, q = dl > m ? m / dl : 1;
+  sw.to = [sw.to[0] + d[0] * q, sw.to[1] + d[1] * q]; sw.yaw1 = sw.yaw1 + wrap(tg.yaw - sw.yaw1) * Math.min(1, dt * 12);
+}
+// How high the heel of a planted foot is: the stance's own, and peeling as the body leaves it behind.
+function gaitHeel(f, i, tg) {
+  const G = P.gait, ft = f.feet[i], c = Math.cos(f.yaw), s = Math.sin(f.yaw), dx = tg.p[0] - ft.p[0], dz = tg.p[1] - ft.p[1];
+  const b = Math.max(-dx * s - dz * c, 0.8 * (dx * c - dz * s) * (i ? -1 : 1));   // left behind as he goes forward, or inward
+  return tg.heel + G.peel * smooth(G.peelAt[0], G.peelAt[1], b);
+}
+function gaitNext(f, w, tg, lead) {
+  const G = P.gait, now = w.t, v = Math.hypot(f.v[0], f.v[1]), switching = lead !== f.leadPrev;
+  if (switching) {                                     // asked for with that foot already in the air: this step becomes the passing one
+    const i = lead === "R" ? 1 : 0, sw = f.feet[i].swing;
+    if (sw && sw.gait && sw.t / sw.dur < 0.6) { const u = sw.t / sw.dur; sw.dur = Math.max(sw.dur, G.pass); sw.t = u * sw.dur; sw.gait = 1; sw.lift = G.lift.pass; f.leadPrev = lead; return; }
+  }
+  for (let i = 0; i < 2; i++) {                        // the leg he stands on is running out: the other foot comes down for it
+    const sw = f.feet[1 - i].swing; if (f.feet[i].swing || !sw || !sw.gait || f.lunge) continue;
+    if (v > G.v0 && ((tg[i].p[0] - f.feet[i].p[0]) * f.v[0] + (tg[i].p[1] - f.feet[i].p[1]) * f.v[1]) / v > G.reach) sw.dur = Math.min(sw.dur, sw.t + G.hurry);
+  }
+  if (f.feet[0].swing || f.feet[1].swing) {                            // one at a time, but for the push of a driving step
+    const i = f.feet[0].swing ? 1 : 0, sw = f.feet[1 - i].swing, D = G.drive;
+    if (!f.lunge || f.feet[i].swing || sw.gait || sw.cq || sw.t / sw.dur < D.from) return;
+    if (((tg[i].p[0] - f.feet[i].p[0]) * f.v[0] + (tg[i].p[1] - f.feet[i].p[1]) * f.v[1]) / (v || 1) < D.behind) return;
+    const left = Math.max(0, (f.lunge.dur || P.lunge.dur) - f.lunge.t);
+    startStep(f, i, [tg[i].p[0] + f.v[0] * left, tg[i].p[1] + f.v[1] * left], tg[i].yaw, G.lift.second, 0, false, D.dur);
+    if (f.feet[i].swing) { f.feet[i].swing.gait = 2; f.feet[i].swing.fwd = true; f.gaitLast = i; f.gaitT = now; }
+    return;
+  }
+  const put = (i, dur, lift, which) => {
+    const k = dur + (f.lunge || v < G.v0 ? 0 : gaitAt(v).ahead[which - 1]);
+    startStep(f, i, gaitClear(f, i, [tg[i].p[0] + f.v[0] * k, tg[i].p[1] + f.v[1] * k]), tg[i].yaw, lift, 0, false, dur);
+    if (f.feet[i].swing) { f.feet[i].swing.gait = which; f.feet[i].swing.fwd = (tg[i].p[0] - f.feet[i].p[0]) * -Math.sin(f.yaw) + (tg[i].p[1] - f.feet[i].p[1]) * -Math.cos(f.yaw) > 0; f.gaitLast = i; f.gaitT = now; }
+  };
+  if (switching) { if (f.plantT !== undefined && now - f.plantT < 0.03) return; f.leadPrev = lead; put(lead === "R" ? 1 : 0, G.pass, G.lift.pass, 1); return; }   // ayumi-ashi: past the other
+  const off = [0, 1].map((i) => [tg[i].p[0] - f.feet[i].p[0], tg[i].p[1] - f.feet[i].p[1]]);
+  if (v > G.v0) {
+    const g = gaitAt(v), first = gaitFirst(f, tg), behind = off.map((d) => (d[0] * f.v[0] + d[1] * f.v[1]) / v);
+    if (f.plantT !== undefined && now - f.plantT < g.down) return;
+    const walking = f.gaitT !== undefined && now - f.gaitT < g.T, due = (i, k) => behind[i] > v * g.ahead[k] * G.due;
+    let pick = -1;
+    if (walking && f.gaitLast === first && behind[1 - first] > 0.03) pick = 1 - first;     // the other follows at once
+    else if (!walking || due(first, 0)) pick = first;
+    else if (due(1 - first, 1)) pick = 1 - first;
+    if (pick < 0) return;
+    const k = pick === first ? 1 : 2;
+    put(pick, g.up[k - 1], k === 1 ? G.lift.first : G.lift.second, k);
+    return;
+  }
+  // Standing: a foot out of its place is put back, one, then after a rest the other.
+  const err = off.map((d, i) => Math.hypot(d[0], d[1]) + 0.3 * Math.abs(wrap(tg[i].yaw - f.feet[i].yaw))), i = err[0] > err[1] ? 0 : 1, D = G.tidy;
+  if (err[i] < D.trigger || (f.plantT !== undefined && now - f.plantT < (f.plantFoot === i ? D.rest : D.down) && err[i] < 0.3)) return;   // the other foot gathers at once; the same one rests first
+  const slide = slideOK(f, i, err[i]);
+  put(i, clamp(D.dur[0] + 0.3 * err[i], D.dur[0], D.dur[1]), slide ? P.foot.slideLift : G.lift.first, 1);
+  if (slide && f.feet[i].swing) f.feet[i].swing.slide = true;
+}
+// A driving step (a stamp in, a cut's step, a tapped step) is the body's own and starts when it is asked for: a foot still in the
+// air comes down under it. The tapped steps go off the foot the clips use (maeSabaki, ushiroSabaki): to a side that side's foot,
+// back the rear one; turning off the line the rear foot swings round while the lead one turns on the spot.
+function gaitDrive(f, i) {
+  const o = f.feet[1 - i].swing;
+  if (f.v24 && o && !o.cq) o.dur = Math.min(o.dur, o.t + P.gait.hurry);
+}
+// How far the hips give to a leg at full stretch, eased: pose() used to take what the legs asked at once, and with real strides the
+// hips dropped 5 cm and sprang back in a hundredth of a second.
+function hipGive(f, dt) {
+  const G = P.gait.sink, B = P.body, y = f.yaw + f.bd.hanmi, c = Math.cos(y), s = Math.sin(y), o = toWorld(f, [0, 0, 0.05 * f.bd.lean - f.bd.shift]), h0 = B.pelvisY - f.bd.drop, L = B.thigh + B.shin - 0.01;
+  let need = 0;
+  for (let i = 0; i < 2; i++) {
+    if (f.kick && f.kick.foot === i) continue;
+    const ft = f.feet[i], x = i ? B.hipX : -B.hipX, hd = Math.hypot(o[0] + x * c - ft.p[0], o[2] - x * s - ft.p[1]);
+    need = Math.max(need, hd < L ? h0 - (B.ankleY + B.heelRaise * ft.heel + (ft.swing ? ft.swing.h : 0) + Math.sqrt(L * L - hd * hd) + B.hipDown) : G.max);
+  }
+  if (f.hipSink === undefined) f.hipSink = clamp(need, 0, G.max);
+  const at = f.hipSink, d = clamp(Math.min(need, G.max) - at, -G.v * dt, G.v * dt);
+  f.hipSink = at + d;
+}
 // ---------------------------------------------------------------- bench 15: several fighters, two sides
 // Nathan, 8 December: fights of one against two (and two against one), to balance a strong fighter against two weaker
 // ones, and as the seed of a war mode. The duel stays first: step() for two fighters is untouched, and these fights
@@ -8160,7 +8291,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "23";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "24";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -9024,7 +9155,7 @@ function fightLogSummary(rows) {
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1";
+    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -9375,7 +9506,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 23</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 24</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -9383,7 +9514,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 23</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 24</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
