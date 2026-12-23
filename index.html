@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 22</title>
+<title>Katana duel, bench 22.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -180,6 +180,18 @@
   @keyframes breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
   #title .tsnd { margin-top: 12px; font-size: 12.5px; color: rgba(240,200,150,0.75); display: none; }
   #title .tsnd.show { display: block; }
+  /* Bench 22.1: the stage, chosen after the title. The scene behind is the stage itself, so the veil lifts and the cards sit low. */
+  #title #spick { display: none; }
+  #title.pick { align-items: flex-end; cursor: default; background: linear-gradient(180deg, rgba(8,7,6,0.30) 0%, rgba(8,7,6,0) 26%, rgba(8,7,6,0) 52%, rgba(8,7,6,0.72) 100%); }
+  #title.pick .tbox { display: none; }
+  #title.pick #spick { display: block; text-align: center; padding: 0 20px clamp(20px, 6vh, 60px); width: 100%; box-sizing: border-box; }
+  #title .sph { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: clamp(18px, 2.2vw, 28px); letter-spacing: 0.12em; color: #efe4d2; text-shadow: 0 1px 10px rgba(0,0,0,0.9); margin-bottom: 14px; }
+  #title .spr { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  #title .spr button { font: inherit; text-align: left; width: min(330px, 42vw); min-width: 150px; padding: 13px 16px 14px; color: #efe4d2; background: rgba(16,14,12,0.70); border: 1px solid rgba(239,231,218,0.24); border-radius: 5px; cursor: pointer; }
+  #title .spr button b { display: block; font-weight: 500; font-size: clamp(16px, 1.6vw, 20px); letter-spacing: 0.04em; }
+  #title .spr button span { display: block; margin-top: 3px; font-size: 13px; color: rgba(239,231,218,0.74); }
+  #title .spr button.on { background: rgba(38,30,23,0.92); border-color: #f0d9b8; box-shadow: 0 0 0 1px #f0d9b8; }
+  #title .spk { margin-top: 13px; font-size: 13.5px; color: rgba(239,231,218,0.86); text-shadow: 0 1px 8px rgba(0,0,0,0.95); }
   #title .tfoot { margin-top: 26px; font-size: 12px; color: rgba(239,231,218,0.42); letter-spacing: 0.04em; }
   #menu.open { display: flex; align-items: center; justify-content: center; }
   #menu .box { width: min(820px, 94vw); height: min(640px, 90vh); display: flex; flex-direction: column; position: relative; background: rgba(22, 18, 15, 0.94); border: 1px solid rgba(239,231,218,0.18); border-radius: 8px; }
@@ -247,10 +259,12 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 22 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
-</div></div>
+  <div class="tfoot">bench 22.1 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+</div>
+<div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
+</div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 22 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 22.1 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -456,7 +470,8 @@ const P = {
   // but mostly along the way it is going. From the side it turns aside easily (suriage, kiriotoshi).
   drive: { inertia: 3.0, hands: 2.0, from: 2, full: 8, lateral: 0.3 },
   // The blade on the centre line and the blade on top are stronger in a meeting of blades (kiriotoshi).
-  line: { centre: 2.5, top: 2.0, wins: 0.35, winMass: 6, knock: 0.45 },
+  line: { centre: 2.5, top: 2.0, wins: 0.35, winMass: 6, knock: 0.45,
+    hilt: 0.05, hiltFrom: 1 },   // bench 22.1: hiltMeets (core-d.js): how near the hilt's own line the other blade must come, m; and how fast, m/s
   // A blade turned aside in a cut stays turned: the cut goes on along its new line, and the arms win it back
   // slowly (Hz). A committed cut cannot be corrected until it ends.
   defl: { cut: 2.0, committed: 0, held: 2.6, damping: 14, max: 1.1 },
@@ -500,7 +515,7 @@ const P = {
   steel: { edgeOn: 0.5, over: 2 },                            // bench 22: how much of the way in may be sideways for a meeting in the blades' own plane
   swing: { from: [0, 1.34, -0.1], out: 0.555, top: 0.2, level0: -0.34, late: 1.5, low: -0.42, level: { from: [0.71, 0.92], rise: 0.3 }, great: 0.18, tauBack: 0.16, even: 0.77, spoil: 3, lift: 0.08, across: 0.12,
     fault: { wrench: [0.25, 0.7], after: [0.2, 0.4], oneHand: 0.4, bite: 0.7, recover: 0.6, ease: 0.05 } },
-  thrust: { reach: 0.3, out: 0.09, back: 0.22,
+  thrust: { reach: 0.3, out: 0.09, back: 0.22, falls: 0.02,   // falls: bench 22.1, how long a committed cut must have been under way for a point not to stop it, s
     // Bench 11.9: R1 with R2 held is a committed tsuki, as R2 commits a cut: the body drives in behind the point (the
     // committed cut's step), the arms reach further (reach x over), and it can't be pulled back for dur s; then it
     // comes back slower (backC s). R1 alone stays the arms-only thrust: quick, and it can be withdrawn.
@@ -575,7 +590,10 @@ for (const k in RECEIVES) RECEIVES[k].q = flatFrame(RECEIVES[k].b, RECEIVES[k].f
 // them, and raised early a kesa went in under it from 5 distances in 11 (2 now). Old recordings keep the old one.
 const RIGHT22 = Object.assign({}, RECEIVES.right, { b: [0.6, -0.4, -0.75] });
 RIGHT22.q = flatFrame(RIGHT22.b, RIGHT22.face);
-const receiveOf = (f, k) => (f.v22 && k === "right" ? RIGHT22 : RECEIVES[k]);
+// Bench 22.1: the hands 5 cm further out to the left and 4 cm lower, over the side a diagonal comes to. Held, it lets a kesa in from 2
+// of 66 (distance, timing) pairs and a great cut from 2 of 78 (8 and 31 where bench 22 had it, once the roof stayed up: startReceive).
+const RIGHT221 = Object.assign({}, RIGHT22, { hands: [-0.15, 1.7, -0.3] });
+const receiveOf = (f, k) => (k !== "right" || !f.v22 ? RECEIVES[k] : f.v221 ? RIGHT221 : RIGHT22);
 // Pose space is a disc: chudan at the centre and eight poses round the rim, 45 degrees apart. A point is
 // interpolated inside its sector (centre, rim pose, next rim pose) with linear weights, and orientations
 // are slerped, so the sword turns at an even rate as the path state moves: no snapping between poses.
@@ -659,12 +677,14 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 22;
+const RULES_V = 22.1;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
 const v22 = (w) => !!w.rules && w.rules.v >= 22;
-const stampRules = (w) => { const on = v22(w); guardsFor(on); for (const f of w.f) f.v22 = on; };
+// Bench 22.1: what bench 22 made worse (the hilt in kiriotoshi, the first cut home, the committed thrust, the early right roof).
+const v221 = (w) => !!w.rules && w.rules.v >= 22.1;
+const stampRules = (w) => { const on = v22(w), on1 = v221(w); guardsFor(on); for (const f of w.f) { f.v22 = on; f.v221 = on1; } };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -1946,6 +1966,10 @@ function startReceive(f, w, stick) {
   const kind = m < 0.35 || (stick[1] > Math.abs(stick[0]) * 0.8) ? "suriage" : stick[1] < -Math.abs(stick[0]) ? (stick[0] < -0.15 ? "lowLeft" : "low") : stick[0] < 0 ? "left" : "right";
   const R = receiveOf(f, kind), cur = basePose(f, f.s);
   f.cut = { kind: "receive", type: kind, t: 0, s0: f.s.slice(), s1: R.s.slice(), q0: heldQ(cur), r0: cur.roll || 0, h0: cur.hands, q1: R.q, h1: R.hands };
+  // Bench 22.1: the flick that chose the receive isn't a cut out of it. The stick's speed is read over the last 80 ms and a flick may
+  // cut out of a receive from 60 ms on, so a stick flicked over as L1 went down was read twice: the roof went up and, 60 ms later,
+  // swung off to the side as a cut nobody asked for, leaving the head open. The stick's past ends where the receive begins.
+  if (f.v221) { f.stickHist = [stick.slice()]; f.stickPrev = stick.slice(); }
   f.poseOff = null;
   f.okoriT = w.t;
   w.events.push({ id: ++w.nEvents, type: "receive", t: w.t, by: w.f.indexOf(f), kind, label: R.label });
@@ -2501,6 +2525,32 @@ function senLabel(w, a, b) {
   return "shikake";
 }
 const isCutting = (f) => !!(f.cut && f.cut.kind === "cut");
+// Bench 22.1: the hilt is part of the sword. In bench 22 the hands stay up longer and come down with the blade, so a cut down
+// the centre that starts a little late, or close in, has its guard and hilt, not its blade, in front of the head when a
+// diagonal arrives; and the hilt was nothing, so the diagonal went through it to the head. (In 21.3 the hands were lower and the
+// guard caught it.) Now a cut coming down the centre meets the other cut with its hilt as it does with its blade, and cuts it
+// down. Real steel and wood where the hands hold it: P.line.hilt is its half-thickness and the blade's. Returns when in the step.
+function hiltMeets(w, segAt, vBlade, n) {
+  for (const i of [0, 1]) {
+    const f = w.f[i], o = w.f[1 - i];
+    if (!isCutting(f) || !isCutting(o) || f.receive || o.receive || o.cut.cutDown || o.cut.received || f.cut.cutDown || f.cut.received) continue;
+    if (lineHold(f) - lineHold(o) < P.line.wins || drivenness(f) < 0.4 || drivenness(o) < 0.4) continue;
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, sf = segAt(i, t), so = segAt(1 - i, t), u = V.norm(V.sub(sf[1], sf[0])), h = V.madd(sf[0], u, -P.sword.tsuka), q = closestSegSeg(sf[0], h, so[0], so[1]);
+      if (q.dist >= P.line.hilt) continue;
+      const v = V.sub(V.lerp(vBlade[1 - i][0], vBlade[1 - i][1], q.t), vBlade[i][0]), vl = V.len(v);
+      if (vl < P.line.hiltFrom) continue;
+      o.cut.cutDown = { by: i, t: w.t, hilt: true }; o.brokenT = w.t;
+      const sideX = dirToBody(f, V.sub(q.c2, [f.p[0], 0, f.p[1]]))[0] >= 0 ? 1 : -1;
+      applyBladeDv(o, q.c2, V.scale(dirToWorld(f, V.norm([sideX, -0.6, 0])), P.line.knock * vl));
+      const nrm = V.norm(V.cross(u, V.sub(so[1], so[0]))), a = i === 0 ? 0 : q.t, b = i === 0 ? q.t : 0;
+      w.events.push({ id: ++w.nEvents, type: "blade", t: w.t, point: q.c2, closing: vl, impulse: 0, slide: 0, slideV: 0, along: [a, b], face: ["flat", "flat"], leverage: [1, 1], hold: [1, 1],
+        normal: nrm, kind: "kiriotoshi", winner: i, recvBy: -1, recvType: null, close: false, fresh: true, vt: v, hilt: true });
+      return t;
+    }
+  }
+  return 1;
+}
 function contacts(w, prev, dt) {
   const [A, B] = w.f, now = [A.seg, B.seg];
   const vBlade = [0, 1].map((i) => [V.scale(V.sub(now[i][0], prev[i][0]), 1 / dt), V.scale(V.sub(now[i][1], prev[i][1]), 1 / dt)]);
@@ -2655,6 +2705,7 @@ function contacts(w, prev, dt) {
     }
     break;
   }
+  if (tBlade === 1 && v221(w) && !A.noSword && !B.noSword && !A.stuck && !B.stuck && !bothDown) tBlade = hiltMeets(w, segAt, vBlade, n);
   // Blade on body: a driven cut with any part of the blade; a thrust or a held point with the point.
   for (let a = 0; a < 2; a++) {
     const f = w.f[a], o = w.f[1 - a];
@@ -2700,6 +2751,9 @@ function contacts(w, prev, dt) {
       // Bench 22: struck on the hands in the middle of their own cut (debana-gote), what is left of it lands off its line, as when
       // the steel cuts it down: hands that fall with the blade are reached first, and the cut went on as if nothing had happened.
       if (f.v22 && isCutting(o) && (hit.region === "hand" || hit.region === "forearm") && (g.grade !== "glance" || vn > P.swing.spoil)) o.brokenT = w.t;
+      // Bench 22.1: and cut through the middle by the one cutting down the centre line, before their own cut (on another line) got there:
+      // it has nothing behind it now. Two cuts landing together, or both down the centre, are still ai-uchi.
+      if (f.v221 && isCutting(o) && g.grade === "deep" && (hit.region === "head" || hit.region === "neck" || hit.region === "torso") && lineHold(f) - lineHold(o) > P.line.wins) o.brokenT = w.t;
       f.sink = { depth: gh && gh.sever ? 1 : gh && gh.cleave ? P.great.cleave.sink : P.sink[g.grade] * (tenouchi && g.grade === "deep" ? 1.2 : 1), region: hit.region };
     } else {
       if (vn < P.point.shallow || axial < P.point.axial) continue;
@@ -2734,7 +2788,9 @@ function contacts(w, prev, dt) {
     o.bdV.lean -= R.lean * sev * (upper ? 1 : 0.4);
     o.bdV.twist += R.twist * sev * (sideX >= 0 ? 1 : -1) * (hit.region === "leg" ? 0.3 : 1);
     o.bdV.drop += R.drop * sev * (hit.region === "leg" ? 1.6 : 0.6);
-    o.flinch = Math.max(o.flinch, P.flinch[g.grade]);
+    // Bench 22.1: a point going in doesn't stop a cut that is already falling with the whole body behind it (R2). It was stopped dead by
+    // the flinch, so R2 + R1 straight into any attack cost nothing; now the two can kill each other.
+    if (!(f.v221 && kind === "thrust" && isCutting(o) && (o.cut.locked || o.commit > 0.5) && w.t - o.cut.t0 > P.thrust.falls)) o.flinch = Math.max(o.flinch, P.flinch[g.grade]);
     if (hit.region === "leg" && g.grade !== "glance") o.kuzushi = Math.max(o.kuzushi, P.low.kuzushi[g.grade]);   // a cut leg gives way
     const decisive = (g.grade === "deep" && (hit.region === "head" || hit.region === "neck" || hit.region === "torso")) || !!(gh && gh.sever);
     const kikenTai = Math.abs(w.t - f.stampT) <= P.kikenTai;
@@ -6478,6 +6534,155 @@ function aiClose(w, i, out, ai, d, t, L) {
   return false;
 }
 // === SIM CORE END ===
+// ==== bench 22.1: the stages. Presentation only: the fight knows nothing of them (the ground is flat and firm in both).
+// "field" is the benches' trampled circle. "econfina" (Nathan, 23 December, his Econfina field notes) is the salt marsh east or
+// south-east of the Econfina River's mouth: ankle-deep water between two blunt beds of black needlerush, open to the west, the
+// marsh and its creeks to the east, in the fog of his photographs. North is -z, west is -x: the side camera looks west.
+const STAGES = [
+  { id: "field", name: "The field", sub: "a trampled circle in dry grass, low sun" },
+  { id: "econfina", name: "Econfina", sub: "shallows between two reed beds, in fog" }
+];
+const STAGE = { id: "field", lite: 0, rip: [], water: () => (STAGE.id === "econfina" ? MARSH.level : 0) };
+const stageOf = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
+const MARSH = {
+  level: 0.11,                                          // m of water: over the feet, under the hems' edge
+  sun: [0.62, 0.66, 0.72], ambSky: [1.02, 1.12, 1.26], ambGnd: [0.42, 0.46, 0.50], fogD: 0.0185, mist: 0.30,
+  fog: [0.60, 0.665, 0.745], zen: [0.70, 0.78, 0.875], hor: [0.60, 0.665, 0.745], glow: [0.80, 0.84, 0.88]   // as they show on the screen
+};
+// The colour before the renderer's tone curve that shows as this one (its ACES-like curve and gamma, undone).
+const unTone = (c) => c.map((d) => { const y = Math.min(0.98, Math.pow(d, 2.2)), a = 2.51 - 2.43 * y, b = 0.03 - 0.59 * y, k = -0.14 * y; return (-b + Math.sqrt(Math.max(0, b * b - 4 * a * k))) / (2 * a); });
+// How far inside a bed of rushes a point is (m, about; below 0 it is water). The plan is field note 02's aerial.
+const marshIn = (() => {
+  const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
+    return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+  const blob = (x, z, cx, cz, rx, rz) => (1 - Math.hypot((x - cx) / rx, (z - cz) / rz)) * Math.min(rx, rz);
+  const seg = (x, z, pts) => { let d = 1e9; for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1); d = Math.min(d, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))); } return d; };
+  const CREEKS = [
+    [[24, -4], [31, -7], [36, -3], [43, -6], [52, -4], [75, -9]], [[36, -3], [39, 5], [47, 9], [58, 7], [75, 12]], [[31, -7], [33, -16], [39, -22], [37, -33], [42, -46], [44, -70]],
+    [[24, 12], [33, 14], [38, 21], [49, 24], [75, 27]], [[38, 21], [36, 31], [42, 40], [41, 60]], [[39, -22], [50, -21], [59, -26], [75, -25]]];
+  const TUFTS = [[19, -9, 2.0], [21, -2.5, 1.5], [18.5, 5.5, 1.7], [22, 9, 1.4], [20, 15, 2.0], [17, -17, 1.8], [23, 21, 2.2], [-27, -34, 2.2], [-19, -37, 2.6], [-31, 32, 2.0], [-14, 35, 2.4], [12, -38, 2.4], [-29.5, -12.5, 0.9], [-28, 14.5, 0.8]];
+  return (x, z) => {
+    const n = (noise(x * 0.33 + 5, z * 0.33) - 0.5) * 3.2 + (noise(x * 1.1, z * 1.1 + 9) - 0.5) * 1.3;
+    const north = Math.max(blob(x, z, -15, -17.5, 12.5, 9), blob(x, z, 1, -19.5, 12.5, 10.5), blob(x, z, -6, -15, 13, 6.5));   // blunt, notched on its far side
+    const south = Math.max(blob(x, z, -17, 15.5, 10.5, 7.5), blob(x, z, 2, 16, 11.5, 8), blob(x, z, -7, 21, 16, 9));             // notched on the near side
+    let d = Math.max(north, south) + n * 0.8;
+    for (const [tx, tz, r] of TUFTS) d = Math.max(d, r - Math.hypot((x - tx) * 0.6, z - tz) + n * 0.35);
+    if (x > 20) { let m = x - 26 - 4 * (noise(z * 0.12, 3) - 0.5) * 2 + n; for (const c of CREEKS) m = Math.min(m, seg(x, z, c) - 0.9 - n * 0.2); d = Math.max(d, m); }
+    // The far strips that almost go in the haze (photographs 03 and 04), out to the west.
+    d = Math.max(d, blob(x, z, -62, -30, 5, 22) + n * 0.4, blob(x, z, -74, 34, 5, 26) + n * 0.4);
+    // The clearing itself stays open: the loose stems keep away from the fighters.
+    return Math.min(d, Math.hypot(x * 0.55, z) - 7.2);
+  };
+})();
+const MARSH_GLSL = `
+  uniform float uTime; uniform vec3 uFogS, uZen, uHor, uGlow;
+  float hh(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+  float hn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x), mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x), f.y); }
+  float hf(vec2 p){ return 0.55*hn(p) + 0.28*hn(p*2.1+3.7) + 0.17*hn(p*4.3+1.3); }
+  // The overcast, as it shows on the screen: pale above, the fog's grey at the water, soft banks of cloud, brighter low in the west.
+  vec3 overcast(vec3 d){
+    float el = max(d.y, 0.0); vec3 c = mix(uHor, uZen, smoothstep(0.02, 0.62, el));
+    vec2 q = d.xz / (el + 0.22); float b = hf(q*vec2(0.55, 0.38) + vec2(uTime*0.004, 0.0));
+    c *= 1.0 + (b - 0.5) * 0.26 * smoothstep(0.03, 0.3, el);
+    c = mix(c, uGlow, smoothstep(0.0, 0.13, el) * 0.55 * exp(-pow((el - 0.16)/0.15, 2.0)) * smoothstep(-0.35, 1.0, -d.x));
+    return c;
+  }`;
+// Everything of the marsh that isn't drawn by the shared shaders: rushes, water, sky. Made the first time the stage is chosen.
+function makeMarsh(gl, compile, uniforms, computeNormals) {
+  const H = MARSH.level, common = ["uTime", "uFogS", "uZen", "uHor", "uGlow", "uCam", "uFogD", "uVP"];
+  const sky = compile(`#version 300 es
+  out vec2 vP; void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); vP = p*2.0-1.0; gl_Position = vec4(vP,0.9999,1.0); }`, `#version 300 es
+  precision highp float; in vec2 vP; uniform mat4 uInvVP; uniform vec3 uCam; out vec4 o; ${MARSH_GLSL}
+  void main(){ vec4 a = uInvVP * vec4(vP, 1.0, 1.0); o = vec4(overcast(normalize(a.xyz/a.w - uCam)), 1.0); }`);
+  // Rushes: one tuft of thin stems, drawn many times. aI: x, z, turn, height; aS: shade, width.
+  const reed = compile(`#version 300 es
+  layout(location=0) in vec3 aPos; layout(location=3) in vec4 aI; layout(location=4) in vec2 aS;
+  uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vH; out float vS;
+  void main(){ float c = cos(aI.z), s = sin(aI.z), y = aPos.y * aI.w;
+    vec2 q = vec2(c*aPos.x - s*aPos.z, s*aPos.x + c*aPos.z) * aS.y;
+    float w = sin(uTime*0.9 + aI.x*0.45 + aI.y*0.3) * 0.6 + sin(uTime*2.1 + aI.x*1.7) * 0.25;
+    q.x += w * 0.05 * y * y; vW = vec3(aI.x + q.x, ${H.toFixed(3)} - 0.06 + y, aI.y + q.y); vH = aPos.y; vS = aS.x; gl_Position = uVP * vec4(vW, 1.0); }`, `#version 300 es
+  precision highp float; in vec3 vW; in float vH; in float vS; uniform vec3 uCam, uFogS; uniform float uFogD, uClip; out vec4 o;
+  void main(){ if (vW.y < uClip) discard;
+    vec3 low = mix(vec3(0.13,0.14,0.10), vec3(0.17,0.155,0.10), vS), top = mix(vec3(0.38,0.37,0.24), vec3(0.58,0.48,0.30), vS);
+    vec3 c = mix(low, top, smoothstep(0.12, 1.0, vH)); c = mix(c, c*0.72, smoothstep(0.35, 0.0, vH));
+    float dist = length(uCam - vW), f = 1.0 - exp(-pow(dist*uFogD, 1.6)); f = max(f, smoothstep(0.5, 1.0, vH) * 0.16 * smoothstep(8.0, 40.0, dist));   // the tips soften first
+    o = vec4(mix(c, uFogS, clamp(f, 0.0, 1.0)), 1.0); }`);
+  const water = compile(`#version 300 es
+  layout(location=0) in vec3 aPos; uniform mat4 uVP; out vec3 vW; void main(){ vW = vec3(aPos.x, ${H.toFixed(3)}, aPos.z); gl_Position = uVP * vec4(vW, 1.0); }`, `#version 300 es
+  precision highp float; in vec3 vW; uniform vec3 uCam; uniform float uFogD, uMirror; uniform vec2 uRes; uniform sampler2D uRefl; uniform vec4 uRip[28]; uniform int uNRip; out vec4 o; ${MARSH_GLSL}
+  void main(){
+    vec2 p = vW.xz; vec3 E = uCam - vW; float dist = length(E); E /= dist;
+    // Wind ripples from the west, crests lying north and south, broken up; they smooth out with distance (they would only shimmer).
+    float far = 1.0 / (1.0 + dist*0.055), t = uTime; vec2 g = vec2(0.0), wp = p + 0.7*vec2(hn(p*0.7 + t*0.10), hn(p*0.7 + 7.0 - t*0.08));
+    g += vec2(1.0, 0.16) * 0.060 * cos(dot(vec2(1.0, 0.16), wp)*5.2 - t*1.9);
+    g += vec2(0.94,-0.34) * 0.050 * cos(dot(vec2(0.94,-0.34), wp)*9.1 - t*2.6);
+    g += vec2(0.90, 0.44) * 0.040 * cos(dot(vec2(0.90, 0.44), wp)*15.7 - t*3.5) * far;
+    g += (vec2(hn(p*vec2(7.0,3.4) - vec2(t*0.9,0.0)), hn(p*vec2(7.0,3.4) + 31.0)) - 0.5) * 0.16 * far;
+    g *= 0.45 + 0.75*hn(p*0.23 + vec2(t*0.05, 0.0));   // calmer and rougher patches
+    // Rings round each planted foot, and wider ones where a foot or a body came down.
+    float ring = 0.0;
+    for (int i = 0; i < 28; i++) { if (i >= uNRip) break; vec4 r = uRip[i]; vec2 d = p - r.xy; float l = length(d), R = 0.10 + 0.42*r.z; if (l > R + 0.45 || l < 0.02) continue;
+      float env = exp(-pow((l - R)/0.17, 2.0)) * r.w * exp(-1.15*r.z) / (0.6 + l); ring += env; g += d/l * env * 0.75 * cos((l - R)*42.0); }
+    vec3 n = normalize(vec3(-g.x, 1.0, -g.y)), R = reflect(-E, n); R.y = abs(R.y);
+    float ct = max(dot(E, n), 0.0), F = clamp(0.035 + 0.965*pow(1.0 - ct, 4.2), 0.0, 1.0);
+    vec3 refl = overcast(normalize(R)); vec2 uv = gl_FragCoord.xy/uRes + vec2(n.x*0.10 + n.z*0.16, n.x*0.22) * clamp(3.5/dist, 0.12, 0.8);
+    if (uMirror > 0.5) { vec4 m = texture(uRefl, uv); refl = mix(refl, m.rgb / max(m.a, 0.001), m.a * 0.93); }
+    float path = ${H.toFixed(3)} / max(E.y, 0.06), dep = 1.0 - exp(-path*4.6);
+    vec3 body = mix(vec3(0.225,0.275,0.325), vec3(0.17,0.215,0.265), hn(p*0.35)) * clamp(1.0 - 2.6*g.x + 0.8*g.y, 0.55, 1.9);   // the slopes to the bright west are lighter, so the rings show from above too
+    float a = F + (1.0 - F)*dep; vec3 c = refl*F + body*(1.0 - F)*dep;
+    c += vec3(0.75,0.8,0.86) * pow(max(dot(normalize(R), normalize(vec3(-0.93,0.30,0.12))), 0.0), 60.0) * 0.45;   // silver lines from the bright west
+    float f = 1.0 - exp(-pow(dist*uFogD, 1.6)); f = clamp(f + 0.10*smoothstep(4.0, 26.0, dist), 0.0, 1.0);
+    float al = mix(a, 1.0, f); o = vec4(c*(1.0 - f) + uFogS*f, al); }`);
+  const U = { sky: uniforms(sky, [...common, "uInvVP"]), reed: uniforms(reed, [...common, "uClip"]), water: uniforms(water, [...common, "uMirror", "uRes", "uRefl", "uRip", "uNRip"]) };
+  const buf = (data, loc, size, div) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(loc, div); };
+  let sd = 77; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
+  // The tuft: 16 stems leaning out from a foot about 40 cm across, each one long thin triangle.
+  const stems = []; for (let k = 0; k < 16; k++) { const a = rnd() * TAU, r = 0.24 * Math.sqrt(rnd()), x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.55 + 0.45 * rnd(), b = rnd() * TAU, w = 0.017, ln = 0.10 + 0.16 * rnd(), la = a + (rnd() - 0.5) * 2;
+    stems.push(x - Math.cos(b) * w, 0, z - Math.sin(b) * w, x + Math.cos(b) * w, 0, z + Math.sin(b) * w, x + Math.cos(la) * ln, h, z + Math.sin(la) * ln); }
+  // Where they stand: thick near the clearing and along the beds' edges, thinner and wider far off.
+  const at = []; for (let x = -80; x < 74; x += 0.38) for (let z = -62; z < 62; z += 0.38) {
+    const r = Math.hypot(x, z); if (r > 34 && rnd() > 0.2) continue; else if (r > 22 && rnd() > 0.5) continue;
+    const px = x + (rnd() - 0.5) * 0.42, pz = z + (rnd() - 0.5) * 0.42, d = marshIn(px, pz);
+    if (d < 0 ? d < -0.7 || rnd() > 0.05 : d > 2.2 && rnd() > 0.62) continue;   // a few loose stems in the water off the edge
+    const wide = r > 34 ? 2.1 : r > 22 ? 1.45 : 1;
+    at.push([r, px, pz, rnd() * TAU, (d < 0 ? 0.45 : 0.62 + 0.3 * smooth(0, 1.6, d)) * (0.8 + 0.42 * rnd()) * (r > 34 ? 1.1 : 1), clamp(0.5 + 0.9 * (Math.sin(px * 0.31) * Math.cos(pz * 0.37) * 0.6 + rnd() - 0.5), 0, 1), wide]); }
+  at.sort((a, b) => a[0] - b[0]);
+  const reedVao = gl.createVertexArray(); gl.bindVertexArray(reedVao);
+  buf(new Float32Array(stems), 0, 3); buf(new Float32Array(at.flatMap((q) => [q[1], q[2], q[3], q[4]])), 3, 4, 1); buf(new Float32Array(at.flatMap((q) => [q[5], q[6]])), 4, 2, 1);
+  const waterVao = gl.createVertexArray(); gl.bindVertexArray(waterVao); buf(new Float32Array([-260, 0, -260, 260, 0, -260, 260, 0, 260, -260, 0, -260, 260, 0, 260, -260, 0, 260]), 0, 3);
+  gl.bindVertexArray(null);
+  // The dark mass under the stems, so a bed is a body and not a screen: a low mound following its shape.
+  const mp = [], mi = [], id = new Map(), S = 0.85, put = (i, j) => { const k = i * 1000 + j; if (!id.has(k)) { const x = -80 + i * S, z = -62 + j * S, d = marshIn(x, z); id.set(k, mp.length / 3); mp.push(x, -0.05 + 0.74 * smooth(-0.3, 1.5, d) + 0.07 * Math.sin(x * 2.1) * Math.sin(z * 1.7) * smooth(0.5, 2, d), z); } return id.get(k); };
+  for (let i = 0; i < 182; i++) for (let j = 0; j < 146; j++) { const x = -80 + (i + 0.5) * S, z = -62 + (j + 0.5) * S; if (marshIn(x, z) < -0.5) continue; const a = put(i, j), b = put(i + 1, j), c = put(i + 1, j + 1), d = put(i, j + 1); mi.push(a, c, b, a, d, c); }
+  const set = (u, vp, cam, time) => { gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uTime, time); gl.uniform3fv(u.uCam, cam); gl.uniform1f(u.uFogD, MARSH.fogD); gl.uniform3fv(u.uFogS, MARSH.fog); gl.uniform3fv(u.uZen, MARSH.zen); gl.uniform3fv(u.uHor, MARSH.hor); gl.uniform3fv(u.uGlow, MARSH.glow); };
+  // The mirror: the fighters and the near rushes as the water sees them, at half size.
+  const mir = { fb: null, tex: null, dep: null, w: 0, h: 0 };
+  function mirror(W, H2) {
+    const w = Math.max(2, W >> 1), h = Math.max(2, H2 >> 1);
+    if (!mir.fb) { mir.fb = gl.createFramebuffer(); mir.tex = gl.createTexture(); mir.dep = gl.createRenderbuffer(); }
+    if (mir.w !== w || mir.h !== h) {
+      mir.w = w; mir.h = h; gl.bindTexture(gl.TEXTURE_2D, mir.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, mir.dep); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, mir.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mir.tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, mir.dep);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, mir.fb); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  }
+  return {
+    mound: { pos: mp, idx: mi }, count: at.length, mirror,
+    sky(vp, inv, cam, time) { gl.useProgram(sky); set(U.sky, vp, cam, time); gl.uniformMatrix4fv(U.sky.uInvVP, false, inv); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+    reeds(vp, cam, time, share, clip) { gl.useProgram(reed); set(U.reed, vp, cam, time); gl.uniform1f(U.reed.uClip, clip === undefined ? -9 : clip); gl.bindVertexArray(reedVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, stems.length / 3, Math.floor(at.length * share)); gl.bindVertexArray(null); },
+    water(vp, cam, time, W, H2, mirrored) {
+      gl.useProgram(water); const u = U.water; set(u, vp, cam, time); gl.uniform2f(u.uRes, W, H2); gl.uniform1f(u.uMirror, mirrored ? 1 : 0);
+      const R = STAGE.rip.slice(-28), a = new Float32Array(112); R.forEach((r, i) => a.set([r.x, r.z, r.age, r.a], i * 4)); gl.uniform4fv(u.uRip, a); gl.uniform1i(u.uNRip, R.length);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mir.tex); gl.uniform1i(u.uRefl, 1); gl.activeTexture(gl.TEXTURE0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.bindVertexArray(waterVao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindVertexArray(null); gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+  };
+}
 // ---------------------------------------------------------------- renderer (WebGL2, no libraries)
 // Bench 16.2: consistent colours across screens. The host side wears the cool ones (indigo, then pine green, then slate), the
 // other side the warm ones (madder red, then rust, then plum); everyone for themselves, each the next in turn. The
@@ -6573,7 +6778,7 @@ const R3 = (() => {
   const FS = `#version 300 es
   precision highp float;
   in vec3 vW; in vec3 vN; in vec2 vUv; in vec4 vL; in vec3 vLocal;
-  uniform vec3 uColor, uColor2, uSun, uSunCol, uCam, uFog; uniform float uSpec, uShin, uAlpha, uFogD, uWet; uniform int uPat;
+  uniform vec3 uColor, uColor2, uSun, uSunCol, uCam, uFog, uAmbS, uAmbG; uniform float uFlip, uClip, uMist; uniform float uSpec, uShin, uAlpha, uFogD, uWet; uniform int uPat;
   uniform highp sampler2D uShadow; uniform float uShadowTexel;
   out vec4 o;
   float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -6587,7 +6792,8 @@ const R3 = (() => {
     return s / 9.0;
   }
   void main(){
-    vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+    if (vW.y < uClip) discard;                                   // bench 22.1: the mirror in the water shows only what stands out of it
+    vec3 n = normalize(vN); if (gl_FrontFacing == (uFlip > 0.5)) n = -n;
     vec3 base = uColor; float spec = uSpec, shin = uShin;
     if (uPat == 1) {            // tsuka: silk wrap over ray skin, in diamonds
       float a = abs(fract(vUv.x*6.0 + vUv.y*9.0) - 0.5), b = abs(fract(vUv.x*6.0 - vUv.y*9.0) - 0.5);
@@ -6609,18 +6815,22 @@ const R3 = (() => {
       base *= 0.9 + 0.1 * vnoise(vLocal.yy * 40.0);
     } else if (uPat == 6) {     // cloth: a faint weave
       base *= 0.92 + 0.08 * vnoise(vUv * vec2(60.0, 90.0));
+    } else if (uPat == 8) {     // the mass of a rush bed: dark, streaked
+      float g = fbm(vW.xz*vec2(1.3,1.1)), k = vnoise(vW.xz*vec2(16.0,14.0)); base = mix(vec3(0.035,0.040,0.022), vec3(0.150,0.118,0.052), g*0.6 + k*0.5) * (0.25 + 1.1*clamp(vW.y*1.4, 0.0, 1.0)); spec = 0.0;
+    } else if (uPat == 9) {     // under the water: firm sand and mud
+      float g = fbm(vW.xz*0.8), k = vnoise(vW.xz*9.0); base = mix(vec3(0.085,0.080,0.066), vec3(0.20,0.178,0.140), g) * (0.85 + 0.3*k); spec = 0.0;
     } else if (uPat == 7) {     // sparks: light of their own
       o = vec4(pow(clamp(uColor,0.0,1.0), vec3(1.0/2.2)), 1.0); return;
     }
     vec3 L = normalize(uSun), V = normalize(uCam - vW), H = normalize(L + V);
-    float ndl = dot(n, L), sh = shadow();
+    float ndl = dot(n, L), sh = shadow(); if (uPat == 9) sh = mix(1.0, sh, 0.35);   // under an overcast and through the water, a faint shadow
     float diff = clamp(ndl * 0.85 + 0.15, 0.0, 1.0);
-    vec3 sky = vec3(0.42,0.52,0.70), gnd = vec3(0.34,0.28,0.20);
-    vec3 amb = mix(gnd, sky, n.y*0.5+0.5) * 0.5;
+    vec3 amb = mix(uAmbG, uAmbS, n.y*0.5+0.5) * 0.5;
     vec3 col = base * (amb + uSunCol * diff * sh);
     col += uSunCol * spec * pow(max(dot(n,H),0.0), shin) * sh * step(0.0, ndl);
     if (uPat == 4) col += vec3(0.9,0.85,0.8) * 0.25 * pow(max(dot(reflect(-V,n), vec3(0.0,1.0,0.0)),0.0), 3.0);
     float dist = length(uCam - vW), fog = 1.0 - exp(-pow(dist * uFogD, 1.6));
+    fog += uMist * exp(-max(vW.y, 0.0) * 2.6) * (1.0 - exp(-dist * 0.05));   // low mist on the water
     col = mix(col, uFog, clamp(fog, 0.0, 1.0));
     col = col * (2.51*col + 0.03) / (col * (2.43*col + 0.59) + 0.14);   // ACES-like
     o = vec4(pow(clamp(col,0.0,1.0), vec3(1.0/2.2)), uAlpha);
@@ -6779,7 +6989,9 @@ const R3 = (() => {
     tsuba: { c: [0.10, 0.09, 0.08], s: 0.35, sh: 40, pat: 0 },
     tsuka: { c: [0.08, 0.07, 0.07], c2: [0.85, 0.82, 0.74], s: 0.1, sh: 20, pat: 1 },
     saya: { c: [0.06, 0.05, 0.05], s: 0.6, sh: 70, pat: 5 },
-    ground: { c: [1, 1, 1], s: 0.02, sh: 4, pat: 3 },
+    ground: { c: [1, 1, 1], s: 0.02, sh: 4, pat: 3 }, bottom: { c: [1, 1, 1], s: 0, sh: 4, pat: 9 }, rushes: { c: [1, 1, 1], s: 0, sh: 4, pat: 8 },
+    stain: { c: [0.16, 0.006, 0.01], s: 0, sh: 4, pat: 0 },   // blood spread on the water: no shine
+    splash: { c: [0.8, 0.86, 0.92], s: 0.6, sh: 30, pat: 0 },
     wound: { c: [0.38, 0.03, 0.03], s: 0.5, sh: 40, pat: 0 },
     // Bench 13 (fx.js): torn cloth, bone, blood and prints on the ground, dust.
     cloth: { c: [0.8, 0.76, 0.68], s: 0.03, sh: 4, pat: 0 },
@@ -6795,7 +7007,7 @@ const R3 = (() => {
   const G = {};
   function buildMeshes() {
     const B = P.body, S = P.sword;
-    G.ground = plane(120);
+    G.ground = plane(120); G.bottom = plane(260);
     G.head = ellipsoid(0.088, 0.12, 0.1, 14);   // bench 18: a jaw (0.112 before; drawn 1 cm lower, the crown where it was)
     G.hair = lathe([[0.0, -0.075], [0.06, -0.07], [0.088, -0.03], [0.094, 0.02], [0.09, 0.07], [0.065, 0.1], [0, 0.116]], 24, 1, 1.1);
     G.topknot = lathe(roundCap(0.013, 0.009, 0.06, 4), 10);
@@ -6963,11 +7175,19 @@ const R3 = (() => {
   }
 
   // ---- frame
-  const SUN = V.norm([-0.55, 0.42, -0.72]), SUNCOL = [1.75, 1.3, 0.9], FOG = [0.66, 0.55, 0.47];
+  // Bench 22.1: what a stage changes in the shared drawing. The field's are the values it always had.
+  let marsh = null;
+  const ENV = {
+    field: { sun: [1.75, 1.3, 0.9], fog: [0.66, 0.55, 0.47], fogD: 0.013, ambS: [0.42, 0.52, 0.70], ambG: [0.34, 0.28, 0.20], mist: 0 },
+    econfina: { sun: MARSH.sun, fog: unTone(MARSH.fog), fogD: MARSH.fogD, ambS: MARSH.ambSky, ambG: MARSH.ambGnd, mist: MARSH.mist }
+  };
+  const SUN = V.norm([-0.55, 0.42, -0.72]);
   function render(world, cam, trails, opts) {
     const cv = gl.canvas, W = cv.width, H = cv.height;
     draws.length = 0;
-    put("ground", Q.id(), [0, 0, 0], MAT.ground);
+    const wet = STAGE.id === "econfina", env = ENV[wet ? "econfina" : "field"], time = (typeof performance !== "undefined" ? performance.now() : 0) / 1000 % 3600;
+    if (wet && !marsh) { try { marsh = makeMarsh(gl, compile, uniforms); G.rushes = mesh(marsh.mound.pos, marsh.mound.idx); } catch (e) { marsh = null; STAGE.id = "field"; STAGE.failed = String(e && e.message || e); return render(world, cam, trails, opts); } }   // a graphics driver that won't have it: the field
+    if (wet) { put("bottom", Q.id(), [0, 0, 0], MAT.bottom); put("rushes", Q.id(), [0, 0, 0], MAT.rushes); } else put("ground", Q.id(), [0, 0, 0], MAT.ground);
     const poses = world.f.map((f) => pose(f));
     placed = 0;
     world.f.forEach((f, i) => { const from = draws.length; fighterDraws(f, i, poses[i], outfitFor(world, i)); try { placePieces(opts.fx, i, poses[i], from); } catch (e) { /* presentation only */ } });
@@ -6983,26 +7203,22 @@ const R3 = (() => {
     if (opts.fx) { try { opts.fx.draw(world, poses, putFx); } catch (e) { /* presentation only: never stop the frame */ } }
     // Shadow pass: an orthographic box around the two fighters.
     const mid = V.scale(V.add(poses[0].pelvis, poses[1].pelvis), 0.5), lp = V.madd(mid, SUN, 8);
-    const shadowed = (d) => d.g !== G.ground && d.g !== G.spark && !d.fx;
+    const shadowed = (d) => d.g !== G.ground && d.g !== G.bottom && d.g !== G.rushes && d.g !== G.spark && !d.fx;
     const lightVP = M.mul(M.ortho(-4.5, 4.5, -4.5, 4.5, 1, 18), M.look(lp, mid, [0, 1, 0]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFB); gl.viewport(0, 0, SHADOW, SHADOW);
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     gl.useProgram(progD); gl.uniformMatrix4fv(U.d.uLightVP, false, lightVP);
     for (const d of draws) { if (!shadowed(d)) continue; gl.uniformMatrix4fv(U.d.uModel, false, d.m); gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0); }
-    // Main pass.
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
-    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const proj = M.persp(cam.fov, W / H, 0.05, 300), view = M.look(cam.pos, cam.look, [0, 1, 0]), vp = M.mul(proj, view);
-    gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(progSky); gl.uniformMatrix4fv(U.sky.uInvVP, false, M.inv(vp)); gl.uniform3fv(U.sky.uSun, SUN); gl.uniform3fv(U.sky.uCam, cam.pos); gl.uniform3fv(U.sky.uFog, FOG);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
-    gl.useProgram(prog);
     const u = U.main;
-    gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniformMatrix4fv(u.uLightVP, false, lightVP);
-    gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, SUNCOL); gl.uniform3fv(u.uCam, cam.pos); gl.uniform3fv(u.uFog, FOG);
-    gl.uniform1f(u.uFogD, 0.013); gl.uniform1f(u.uAlpha, 1);
+    // The shared shader's settings for a view (bench 22.1: the view itself, or the water's mirror of it).
+    const shade = (vpX, camX, flip, clip) => {
+      gl.useProgram(prog);
+      gl.uniformMatrix4fv(u.uVP, false, vpX); gl.uniformMatrix4fv(u.uLightVP, false, lightVP);
+      gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, env.sun); gl.uniform3fv(u.uCam, camX); gl.uniform3fv(u.uFog, env.fog); gl.uniform3fv(u.uAmbS, env.ambS); gl.uniform3fv(u.uAmbG, env.ambG);
+      gl.uniform1f(u.uFogD, env.fogD); gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uClip, clip); gl.uniform1f(u.uMist, env.mist);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.uShadow, 0); gl.uniform1f(u.uShadowTexel, 1 / SHADOW);
+    };
     const drawOne = (d) => {
       const m = d.m, mat = d.mat;
       gl.uniformMatrix4fv(u.uModel, false, m);
@@ -7017,7 +7233,24 @@ const R3 = (() => {
       gl.uniform1f(u.uSpec, mat.s); gl.uniform1f(u.uShin, mat.sh); gl.uniform1i(u.uPat, mat.pat);
       gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0);
     };
+    const mirrored = wet && STAGE.lite < 2;
+    if (mirrored) {
+      const h = MARSH.level, mm = M.ident(); mm[5] = -1; mm[13] = 2 * h;
+      const vpM = M.mul(vp, mm), camM = [cam.pos[0], 2 * h - cam.pos[1], cam.pos[2]];
+      marsh.mirror(W, H); gl.enable(gl.DEPTH_TEST);
+      shade(vpM, camM, 1, h); for (const d of draws) if (!d.fx && d.g !== G.bottom) drawOne(d);
+      if (STAGE.lite < 1) marsh.reeds(vpM, camM, time, 0.35, h);
+    }
+    // Main pass.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
+    if (wet) marsh.sky(vp, M.inv(vp), cam.pos, time);
+    else { gl.useProgram(progSky); gl.uniformMatrix4fv(U.sky.uInvVP, false, M.inv(vp)); gl.uniform3fv(U.sky.uSun, SUN); gl.uniform3fv(U.sky.uCam, cam.pos); gl.uniform3fv(U.sky.uFog, env.fog); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+    shade(vp, cam.pos, 0, -99);
     for (const d of draws) if (!(d.alpha < 1)) drawOne(d);
+    if (wet) { marsh.reeds(vp, cam.pos, time, STAGE.lite < 1 ? 1 : 0.6); marsh.water(vp, cam.pos, time, W, H, mirrored); gl.useProgram(prog); }
     // Bench 13: the see-through ones (dust, blood and prints on the ground), far to near, blended, not writing depth.
     const see = draws.filter((d) => d.alpha < 1 && d.alpha > 0.005);
     if (see.length) {
@@ -7038,7 +7271,7 @@ const R3 = (() => {
     gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error("WebGL2 is not available in this browser.");
     prog = compile(VS, FS); progD = compile(VS_DEPTH, FS_DEPTH); progSky = compile(VS_SKY, FS_SKY); progTrail = compile(VS_TRAIL, FS_TRAIL);
-    U.main = uniforms(prog, ["uModel", "uVP", "uLightVP", "uNM", "uColor", "uColor2", "uSun", "uSunCol", "uCam", "uFog", "uSpec", "uShin", "uAlpha", "uFogD", "uPat", "uShadow", "uShadowTexel"]);
+    U.main = uniforms(prog, ["uModel", "uVP", "uLightVP", "uNM", "uColor", "uColor2", "uSun", "uSunCol", "uCam", "uFog", "uSpec", "uShin", "uAlpha", "uFogD", "uPat", "uShadow", "uShadowTexel", "uAmbS", "uAmbG", "uFlip", "uClip", "uMist"]);
     U.d = uniforms(progD, ["uModel", "uLightVP"]);
     U.sky = uniforms(progSky, ["uInvVP", "uSun", "uCam", "uFog"]);
     U.trail = uniforms(progTrail, ["uVP", "uCol"]);
@@ -7155,7 +7388,7 @@ const FX = (() => {
     }
   }
 
-  function reset() { wounds = []; bodyMarks = []; ground = []; prints = []; parts = []; bladeBlood = bloodSlots(); emitters = []; pieces = []; feetSeen.forEach((x) => (x[0] = x[1] = null)); fallSeen.fill(false); slideAcc.forEach((x) => (x[0] = x[1] = 0)); }
+  function reset() { wounds = []; bodyMarks = []; ground = []; prints = []; parts = []; bladeBlood = bloodSlots(); emitters = []; pieces = []; feetSeen.forEach((x) => (x[0] = x[1] = null)); fallSeen.fill(false); slideAcc.forEach((x) => (x[0] = x[1] = 0)); STAGE.rip = []; ringAcc = []; }
 
   function spray(p, dir, n, speed, spread, size) {
     for (let k = 0; k < n && parts.length < CAP.parts; k++) {
@@ -7163,14 +7396,35 @@ const FX = (() => {
       parts.push({ kind: "blood", p: p.slice(), v: V.scale(d, sp), age: 0, life: 3, size: size * (0.6 + 0.8 * rnd()), from: -1 });
     }
   }
+  // Bench 22.1, on the water (stage.js): rings go out from every planted foot and from what falls in; feet throw up drops, not
+  // dust, and leave no prints; blood that lands spreads thin on the surface and is gone in a while.
+  const wet = () => STAGE.water() > 0;
+  function ring(x, z, a) { STAGE.rip.push({ x, z, a, age: 0 }); if (STAGE.rip.length > 28) STAGE.rip.shift(); }
+  let ringAcc = [];
+  function waterStep(world, dt) {
+    for (const r of STAGE.rip) r.age += dt;
+    STAGE.rip = STAGE.rip.filter((r) => r.age < 3.2);
+    world.f.forEach((f, i) => f.feet.forEach((ft, k) => {
+      const id = i * 2 + k; ringAcc[id] = (ringAcc[id] === undefined ? id * 0.31 : ringAcc[id]) + dt * (ft.swing ? 2.6 : 1);
+      if (ringAcc[id] > 1.25) { ringAcc[id] = 0; if (!f.down) ring(ft.p[0], ft.p[1], ft.swing ? 0.5 : 0.34); }
+    }));
+  }
+  function splash(p, n, speed, up, size) {
+    const h = STAGE.water(); ring(p[0], p[2], Math.min(1.5, 0.35 + 0.05 * n + 0.4 * speed));
+    for (let k = 0; k < n && parts.length < CAP.parts; k++) {
+      const a = rnd() * Math.PI * 2, sp = speed * (0.4 + 0.8 * rnd());
+      parts.push({ kind: "water", p: [p[0] + rs() * 0.07, h + 0.01, p[2] + rs() * 0.07], v: [Math.cos(a) * sp, (0.5 + 2.6 * up) * (0.4 + 0.8 * rnd()), Math.sin(a) * sp], age: 0, life: 1.2, size: 0.008 + 0.10 * size * rnd() });
+    }
+  }
   function dust(p, n, speed, up, size, grass) {
+    if (wet()) { splash(p, n, speed, up, size); return; }
     for (let k = 0; k < n && parts.length < CAP.parts; k++) {
       const a = rnd() * Math.PI * 2, sp = speed * (0.4 + 0.8 * rnd());
       parts.push({ kind: "dust", p: [p[0] + rs() * 0.05, 0.02 + 0.03 * rnd(), p[2] + rs() * 0.05], v: [Math.cos(a) * sp, up * (0.4 + rnd()), Math.sin(a) * sp], age: 0,
         life: 0.7 + 0.8 * rnd(), size: size * (0.7 + 0.6 * rnd()), grass });
     }
   }
-  const onEarth = (x, z) => Math.hypot(x, z) < 6.3;
+  const onEarth = (x, z) => !wet() && Math.hypot(x, z) < 6.3;
 
   // ---- a cut lands (the fight's "cut" event)
   function onCut(world, e, noFeel) {   // bench 17.3: noFeel, the computer's cut on the computer: no slowing
@@ -7293,6 +7547,7 @@ const FX = (() => {
       else if (wounds.some((w) => w.at.fi === i && w.grade === "deep")) ground.push({ pool: i, p: [ps.pelvis[0], 0.0025, ps.pelvis[2]], yaw: f.yaw, sx: 0.12, sz: 0.1, a: 0.92, col: [0.2, 0.01, 0.015], born: time });
     });
     // Particles: blood and bone fall and land on what they meet; dust drifts up and thins.
+    const water = STAGE.water(); if (water) waterStep(world, dt);
     const vols = world.f.map((f, i) => hitVolumes(f, poses[i]));
     const blades = world.f.map((f, i) => { const s = poses[i].sword; return s && s.blade ? [V.madd(s.tsuba, s.blade, 0.03), s.tip] : null; });
     for (let k = parts.length - 1; k >= 0; k--) {
@@ -7307,10 +7562,11 @@ const FX = (() => {
       pt.v[1] -= 9.8 * dt; pt.v = V.scale(pt.v, Math.exp(-0.4 * dt));
       const p0 = pt.p; pt.p = V.madd(pt.p, pt.v, dt);
       let landed = false;
-      if (pt.p[1] <= 0.003) {   // the ground: a splash stretched along its flight
+      if (pt.kind === "water") { if (pt.p[1] <= water || pt.age > pt.life) parts.splice(k, 1); continue; }
+      if (pt.p[1] <= water + 0.003) {   // the ground: a splash stretched along its flight
         const hv = Math.hypot(pt.v[0], pt.v[2]);
         if (pt.kind === "blood" && ground.length < CAP.ground * 2)
-          ground.push({ p: [pt.p[0], 0.002 + 0.0004 * (ground.length % 5), pt.p[2]], yaw: Math.atan2(-pt.v[0], -pt.v[2]), sx: pt.size * 1.6, sz: pt.size * (1.8 + hv * 0.9), a: 0.9, col: [0.3, 0.015, 0.02], born: time });
+          ground.push({ p: [pt.p[0], water + 0.002 + 0.0004 * (ground.length % 5), pt.p[2]], yaw: Math.atan2(-pt.v[0], -pt.v[2]), sx: pt.size * 1.6, sz: pt.size * (1.8 + hv * 0.9), a: 0.9, col: [0.3, 0.015, 0.02], born: time });
         landed = true;
       } else if (pt.kind === "blood" && pt.age > 0.02) {
         for (let fi = 0; fi < world.f.length && !landed; fi++) {   // a body
@@ -7420,12 +7676,18 @@ const FX = (() => {
       const q = alignY(s.blade, s.edge);
       for (const b of bladeBlood[i]) put("ball", q, V.madd(V.madd(s.tsuba, s.blade, b.s * P.sword.nagasa), s.edge, 0.007), "wound", [0.003, b.len, 0.011], BLOOD);
     });
-    for (const g of ground) put("disc", Q.axis([0, 1, 0], g.yaw), g.p, "decal", [g.sx, 0.002, g.sz], g.col, g.a);
-    for (const pr of prints) {
+    const water = STAGE.water();
+    for (const g of ground) {
+      if (!water) { put("disc", Q.axis([0, 1, 0], g.yaw), g.p, "decal", [g.sx, 0.002, g.sz], g.col, g.a); continue; }
+      const age = Math.max(0, time - g.born), k = g.pool !== undefined ? 1 : Math.exp(-age / 5), s = g.pool !== undefined ? 1.5 : 1 + 1.6 * (1 - Math.exp(-age / 2));   // it spreads and thins
+      if (k > 0.03) put("disc", Q.axis([0, 1, 0], g.yaw), [g.p[0], water + 0.003 + g.p[1] % 0.002, g.p[2]], "stain", [g.sx * s, 0.002, g.sz * s], [0.16, 0.006, 0.010], (g.pool !== undefined ? 0.66 : 0.72) * k);
+    }
+    for (const pr of water ? [] : prints) {
       const age = time - pr.born, fade = clamp(1 - (age - 25) / 15, 0, 1);
       put("disc", Q.axis([0, 1, 0], pr.yaw), pr.p, "decal", [pr.sx, 0.002, pr.sz], [0.11, 0.085, 0.06], pr.a * fade);
     }
     for (const pt of parts) {
+      if (pt.kind === "water") { put("puff", alignY(V.len(pt.v) > 1e-3 ? pt.v : [0, 1, 0]), pt.p, "splash", [pt.size, pt.size * (1 + Math.min(3, V.len(pt.v) * 0.7)), pt.size], [0.9, 0.95, 1], 0.62); continue; }
       if (pt.kind === "dust") {
         const k = pt.age / pt.life, s = pt.size * (0.6 + 2.2 * k);
         put("puff", Q.id(), pt.p, "dust", [s, s * 0.75, s], pt.grass ? [0.48, 0.44, 0.3] : [0.62, 0.52, 0.39], (pt.grass ? 0.18 : 0.42) * (1 - k) * Math.min(1, pt.age * 12));
@@ -7740,7 +8002,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "22";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "22.1";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -8006,7 +8268,7 @@ function fightLogSummary(rows) {
   // Some remote-control and on-screen keyboards send keys with no physical code (e.code ""): name them from e.key.
   const KEY_CODES = { " ": "Space", Escape: "Escape", Esc: "Escape", Enter: "Enter", Tab: "Tab", Shift: "ShiftLeft", ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight" };
   const codeOf = (e) => e.code || KEY_CODES[e.key] || (/^[a-z]$/i.test(e.key || "") ? "Key" + e.key.toUpperCase() : /^[0-9]$/.test(e.key || "") ? "Digit" + e.key : "");
-  addEventListener("keydown", (e0) => { if (ui.title) { if (!/^(Shift|Control|Alt|Meta)/.test(e0.key || "")) { e0.preventDefault(); titleStart(); } return; } const e = { code: codeOf(e0), target: e0.target, preventDefault: () => e0.preventDefault() }; if (!e.code) return; if (e.target && e.target.tagName === "INPUT" && e.code !== "Escape") return; if (e.code === "Tab" && !ui.menu) e.preventDefault(); if (!keys.has(e.code)) edge.add(e.code); keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
+  addEventListener("keydown", (e0) => { if (ui.title) { if (!/^(Shift|Control|Alt|Meta)/.test(e0.key || "")) { e0.preventDefault(); if (!e0.repeat) titleKey(codeOf(e0)); } return; } const e = { code: codeOf(e0), target: e0.target, preventDefault: () => e0.preventDefault() }; if (!e.code) return; if (e.target && e.target.tagName === "INPUT" && e.code !== "Escape") return; if (e.code === "Tab" && !ui.menu) e.preventDefault(); if (!keys.has(e.code)) edge.add(e.code); keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
   addEventListener("keyup", (e) => keys.delete(codeOf(e)));
   addEventListener("blur", () => keys.clear());
 
@@ -8603,7 +8865,7 @@ function fightLogSummary(rows) {
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3";
+    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -8954,7 +9216,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 22</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 22.1</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -8962,7 +9224,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 22</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 22.1</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -10382,24 +10644,67 @@ function fightLogSummary(rows) {
   ui.title = !/^#join-/.test(location.hash || "");
   if (!ui.title) titleEl.classList.remove("show"); else document.body.classList.add("titled");
   const titlePrev = {};
+  // Bench 22.1 (Nathan: "give stage selector after main menu upon start up so they can choose too"): the title's press opens the
+  // choice of stage; the scene behind is the one the cursor is on. The last choice is remembered. It is each player's own view:
+  // online, nothing of it is sent (the ground is the same flat ground in both).
+  try { STAGE.id = stageOf(localStorage.getItem("kd.stage")).id; } catch (e) { /* storage unavailable */ }
+  function setStage(id) {
+    id = stageOf(id).id; if (id !== STAGE.id) { STAGE.id = id; STAGE.rip = []; STAGE.lite = 0; STAGE_PACE.n = 0; STAGE_PACE.t = 0; }
+    try { localStorage.setItem("kd.stage", id); } catch (e) { /* storage unavailable */ }
+    net.menuKey = ""; if (ui.stagePick) stageCards();
+  }
+  function stageCards() {
+    const el = document.getElementById("spr"); if (!el) return;
+    el.innerHTML = STAGES.map((s) => `<button data-stage="${s.id}" class="${s.id === STAGE.id ? "on" : ""}" aria-pressed="${s.id === STAGE.id}"><b>${s.name}</b><span>${s.sub}</span></button>`).join("");
+    document.getElementById("spk").innerHTML = pads().some((p) => p) ? "Left stick or D-pad to look &middot; &#10005; to fight here &middot; &#9675; back" : "Left and right to look &middot; Enter, or a click, to fight here &middot; Esc back";
+  }
+  const stageRow = () => `<span>Stage</span><div>${STAGES.map((s) => B_("stage", (STAGE.id === s.id ? "&#10003; " : "") + s.name, { v: s.id })).join("")} <span class="dim">${STAGE.failed ? "this browser couldn't draw the marsh" : "your own view; online, each player picks theirs"}</span></div>`;
+  function stageMove(d) { const i = STAGES.findIndex((s) => s.id === STAGE.id); setStage(STAGES[(i + d + STAGES.length) % STAGES.length].id); }
+  function stageOpen(on) { ui.stagePick = on; titleEl.classList.toggle("pick", on); if (on) stageCards(); }
+  function titlePress() { if (ui.stagePick) titleStart(); else stageOpen(true); }
+  function titleKey(code) {
+    if (!ui.stagePick) { stageOpen(true); return; }
+    if (code === "ArrowLeft" || code === "KeyA" || code === "ArrowUp" || code === "KeyW") stageMove(-1);
+    else if (code === "ArrowRight" || code === "KeyD" || code === "ArrowDown" || code === "KeyS" || code === "Tab") stageMove(1);
+    else if (code === "Enter" || code === "Space") titleStart();
+    else if (code === "Escape") stageOpen(false);
+  }
+  // A machine that can't keep up with the water: first the rushes go out of the mirror and thin out, then the mirror goes.
+  const STAGE_PACE = { n: 0, t: 0 };
+  function stagePace(dt) {
+    if (STAGE.id !== "econfina" || STAGE.lite >= 2 || document.hidden || dt >= 0.1) { STAGE_PACE.n = STAGE_PACE.t = 0; return; }
+    STAGE_PACE.n++; STAGE_PACE.t += dt;
+    if (STAGE_PACE.t > 2.5) { if (STAGE_PACE.t / STAGE_PACE.n > 1 / 42) STAGE.lite++; STAGE_PACE.n = STAGE_PACE.t = 0; }
+  }
   function titleStart() {
     if (!ui.title) return;
+    ui.stagePick = false;
     // Bench 13: the title fades out (0.45 s) rather than vanishing.
     ui.title = false; titleEl.classList.add("leaving"); document.body.classList.remove("titled"); ui.swallow = true;
-    setTimeout(() => { titleEl.classList.remove("show", "leaving"); }, 460);
+    setTimeout(() => { titleEl.classList.remove("show", "leaving", "pick"); }, 460);
     ui.mode = MODES.indexOf("pad2"); world.ai = world.f.map(() => ({})); if (world.many) reset();
     say(pads().length > 1 ? "The second controller has the other side" : "Plug in a second controller to fight a friend here; Options for the menu");
     renderAgain(); hudT = 0;
   }
+  const titleStick = {};
   function titlePads() {   // a button pressed on any controller (not one already held when the page opened)
     for (const p of pads()) {
       if (!p) continue;
       const prev = titlePrev[p.id + p.index], now = p.buttons.map((b) => !!(b && b.pressed));
       titlePrev[p.id + p.index] = now;
-      if (prev && now.some((x, k) => x && !prev[k])) { titleStart(); return; }
+      const st = titleStick[p.id + p.index] || 0, ax = p.axes || [], x = Math.abs(ax[0] || 0) > 0.6 ? Math.sign(ax[0]) : Math.abs(ax[0] || 0) < 0.35 ? 0 : st; titleStick[p.id + p.index] = x;
+      if (!prev) continue;
+      const hit = (k) => now[k] && !prev[k];
+      if (!ui.stagePick) { if (now.some((y, k) => y && !prev[k])) { stageOpen(true); return; } continue; }
+      if (hit(14) || hit(12) || hit(4) || (x === -1 && st !== -1)) stageMove(-1); else if (hit(15) || hit(13) || hit(5) || (x === 1 && st !== 1)) stageMove(1);
+      else if (hit(0) || hit(9)) { titleStart(); return; } else if (hit(1)) { stageOpen(false); return; }
     }
   }
-  titleEl.addEventListener("click", () => titleStart());
+  titleEl.addEventListener("click", (e) => {
+    if (!ui.stagePick) { titlePress(); return; }
+    const b = e.target && e.target.closest ? e.target.closest("[data-stage]") : null; if (b) { setStage(b.dataset.stage); titleStart(); }
+  });
+  titleEl.addEventListener("mouseover", (e) => { const b = ui.stagePick && e.target && e.target.closest ? e.target.closest("[data-stage]") : null; if (b && b.dataset.stage !== STAGE.id) setStage(b.dataset.stage); });
   {   // bench 13: saved replays, reachable from the title
     const tr = document.getElementById("treplays"), n = recIndex().length;
     if (tr && n) { tr.innerHTML = `<button id="trdl">Download saved round replays (${n})</button> <button id="trmenu">Replays&hellip;</button>`;
@@ -10470,6 +10775,7 @@ function fightLogSummary(rows) {
     const logText = logRead(), logLen = logText.length, logN = logText ? logText.split("\n").filter(Boolean).length : 0;
     const settings = `<div class="set">` +
       `<span>Camera</span><div>${B_("cam", ui.cam)} <span class="dim">R3 / C</span></div>` +
+      stageRow() +
       `<span>Opponent</span><div>${MODES.map((m, i) => B_("mode", (ui.mode === i ? "&#10003; " : "") + MODE_TEXT[m], { v: i, disabled: !host })).join("")}</div>` +
       padSettings() +
       `<span>Opponent level</span><div>${LEVELS.map((l) => B_("level", (ui.level === l ? "&#10003; " : "") + (l === "master2" ? "master 2" : l), { v: l, disabled: !host })).join("")}</div>` +
@@ -10559,6 +10865,7 @@ function fightLogSummary(rows) {
     const editing = document.activeElement;
     const field = editing && ["friendid","friendto","netname"].includes(editing.id) ? editing.id : null;
     const panes = menuPanes(), typed = document.getElementById("netcode"), val = typed ? typed.value : (/^#join-([a-z0-9]{3,8})$/.exec(location.hash || "") || [])[1] || "", focused = typed && document.activeElement === typed;
+    panes.online += `<div class="set" style="margin-top: 16px">${stageRow()}</div>`;   // bench 22.1: a friend joining by an invite link never sees the title's choice
     for (const id of ["play", "online", "settings", "replays"]) document.getElementById("pane-" + id).innerHTML = panes[id];
     if (!menuEl.dataset.rdayHook) { menuEl.dataset.rdayHook = "1"; document.getElementById("pane-replays").addEventListener("toggle", (ev) => { const d = ev.target; if (d && d.dataset && d.dataset.day) { ui.recOpen = ui.recOpen || {}; ui.recOpen[d.dataset.day] = d.open; } }, true); }   // bench 15.3: a day opened or closed stays so
     document.getElementById("sw2box").innerHTML = panes.sw2;
@@ -10584,6 +10891,7 @@ function fightLogSummary(rows) {
     else if (act === "leave") netLeave();
     else if (act === "copy") { try { navigator.clipboard.writeText(inviteUrl()).then(() => { const c = document.getElementById("copied"); if (c) c.textContent = "copied"; }, () => { const c = document.getElementById("copied"); if (c) c.textContent = "copy it from above"; }); } catch (e) {} }
     else if (act === "cam") cycleCam();
+    else if (act === "stage") setStage(v);
     else if (act === "secondpad") pickSecond(v);
     else if (act === "mode" && net.role !== "guest") { ui.mode = +v; world.ai = world.f.map(() => ({})); if (world.many || manyNow()) reset(); }
     else if (act === "many" && !net.role) { ui.many = v; if (v !== "off") ui.mode = MODES.indexOf("attack"); try { localStorage.setItem("kd.many", v); } catch (e) {} reset(); }   // several: against the computer
@@ -11204,7 +11512,7 @@ function fightLogSummary(rows) {
     const dtF = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     info = gather(dtF);
     if (slowMo > 0 && hitStop <= 0) slowMo -= dtF;
-    if (ui.title) titlePads();
+    if (ui.title) titlePads(); stagePace(dtF);
     const pausedByMenu = (ui.menu && !net.role) || (ui.title && !net.role);   // alone, the menu (or the title) pauses the fight; online it goes on
     // Bench 14.2: online, a replay doesn't run over the fight. A guest's replay plays here while the live fight is kept
     // aside (the host's snapshots go into it, and the host holds the fight); the host's own replay holds it too.
