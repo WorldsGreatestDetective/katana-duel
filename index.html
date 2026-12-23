@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 21.3</title>
+<title>Katana duel, bench 22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -247,10 +247,10 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 21.3 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 22 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div></div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 21.3 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 22 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -449,7 +449,7 @@ const P = {
   feint: { tap: 0.3, amp: 0.32, dur: 0.2, step: { speed: 0.9, dur: 0.12, lift: 0.035 } },
   // L2: tenouchi. Loose through the swing, squeezed as it lands: the cut bites and stops dead. Squeezed the
   // whole way, the cut is stiff and slow; never squeezed, the sword runs on and is knocked about.
-  grip: { base: 0.12, fresh: 0.22, bite: 1.35, loosePenalty: 0.85,
+  grip: { base: 0.12, fresh: 0.22, freshCut: 0.13 /* bench 22: in a cut; squeezed earlier than this before it lands, the hands are only stiff */, bite: 1.35, loosePenalty: 0.85,
     firm: { amax: 1, hold: 1.6, spring: 8, damping: 0.75, lag: 0.25 }, loose: { amax: 1, hold: 0.6, spring: 4.0, damping: 0.35, lag: 0.45 } },
   give: { damping: 0.42, maxAngle: 0.6, maxShift: 0.12, intoPath: 0.75 },
   // A cut that is being driven has the arms and body behind it: it is much harder to stop than a held blade,
@@ -487,6 +487,19 @@ const P = {
   slide: { strike: 4.5, bounce: 1.5, tsuba: 0.2, keep: 0.06, minV: 1.0, minT: 0.1 },
   restitution: 0.2, frictionEdge: 0.45, frictionSide: 0.08, heldKick: 12, heldDamp: 0.008,
   ext: { onset: 3, full: 8, tauOut: 0.05, tauBack: 0.3, reachFrom: [0, 1.38, -0.1], reachLen: 0.56 },
+  // Bench 22: the hands come down with the blade (Docs/SWING_FAULTS.md, a teacher's right cut frame by frame). Until now they
+  // were drawn out toward shoulder height whatever the blade did, so it was thrown over hands that had stopped: his fault
+  // "too much right hand", in every fast cut. Now the arms reach out along a line that falls as the blade does: rise is its
+  // slope with the blade level, per is what the blade's own slope adds, low the lowest it goes. from: the shoulders' middle.
+  // level: a cut across (do; how much of it goes sideways, from..to) keeps its hands up at what it cuts, by rise.
+  // great: a great cut's line is that much higher, for its reach at the neck. even: hands that fall with the blade make its
+  // point about a fifth faster in the same time; the bite was set for the old speed, so it counts this much of it
+  // (straight down; a cut across is no faster than it was, and counts whole).
+  // fault: how much of the old way comes back when a cut is wrenched to a new line part way (wrench: how far, on the disc) or
+  // thrown one-handed (oneHand), and what that costs: bite, and recover (more of it).
+  steel: { edgeOn: 0.5, over: 2 },                            // bench 22: how much of the way in may be sideways for a meeting in the blades' own plane
+  swing: { from: [0, 1.34, -0.1], out: 0.555, top: 0.2, level0: -0.34, late: 1.5, low: -0.42, level: { from: [0.71, 0.92], rise: 0.3 }, great: 0.18, tauBack: 0.16, even: 0.77, spoil: 3, lift: 0.08, across: 0.12,
+    fault: { wrench: [0.25, 0.7], after: [0.2, 0.4], oneHand: 0.4, bite: 0.7, recover: 0.6, ease: 0.05 } },
   thrust: { reach: 0.3, out: 0.09, back: 0.22,
     // Bench 11.9: R1 with R2 held is a committed tsuki, as R2 commits a cut: the body drives in behind the point (the
     // committed cut's step), the arms reach further (reach x over), and it can't be pulled back for dur s; then it
@@ -558,6 +571,11 @@ const RECEIVES = {
   lowLeft: { hands: [0.06, 1.02, -0.36], b: [-0.42, -0.8, -0.42], face: [-0.35, 0.3, -0.9], s: [-0.25, -0.75], knock: [-0.9, -0.4, 0], label: "low receive (left)" }
 };
 for (const k in RECEIVES) RECEIVES[k].q = flatFrame(RECEIVES[k].b, RECEIVES[k].face);
+// Bench 22: the right roof slants down more (its point 24 degrees under level, 15 before). Cuts come in lower now the hands fall with
+// them, and raised early a kesa went in under it from 5 distances in 11 (2 now). Old recordings keep the old one.
+const RIGHT22 = Object.assign({}, RECEIVES.right, { b: [0.6, -0.4, -0.75] });
+RIGHT22.q = flatFrame(RIGHT22.b, RIGHT22.face);
+const receiveOf = (f, k) => (f.v22 && k === "right" ? RIGHT22 : RECEIVES[k]);
 // Pose space is a disc: chudan at the centre and eight poses round the rim, 45 degrees apart. A point is
 // interpolated inside its sector (centre, rim pose, next rim pose) with linear weights, and orientations
 // are slerped, so the sword turns at an even rate as the path state moves: no snapping between poses.
@@ -569,8 +587,29 @@ function slerp(a, b, t) {
   const th = Math.acos(d), s = Math.sin(th), wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
   return a.map((x, i) => x * wa + b[i] * wb);
 }
+// Bench 22: two guards set by hand from footage (Docs/frames/allStance_frames; Docs/SWING_FAULTS.md). Old recordings keep the old
+// ones, so there are two rims, and GUARDS says which is in use (guardsFor: as a step begins, and before a fighter is posed).
+const GUARDS22 = {
+  // Kasumi, frames 1079 to 1101: the hips turned well away, the hilt by the right cheek at the height of the eyes, the point
+  // dropping 12 degrees toward them (it was held out in front, level, the chest square).
+  "Kasumi": { hands: [0.16, 1.48, -0.32], out: null, b: [-0.13, -0.22, -1], e: [0.1, 1, 0], lead: "L", hanmi: -0.8, twist: -0.1 },
+  // Waki, frames 815 and 870 to 892: the sword straight back and level at the hip, hidden from the front by the body (it
+  // pointed 18 degrees out to the side and 17 down), standing lower.
+  "Waki-gamae": { hands: [0.16, 0.88, -0.04], b: [0.05, -0.06, 1], e: [0, -1, 0.1], hanmi: -0.6, drop: 0.09, lean: 0.07 }
+};
+// Each keeps to its own corner: the old pose further off (near), so the strokes and beats that pass that side of the disc are unchanged.
+const RIM22 = RIM.map((p) => { const g = GUARDS22[p.name]; if (!g) return p; const n = Object.assign({}, p, g); n.q = swordFrame(n.b, n.e); n.out = null; n.old = p; return n; });
+const GUARD_KEYS = ["hanmi", "twist", "lean", "drop"];
+function nearGuard(n, w) {
+  const k = smooth(0.45, 0.9, w), o = n.old; if (k <= 0) return o; if (k >= 1) return n;
+  const m = Object.assign({}, n, { q: slerp(o.q, n.q, k), hands: V.lerp(V.add(o.hands, V.scale(o.out || [0, 0, 0], smooth(0.3, 0.8, w))), n.hands, k), lead: k > 0.5 ? n.lead : o.lead });
+  for (const x of GUARD_KEYS) m[x] = lerp(o[x], n[x], k);
+  return m;
+}
+let GUARDS = RIM22;
+const guardsFor = (on) => { GUARDS = on ? RIM22 : RIM; };
 function blendPose(s) {
-  const m = Math.hypot(s[0], s[1]), r = Math.min(1, m), C = POSES[0];
+  const RIM = GUARDS, m = Math.hypot(s[0], s[1]), r = Math.min(1, m), C = POSES[0];
   let ang = Math.atan2(s[1], s[0]);
   let i = RIM.length - 1;
   for (let k = 0; k < RIM.length; k++) {
@@ -578,10 +617,11 @@ function blendPose(s) {
     const span = wrap(a1 - a0), off = wrap(ang - a0);
     if (off >= 0 && off <= span + 1e-9) { i = k; break; }
   }
-  const A = RIM[i], B = RIM[(i + 1) % RIM.length];
+  let A = RIM[i], B = RIM[(i + 1) % RIM.length];
   const a0 = Math.atan2(A.a[1], A.a[0]), span = wrap(Math.atan2(B.a[1], B.a[0]) - a0);
   const tb = m < 1e-9 ? 0 : clamp(wrap(ang - a0) / span, 0, 1);
   const wc = 1 - r, wa = r * (1 - tb), wb = r * tb;
+  if (A.old) A = nearGuard(A, wa); if (B.old) B = nearGuard(B, wb);
   const mix = (key) => C[key] * wc + A[key] * wa + B[key] * wb;
   const q = slerp(C.q, slerp(A.q, B.q, tb), r);
   const hands = [0, 1, 2].map((j) => C.hands[j] * wc + A.hands[j] * wa + B.hands[j] * wb);
@@ -589,7 +629,7 @@ function blendPose(s) {
   const stance = [0, 1, 2].map((j) => C.stance[j] * wc + A.stance[j] * wa + B.stance[j] * wb);
   const leadR = (C.lead === "R" ? wc : 0) + (A.lead === "R" ? wa : 0) + (B.lead === "R" ? wb : 0);
   const near = wc >= wa && wc >= wb ? C : wa >= wb ? A : B;
-  return { hands, q, hanmi: mix("hanmi"), twist: mix("twist"), lean: mix("lean"), drop: mix("drop"), stance, lead: leadR >= 0.5 ? "R" : "L", nearest: POSES.indexOf(near) };
+  return { hands, q, hanmi: mix("hanmi"), twist: mix("twist"), lean: mix("lean"), drop: mix("drop"), stance, lead: leadR >= 0.5 ? "R" : "L", nearest: POSES.indexOf(near.old || near) };
 }
 
 // ---------------------------------------------------------------- frames
@@ -619,8 +659,12 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 21.3;
+const RULES_V = 22;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
+// Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
+// fight, so each fighter carries it (f.v22, set as a step begins).
+const v22 = (w) => !!w.rules && w.rules.v >= 22;
+const stampRules = (w) => { const on = v22(w); guardsFor(on); for (const f of w.f) f.v22 = on; };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -881,10 +925,12 @@ function cutFrame(c, u) {
 const heldQ = (bp) => (bp.roll ? Q.mul(bp.q, Q.axis([0, 1, 0], -bp.roll)) : bp.q);   // a pose's sword as held, not rolled
 // A stroke over (or dropped): the pose it left as an offset from the stick's, its roll apart.
 function poseLeft(f) {
+  guardsFor(f.v22);
   const cur = basePose(f, f.s), disc = blendPose(f.s);
   return { q: Q.mul(heldQ(cur), Q.conj(disc.q)), h: V.sub(cur.hands, disc.hands), roll: cur.roll || 0 };
 }
 function basePose(f, s) {
+  guardsFor(f.v22);
   const bp = blendPose(s), c = f.cut;
   if (c) {
     // A loose cut that is not stopped runs on past its end along the same arc.
@@ -898,6 +944,11 @@ function basePose(f, s) {
   }
   if (f.poseOff) return Object.assign({}, bp, { q: f.poseOff.roll ? Q.mul(Q.mul(f.poseOff.q, bp.q), Q.axis([0, 1, 0], f.poseOff.roll)) : Q.mul(f.poseOff.q, bp.q), roll: f.poseOff.roll || 0, hands: V.add(bp.hands, f.poseOff.h) });
   return bp;
+}
+// Bench 22: where the arms reach to in a cut, by which way the blade points (P.swing).
+function swingReach(b, up) {
+  const W = P.swing, n = Math.hypot(0.5 * b[0], 1);
+  return [W.from[0] + W.out * 0.5 * b[0] / n, W.from[1] + Math.max(W.low, W.top - (W.top - W.level0 - (up || 0)) * Math.pow(1 - b[1], W.late)), W.from[2] - W.out / n];
 }
 function swordPoseAt(f, s) {
   const bp = basePose(f, s), S = P.sword, lim = f.lim && !f.limOff ? f.lim : null;
@@ -922,7 +973,12 @@ function swordPoseAt(f, s) {
   const b = Q.rot(q, [0, 1, 0]);
   let hands = baseHands;
   if (f.ext > 1e-3 && !(f.cut && f.cut.kind === "receive")) {
-    const reach = V.madd(P.ext.reachFrom, V.norm([0.5 * b[0], 0.15, -1]), P.ext.reachLen);
+    let reach = V.madd(P.ext.reachFrom, V.norm([0.5 * b[0], 0.15, -1]), P.ext.reachLen);
+    if (f.v22) {
+      const own = swingReach(b, (isGreat(f) ? P.swing.great : 0) + P.swing.level.rise * (f.levelK || 0));
+      own[1] = Math.min(own[1], hands[1] + P.swing.lift + P.swing.across * (f.acrossK || 0) + (isGreat(f) ? P.swing.great : 0));   // the arms reach out; they don't lift the sword on its way down
+      reach = V.lerp(own, reach, f.rightK || 0);
+    }
     hands = V.lerp(hands, reach, f.ext * (1 - 0.9 * (f.lowArms || 0)));   // a low line keeps the hands low (smoothed state)
   }
   if (f.thrust > 1e-3) hands = V.madd(hands, b, f.thrust * (P.thrust.reach + (tdp ? P.ground.drive : 0)));
@@ -1591,6 +1647,7 @@ function newFighter(p, yaw) {
 function newWorld(seed) {
   const w = { t: 0, f: [], events: [], nEvents: 0, score: [0, 0], draws: 0, round: { state: "fight", n: 1 }, ai: [{}, {}], rng: (seed || 12345) >>> 0, rules: { v: RULES_V, lDash: false, dashTiers: false, injury: true, grapple: false, taps: true, comboKicks: false } };   // bench 15: grappling (the grips) off by default   // bench 13.3: rules, set by the page between rounds
   placeFighters(w);
+  stampRules(w);
   return w;
 }
 function placeFighters(w) {
@@ -1887,7 +1944,7 @@ function detentTarget(f, s, stickSpeed) {
 function startReceive(f, w, stick) {
   const m = Math.hypot(stick[0], stick[1]);
   const kind = m < 0.35 || (stick[1] > Math.abs(stick[0]) * 0.8) ? "suriage" : stick[1] < -Math.abs(stick[0]) ? (stick[0] < -0.15 ? "lowLeft" : "low") : stick[0] < 0 ? "left" : "right";
-  const R = RECEIVES[kind], cur = basePose(f, f.s);
+  const R = receiveOf(f, kind), cur = basePose(f, f.s);
   f.cut = { kind: "receive", type: kind, t: 0, s0: f.s.slice(), s1: R.s.slice(), q0: heldQ(cur), r0: cur.roll || 0, h0: cur.hands, q1: R.q, h1: R.hands };
   f.poseOff = null;
   f.okoriT = w.t;
@@ -1924,7 +1981,7 @@ function swordStep(f, w, inp, dt) {
   if (gIn > 0.5 && f.gripIn <= 0.5) f.sqT = w.t;
   f.gripIn = gIn;
   f.grip += ((limp ? 0 : G.base + (1 - G.base) * gIn) - f.grip) * Math.min(1, dt * 30);
-  const fresh = gIn > 0.5 && w.t - f.sqT < G.fresh, tense = gIn > 0.5 && !fresh;
+  const fresh = gIn > 0.5 && w.t - f.sqT < (f.v22 && f.cut && f.cut.kind === "cut" && !f.cut.great ? G.freshCut : G.fresh), tense = gIn > 0.5 && !fresh;
   f.tenouchi = fresh ? 1 : 0; f.tense = tense;
   // How firmly the wrists hold, for the give and the lag: follows the grip over a few hundredths of a second.
   f.gq += ((fresh || tense ? 1 : clamp((f.grip - G.base) / (1 - G.base), 0, 1)) - f.gq) * Math.min(1, dt * 20);
@@ -1962,10 +2019,11 @@ function swordStep(f, w, inp, dt) {
   const far = Math.hypot(tgt[0] - f.s[0], tgt[1] - f.s[1]);
   // Re-anchoring a cut in the same direction (its end moving on) keeps its start, its age and its commitment.
   const S9 = P.stroke;
+  let morphed = 0;                                     // bench 22: this stroke is made out of another, how far along that was
   const newCut = (was, keepEnd, hForce) => {
     const cur = basePose(f, f.s);
     let st;
-    if (was && was.kind === "cut" && was.h !== undefined) st = { h: was.h, wind: was.wind, back: was.back, dir: was.dir, s1b: keepEnd ? was.s1b : tgt.slice(), steerOff: keepEnd ? was.steerOff : [0, 0], ext: was.ext, pace: was.pace, peak: was.peak, paceMin: was.paceMin, locked: was.locked, r2: was.r2 || 0, feint: was.feint, great: was.great };
+    if (was && was.kind === "cut" && was.h !== undefined) st = { h: was.h, wind: was.wind, back: was.back, dir: was.dir, s1b: keepEnd ? was.s1b : tgt.slice(), steerOff: keepEnd ? was.steerOff : [0, 0], ext: was.ext, pace: was.pace, peak: was.peak, paceMin: was.paceMin, locked: was.locked, r2: was.r2 || 0, feint: was.feint, great: was.great, wrench: was.wrench, off0: was.off0 };
     else {
       // A new stroke: its character is how fast the stick went (hard or soft) and how far back it started (wind-up).
       const h = hForce !== undefined ? hForce : Math.min(smooth(S9.hard[0], S9.hard[1], svl), lerp(1, P.katate.hardCap, f.katate || 0)), dv = [tgt[0] - f.s[0], tgt[1] - f.s[1]], dl0 = Math.hypot(dv[0], dv[1]) || 1, dir = [dv[0] / dl0, dv[1] / dl0];
@@ -1980,12 +2038,13 @@ function swordStep(f, w, inp, dt) {
     const end = blendPose(e);
     f.cut = Object.assign({ kind: "cut", s0: f.s.slice(), s1: e, q0: heldQ(cur), r0: cur.roll || 0, h0: cur.hands, q1: end.q, h1: end.hands, t0: was ? was.t0 : w.t, sStart: was ? was.sStart : f.s.slice(),
       stepped: was ? was.stepped : false, received: was ? was.received : null, cutDown: was ? was.cutDown : null }, st);
+    if (f.v22 && !was && morphed > 0) f.cut.wrench = morphed;
     f.poseOff = null;
   };
   const endCut = (why) => {                          // hand back to the pose disc without a jump; a hard stroke takes longer to recover from
     const c = f.cut, left = poseLeft(f);
     if (c.kind === "cut" && c.h !== undefined) {
-      f.recover = { t: w.t, dur: lerp(S9.recover[0], S9.recover[1], c.h) * (c.locked ? 1.25 : 1) * smooth(0.1, 0.4, c.back || 0) };   // a cut costs recovery; a raise does not
+      f.recover = { t: w.t, dur: lerp(S9.recover[0], S9.recover[1], c.h) * (c.locked ? 1.25 : 1) * smooth(0.1, 0.4, c.back || 0) * (f.v22 ? 1 + P.swing.fault.recover * (c.wrench || 0) : 1) };   // a cut costs recovery; a raise does not
       if (c.great) { f.recover.dur = Math.max(f.recover.dur, P.great.recover); if (!c.great.hit && why === "done") greatMiss(f, w); }   // bench 14: a great cut takes long to recover from, longer missed
       w.events.push({ id: ++w.nEvents, type: "strokeEnd", t: w.t, by: w.f.indexOf(f), why, h: c.h, wind: c.wind, steer: Math.hypot(c.steerOff[0], c.steerOff[1]), paceMin: c.paceMin, pace: c.paceMax || 1, peak: c.peak, dur: w.t - c.t0, locked: !!c.locked, feintTap: !!c.feint });
     }
@@ -2047,6 +2106,7 @@ function swordStep(f, w, inp, dt) {
       if (!(same && Math.hypot(tgt[0] - f.cut.s1[0], tgt[1] - f.cut.s1[1]) < 0.02)) {
         if (!same && f.cut.kind === "cut" && f.cut.h !== undefined) {   // a stroke turned into another: back the way it came is a feint, elsewhere a morph
           const c = f.cut, cos = (d1[0] * c.dir[0] + d1[1] * c.dir[1]) / (Math.hypot(d1[0], d1[1]) + 1e-9);
+          if (cos > -0.5) morphed = smooth(0.2, 0.5, cutU({ s0: c.sStart, s1: c.s1 }, f.s));   // (back the way it came is a feint, not a wrench)
           w.events.push({ id: ++w.nEvents, type: "strokeEnd", t: w.t, by: w.f.indexOf(f), why: cos < -0.5 ? "feint" : "morph", h: c.h, wind: c.wind, steer: Math.hypot(c.steerOff[0], c.steerOff[1]), paceMin: c.paceMin, pace: c.paceMax || 1, peak: c.peak, dur: w.t - c.t0, locked: false });
         }
         newCut(same ? f.cut : null);
@@ -2190,7 +2250,8 @@ function swordStep(f, w, inp, dt) {
   let extT = forward > 0 && !limp && !recv ? smooth(P.ext.onset, P.ext.full, speed) : 0;
   if (f.cut && f.cut.kind === "cut" && f.cut.h !== undefined) extT *= lerp(P.readable.softExt, 1, f.cut.h);   // bench 11: a soft cut is the arms only, elbows bent
   if (f.cut && f.cut.locked && cutU(f.cut, f.s) < 0.85) extT = Math.max(extT, f.ext);   // arms stay out through the cut, then come down into the finish
-  f.ext += (extT - f.ext) * Math.min(1, dt / (extT > f.ext ? P.ext.tauOut : P.ext.tauBack));
+  f.ext += (extT - f.ext) * Math.min(1, dt / (extT > f.ext ? P.ext.tauOut : f.v22 ? P.swing.tauBack : P.ext.tauBack));
+  if (f.v22) rightHand(f, dt);
   // Bench 11.9: a committed tsuki (R1 pressed with R2 held, no cut under way): the body steps in, the point goes
   // further, and it stays out to the end.
   const TC = P.thrust.committed, thrPress = !!inp.thrust && !f.thrPrev;
@@ -2221,6 +2282,20 @@ function swordStep(f, w, inp, dt) {
   for (let i = 0; i < 3; i++) { d.w[i] += (-kd * d.r[i] - Df.damping * d.w[i]) * dt; d.r[i] += d.w[i] * dt; }
   const da = V.len(d.r); if (da > Df.max) { d.r = V.scale(d.r, Df.max / da); d.w = V.scale(d.w, 0.5); }
   greatOver(f, w, dt);
+}
+// Bench 22: the right hand's fault, earned. A cut wrenched to a new line once it is under way is dragged round by the upper hand
+// (how far it was turned aside, or a cut made out of another cut part way: c.wrench); one hand alone can't be two.
+// f.rightK, 0..1: the hands stay up as they did in every cut before (swordPoseAt), and it bites less and costs more recovery.
+function rightHand(f, dt) {
+  const F = P.swing.fault, c = f.cut && f.cut.kind === "cut" ? f.cut : null;
+  if (c && c.steerOff) {
+    const off = Math.hypot(c.steerOff[0], c.steerOff[1]), u = cutU({ s0: c.sStart, s1: c.s1b }, f.s);
+    if (c.off0 === undefined || u < F.after[0]) c.off0 = off;           // what it was given as it began is only aim
+    c.wrench = Math.max(c.wrench || 0, smooth(F.wrench[0], F.wrench[1], Math.abs(off - c.off0) * smooth(F.after[0], F.after[1], u)));
+  }
+  if (c && c.dir) { const k = smooth(P.swing.level.from[0], P.swing.level.from[1], Math.abs(c.dir[0])); r = Math.min(1, dt / 0.04); f.levelK = (f.levelK || 0) + (k - (f.levelK || 0)) * r; f.acrossK = (f.acrossK || 0) + (Math.abs(c.dir[0]) - (f.acrossK || 0)) * r; }
+  const want = c ? Math.max(c.wrench || 0, F.oneHand * (f.katate || 0)) : 0;
+  f.rightK = (f.rightK || 0) + (want - (f.rightK || 0)) * Math.min(1, dt / (want > (f.rightK || 0) ? F.ease : 0.2));
 }
 // The body follows the sword: hips and chest turn into a cut; a committed cut sinks the hips, leans in and
 // moves the weight forward over the lead foot. A hit knocks the body; a decisive one drops it.
@@ -2450,6 +2525,13 @@ function contacts(w, prev, dt) {
     let nrm;
     if (V.len(cr) > 0.2) { nrm = V.norm(cr); if (V.dot(nrm, side) < 0 || (V.len(side) < 1e-6 && (A.bladeSide || 1) < 0)) nrm = V.scale(nrm, -1); }
     else nrm = V.len(side) > 1e-6 ? V.norm(side) : V.norm(cr);
+    // Bench 22: two blades nearly in one upright plane (a men onto a point held on the centre). The line across both is then
+    // sideways, so a blade that came down on the other met it at no speed and went through. If they were apart a moment ago
+    // the way they came together, along their plane, is the way they meet.
+    if (v22(w) && V.len(cr) > 0.2 && [A, B].some((x) => isCutting(x) && lineHold(x) > 0.5)) {   // (a cut down the middle; a beat to the side is a sideways meeting, and stays one)
+      const sl = V.len(side), ax = V.norm(cr), r = V.sub(V.lerp(vBlade[1][0], vBlade[1][1], q.t), V.lerp(vBlade[0][0], vBlade[0][1], q.s));   // B's steel against A's
+      if (sl > 0.012 && Math.abs(V.dot(side, ax)) < P.steel.edgeOn * sl && V.dot(r, side) / sl > P.steel.over * Math.abs(V.dot(r, ax))) nrm = V.norm(side);
+    }
     // Blades already touching keep the side they touch on: thin steel must not slip through itself when the
     // overlap is not undone in one step. Losing touch (passing round a point) frees it.
     const held = w.bladeBind && w.t - w.bladeBind.tLast < 0.06 && w.bladeBind.nrm;
@@ -2601,7 +2683,7 @@ function contacts(w, prev, dt) {
     // A cut that was turned aside (received, or cut down by the other blade) arrives off its line with its edge
     // twisted and its drive spent: it lands, if at all, weakly.
     const broken = w.t - f.brokenT < P.cut.brokenFor;
-    const tenouchi = f.tenouchi > 0, kime = (tenouchi ? P.grip.bite : f.gripIn < 0.2 ? P.grip.loosePenalty : 1) * (1 + 0.2 * f.commit) * (broken ? P.cut.broken : 1);
+    const tenouchi = f.tenouchi > 0, kime = (tenouchi ? P.grip.bite : f.gripIn < 0.2 ? P.grip.loosePenalty : 1) * (1 + 0.2 * f.commit) * (broken ? P.cut.broken : 1) * (f.v22 ? (isGreat(f) ? 1 : lerp(P.swing.even, 1, f.acrossK || 0)) * lerp(1, P.swing.fault.bite, f.rightK || 0) : 1);
     let g, kind, edgeErr = 0, gh = null;
     // Bench 21.3: the tip arriving first but moving across the blade is a swing, not a thrust: it cuts, by its edge.
     const tipW = V.sub(vBlade[a][1], vo), swung = fixed(w) && (cutting || thrusting) && V.dot(tipW, bdir) < P.puncture.along * V.len(tipW);
@@ -2615,6 +2697,9 @@ function contacts(w, prev, dt) {
       if (isGreat(f)) { f.cut.great.hit = true; gh = greatHit(w, a, hit, g, edgeErr, nrm); }   // bench 14: cleave or sever
       f.vs = V.scale([f.vs[0], f.vs[1], 0], gh && gh.sever ? 0.95 : g.grade === "deep" ? 0.8 : g.grade === "shallow" ? 0.45 : 0.6).slice(0, 2);
       f.cutHit = true;
+      // Bench 22: struck on the hands in the middle of their own cut (debana-gote), what is left of it lands off its line, as when
+      // the steel cuts it down: hands that fall with the blade are reached first, and the cut went on as if nothing had happened.
+      if (f.v22 && isCutting(o) && (hit.region === "hand" || hit.region === "forearm") && (g.grade !== "glance" || vn > P.swing.spoil)) o.brokenT = w.t;
       f.sink = { depth: gh && gh.sever ? 1 : gh && gh.cleave ? P.great.cleave.sink : P.sink[g.grade] * (tenouchi && g.grade === "deep" ? 1.2 : 1), region: hit.region };
     } else {
       if (vn < P.point.shallow || axial < P.point.axial) continue;
@@ -2657,6 +2742,7 @@ function contacts(w, prev, dt) {
     w.events.push({ id: ++w.nEvents, type: "cut", kind, t: w.t, by: a, on: 1 - a, region: hit.region, grade: g.grade, decisive,
       point: c.c1, speed: vl, closing: vn, directness: vl > 0 ? vn / vl : 0, edgeErrDeg: edgeErr / DEG, along: hit.s,
       quality: g.quality, sen: kind === "point" ? "point" : senLabel(w, a, 1 - a), kikenTai, label: cutName(f, kind, hit.region),
+      ...(f.v22 && f.rightK > 0.01 ? { dragged: f.rightK } : {}),   // bench 22: wrenched to a new line, or one-handed
       tenouchi, tense: f.tense, committed: !!(cutObj && cutObj.locked) || f.commit > 0.5,
       received: cutObj && cutObj.received ? cutObj.received.type : null, cutDown: !!(cutObj && cutObj.cutDown),
       great: !!(cutObj && cutObj.great), cleave: !!(gh && gh.cleave), sever: gh && gh.sever ? gh.sever : null, greatWhy: gh ? gh.why : null });
@@ -2806,6 +2892,7 @@ function step(w, inputs, dt) {
   if (w.round.state === "over" && w.t >= w.round.resetAt) {
     placeFighters(w); w.round = { state: "fight", n: w.round.n + 1 }; w.ai = [{}, {}]; w.bind = null;
   }
+  stampRules(w);
   const raw0 = inputs, [A, B] = w.f;                 // after any reset: the new round's fighters
   inputs = [0, 1].map((i) => pressGate(w, w.f[i], layerGate(w, w.f[i], inputs[i])));   // bench 21.3
   [0, 1].forEach((i) => noteHolds(w.f[i], swordOnly(w) ? null : raw0[i]));   // bench 17: kick buttons held (a kick that lands forward)
@@ -4405,6 +4492,7 @@ function newWorldMany(seed, sides, levels) {
   w.ai = w.many.sides.map(() => ({}));
   w.aiLevel = levels ? levels.slice() : w.many.sides.map(() => null);
   placeMany(w);
+  stampRules(w);
   return w;
 }
 function placeMany(w) {
@@ -4623,6 +4711,7 @@ function stepMany(w, inputs, dt) {
   if (w.round.state === "over" && w.t >= w.round.resetAt) {
     placeMany(w); w.round = { state: "fight", n: w.round.n + 1 }; w.ai = w.f.map(() => ({}));
   }
+  stampRules(w);
   const n = w.f.length, over = w.round.state === "over";
   M.cmds ||= []; M.autoSwitch ||= [];
   for (let i = 0; i < n; i++) {
@@ -5560,7 +5649,7 @@ P.wrist = {
   hilt: [0.052, 0.03], diag: 55 * DEG,                 // m; how far the hilt crosses the palm from square to the fingers
   turn: [-85 * DEG, 90 * DEG], bend: [-68 * DEG, 75 * DEG], tilt: [-22 * DEG, 40 * DEG],   // the joints' ranges
   roll: 85 * DEG, swing: 85 * DEG,                     // how far the palm rolls round the hilt, the elbow swings off its rest
-  cost: { roll: 0.7, swing: 1, across: 21, open: 12, reach: 60, back: 6, high: 8, head: 40, trunk: 45, behind: 25 },
+  cost: { roll: 0.7, swing: 1, across: 21, open: 12, reach: 60, back: 6, high: 8, head: 40, trunk: 45, behind: 25, crossed: 12 },
   tau: 0.02, rate: 20, probe: 5 * DEG,                 // s; rad/s: how fast hands shift; rad
   behindOut: 0.08, rateStill: 8,                      // bench 20: m, how far outside the shoulder an elbow behind him should be; rad/s: how fast a hold changes with the sword still or moving slowly
   neckV: 1.2, trunkR: 0.13,                            // bench 20: m/s, how fast it does; m: his own trunk, for where an elbow won't go
@@ -5694,7 +5783,11 @@ function gripCost(A, i, sw, ro) {
   c += C.reach * r.short + C.head * headIn(A.head, r.joint, r.end, A.grip)[0];
   c += C.trunk * Math.max(0, trunkIn(A, r.joint, r.end));
   const ua = V.sub(r.joint, A.sh), back = Math.atan2(V.dot(ua, A.zc), -V.dot(ua, A.yc));
-  const inn = -(i ? 1 : -1) * V.dot(ua, V.cross(A.yc, A.zc)); if (inn > 0.06) c += C.across * (A.still === undefined ? 1 : A.still) * (inn - 0.06);   // an elbow folded across the chest: awkward to hold, natural on the way through a cut
+  // Bench 22: crossed under a hilt held by the right cheek (kasumi; allStance frame 1101), the left arm folds across the chest
+  // with its elbow low, and that is how it is held: no charge for the fold, one for an elbow lifted over the shoulder.
+  const X = V.cross(A.yc, A.zc), crossed = i || GUARDS !== RIM22 ? 0 : smooth(0.16, 0.24, V.dot(V.sub(A.grip, A.sh), X)) * smooth(0, 0.12, A.grip[1] - A.sh[1]) * (A.still === undefined ? 1 : A.still);
+  if (crossed > 0) c += crossed * C.crossed * Math.max(0, ua[1] + 0.05);
+  const inn = -(i ? 1 : -1) * V.dot(ua, X); if (inn > 0.06) c += (1 - crossed) * C.across * (A.still === undefined ? 1 : A.still) * (inn - 0.06);   // an elbow folded across the chest: awkward to hold, natural on the way through a cut
   const beh = V.dot(ua, A.zc); if (beh > 0.02) c += C.behind * smooth(0.02, 0.12, beh) * Math.max(0, inn + W.behindOut);   // bench 20: nor one drawn in behind his back (wakiPosErr)
   if (back > P.body.swingBackMax) c += C.back * (back - P.body.swingBackMax);
   const up = ua[1] - 0.02 - 0.25 * smooth(-0.2, 0, A.grip[1] - A.sh[1]); if (up > 0) c += C.high * up * 4;   // an elbow over the shoulder only for hands up there
@@ -7647,7 +7740,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "21.3";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "22";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -8510,7 +8603,7 @@ function fightLogSummary(rows) {
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2";
+    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -8829,6 +8922,7 @@ function fightLogSummary(rows) {
     let ex = '<span class="dim">no cuts yet</span>';
     if (lastCut) {
       const e = lastCut, how = [e.committed ? "with the body (committed)" : "arms only", e.tenouchi ? '<b class="ok">tenouchi</b>' : e.tense ? "stiff grip" : "loose grip"];
+      if (e.dragged > 0.3) how.push('<b class="warn">dragged round by the right hand</b>');   // bench 22
       if (e.received) how.push("after being received"); if (e.cutDown) how.push("after being cut down");
       if (e.great) how.unshift(e.sever ? `<b class="ok">great cut: through the ${e.sever}</b>` : e.cleave ? "<b>great cut: cleaved</b>" : "great cut");
       if (e.great && e.greatWhy && !e.sever) { const g = e.greatWhy, Sv = P.great.sever, miss = [];
@@ -8860,7 +8954,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 21.3</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 22</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -8868,7 +8962,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 21.3</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 22</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
