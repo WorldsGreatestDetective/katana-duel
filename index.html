@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 26</title>
+<title>Katana duel, bench 26.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -259,12 +259,12 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 26 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 26.1 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div>
 <div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
 </div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 26 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 26.1 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -698,7 +698,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 26;
+const RULES_V = 26.1;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -1955,7 +1955,7 @@ function footwork(f, o, inp, w, dt) {
   // How late: the round's rule for this side (the page: a player P.facing.see, the computer its level's reaction), else
   // an AI level's reaction, else P.facing.see.
   const fi = w.f.indexOf(f), rs = w.rules && w.rules.see, lv = w.aiLevel && w.aiLevel[fi];
-  const see = rs ? rs[fi] : lv && AI_LEVELS[lv] ? AI_LEVELS[lv].react : P.facing.see;
+  const see = rs ? rs[fi] : (lv && reactOf(w, lv)) || P.facing.see;
   // Up close only: from P.facing.far apart it fades out (at a distance a step across barely turns anyone).
   // Bench 21.3: both see the other where they stood as the step began (pS). The second fighter was moved after the first and
   // saw them a step sooner: the two sides of the same fight came apart within a second.
@@ -2601,7 +2601,9 @@ function swordImpulse(f, c, J) { const n = V.norm(J); applyBladeDv(f, c, V.scale
 
 // Positional correction: move point c of the blade by delta. Across the blade it turns (through its give);
 // along the blade the hands give way.
+let NUDGED = 0;                                          // bench 26.1: how many times a blade has been moved in the hands (poseMemo)
 function nudgeBlade(f, c, delta) {
+  NUDGED++;
   const sp = swordPoseAt(f, f.s), rb = dirToBody(f, V.sub(c, toWorld(f, sp.hands))), db = dirToBody(f, delta);
   const bl = V.norm(sp.b), ax = V.dot(db, bl), perp = V.madd(db, bl, -ax);
   f.give.h = V.madd(f.give.h, bl, ax);
@@ -2703,7 +2705,45 @@ function guardMeets(w, segAt, vBlade, n) {
   }
   return 1;
 }
-function contacts(w, prev, dt) {
+// Bench 26.1: how far from where a fighter stands any part of them can be, and any part of their sword's edge (this step, as it moved).
+// Generous (the checks try it against every hit volume of whole fights): it only saves work, it decides nothing.
+function bodyBound(f) {
+  if (f.down || f.kick || f.kickTail || f.stuck || f.grab || f.heldBy || f.katate || f.disabled || f.shot || f.iai || f.todome || f.stomp) return 2.6;
+  let r = 1.15; const far = (p) => { r = Math.max(r, Math.hypot(p[0] - f.p[0], p[p.length - 1] - f.p[1]) + 0.45); };
+  far(f.feet[0].p); far(f.feet[1].p); if (f.seg) far(f.seg[0]);
+  return r;
+}
+const bladeBound = (f, prev) => { let r = 0; for (const p of [prev[0], prev[1], f.seg[0], f.seg[1]]) r = Math.max(r, Math.hypot(p[0] - f.p[0], p[2] - f.p[1])); return r + 0.1; };
+// Bench 26.1: contacts asked for the same bodies up to ten times a pair. In it, a fighter's shape changes only when a blade is moved in
+// the hands or something is cut, struck or dropped, and each of those counts up (NUDGED, or an event); until then it is the one worked out.
+function poseMemo(w) {
+  const at = [], ps = [], vs = [];
+  const ok = (f, i) => { const a = at[i]; if (a && a[0] === f && a[1] === NUDGED && a[2] === w.nEvents) return; at[i] = [f, NUDGED, w.nEvents]; ps[i] = pose(f); vs[i] = null; };
+  return { pose: (f, i) => { ok(f, i); return ps[i]; }, vols: (f, i) => { ok(f, i); return vs[i] || (vs[i] = hitVolumes(f, ps[i])); } };
+}
+// Fights of several: most pairs are nowhere near each other, and working out every limb of both, over and over, was most of a fight's
+// cost (six people: 6 ms a step, two steps a frame). A pair that can't touch does only what contacts does when nothing touches.
+// clean: whose blade is known to be clear of its own body, until something moves it. False: do the whole of it.
+function contactsFar(w, prev, dt, ids, clean, memo) {
+  const [A, B] = w.f, d = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1]), ra = bladeBound(A, prev[0]), rb = bladeBound(B, prev[1]);
+  if (d <= Math.max(ra + rb, ra + bodyBound(B), rb + bodyBound(A)) + 0.05) return false;
+  for (let k = 0; k < 2; k++) {
+    const f = w.f[k];
+    if (clean[ids[k]] || noSteel(f) || f.iai || (f.iaiHand && f.cut && w.t - f.iaiCut < 0.3) || f.down || f.stuck) continue;
+    for (const v of memo.vols(f, ids[k])) if ((v[3] === "head" || v[3] === "neck" || v[3] === "torso" || v[3] === "leg") && v[2] + P.sword.bladeR - closestSegSeg(f.seg[0], f.seg[1], v[0], v[1]).dist > 0) return false;
+    clean[ids[k]] = true;
+  }
+  for (let k = 0; k < 2; k++) {
+    const f = w.f[k], oid = ids[1 - k];
+    if (fixed(w) && f.draw && f.draw.on !== undefined && f.draw.on !== oid && !(f.disabled || f.stuck || f.down)) continue;
+    f.edgeOn = null;
+    if (f.disabled || f.stuck || f.down || f.iai) { f.draw = null; continue; }
+    if (f.draw && (f.draw.lost = (f.draw.lost || 0) + dt) > 0.1) f.draw = null;
+  }
+  return true;
+}
+function contacts(w, prev, dt, memo) {
+  const M = memo || poseMemo(w), id = w.ids || [0, 1];
   const [A, B] = w.f, now = [A.seg, B.seg];
   const vBlade = [0, 1].map((i) => [V.scale(V.sub(now[i][0], prev[i][0]), 1 / dt), V.scale(V.sub(now[i][1], prev[i][1]), 1 / dt)]);
   const travel = Math.max(...[0, 1].map((i) => Math.max(V.len(V.sub(now[i][1], prev[i][1])), V.len(V.sub(now[i][0], prev[i][0])))));
@@ -2740,7 +2780,7 @@ function contacts(w, prev, dt) {
     const touching = !!(w.bladeBind && w.t - w.bladeBind.tLast < P.slide.keep);   // bench 11.8: already in contact: they slide
     if (held && V.dot(nrm, held) < 0) nrm = V.scale(nrm, -1);
     // Bench 10: the steel itself. How far each blade's surface reaches toward the other decides whether they touch.
-    const pa = pose(A), pb = pose(B), frA = bladeFrame(pa), frB = bladeFrame(pb), t0 = 0.03 / P.sword.nagasa;
+    const pa = M.pose(A, id[0]), pb = M.pose(B, id[1]), frA = bladeFrame(pa), frB = bladeFrame(pb), t0 = 0.03 / P.sword.nagasa;
     const supA = bladeSupport(frA, t0 + q.s * (1 - t0), V.scale(nrm, -1)), supB = bladeSupport(frB, t0 + q.t * (1 - t0), nrm);
     // At the habaki end the guard stands out round the blade: a blade sliding down the other stops on it.
     const segL = P.sword.nagasa - 0.03, side0 = !v23(w) || (isCutting(A) && isCutting(B)), gA = side0 && q.s * segL < 0.012 ? BLADE.tsubaR : 0, gB = side0 && q.t * segL < 0.012 ? BLADE.tsubaR : 0;   // (bench 23: the guard's own face stops it, guardMeets; this pushed it off sideways)
@@ -2875,7 +2915,7 @@ function contacts(w, prev, dt) {
     if (f.down || w.t - (f.upT === undefined ? -9 : f.upT) < 0.3) continue;   // (and a sword coming up with its fighter, 0.3 s)
     const cutting = f.cutActive && !f.cutHit && !f.down, thrusting = f.thrust > 0.3 && !f.cutHit && !f.down;   // a sword falling with its fighter is not a cut
     if (!cutting && !thrusting && f.pointLatch) continue;
-    const vols = hitVolumes(o, pose(o)), vo = [o.v[0], 0, o.v[1]], from = cutting ? 0 : P.point.from;
+    const vols = M.vols(o, id[1 - a]), vo = [o.v[0], 0, o.v[1]], from = cutting ? 0 : P.point.from;
     let hit = null;
     for (let k = 1; k <= n && !hit; k++) {
       const t = k / n;
@@ -2981,7 +3021,7 @@ function contacts(w, prev, dt) {
   for (let a = 0; a < 2; a++) {
     const f = w.f[a], o = w.f[1 - a];
     if (f.stuck || f.down || inSaya(f)) continue;                  // bench 15.4: its line is the body's (core-l.js); bench 17.2: a sword lying with its fighter isn't pushed about by bodies
-    const vols = hitVolumes(o, pose(o)), vo = [o.v[0], 0, o.v[1]];
+    const vols = M.vols(o, id[1 - a]), vo = [o.v[0], 0, o.v[1]];
     const allowed = f.sink && (f.cutHit || f.pointLatch) ? f.sink.depth : 0;
     let seg = now[a], dragged = false;
     for (let it = 0; it < 3; it++) {
@@ -3017,7 +3057,7 @@ function contacts(w, prev, dt) {
   // is stopped there. Bench 14.1: nor its legs (a low cut ending across the front of the thighs went into them).
   for (const f of w.f) {
     if (noSteel(f) || f.iai || (f.iaiHand && f.cut && w.t - f.iaiCut < 0.3) || f.down || f.stuck) continue;   // (bench 25: a drawn cut starts at his own hip, on the saya's side)
-    const vols = hitVolumes(f, pose(f)).filter((v) => v[3] === "head" || v[3] === "neck" || v[3] === "torso" || v[3] === "leg");
+    const vols = M.vols(f, id[w.f.indexOf(f)]).filter((v) => v[3] === "head" || v[3] === "neck" || v[3] === "torso" || v[3] === "leg");
     for (let it = 0; it < 2; it++) {
       let worst = null;
       for (const [p, q2, r] of vols) { const c = closestSegSeg(f.seg[0], f.seg[1], p, q2), d = r + P.sword.bladeR - c.dist; if (d > 0 && (!worst || d > worst.d)) worst = { c, d }; }
@@ -3038,9 +3078,9 @@ function contacts(w, prev, dt) {
     if (many && f.draw && f.draw.on !== undefined && f.draw.on !== oid && !(f.disabled || f.stuck || f.down)) continue;
     f.edgeOn = null;
     if (f.disabled || f.stuck || f.down || f.iai) { f.draw = null; continue; }   // bench 15.4: a stuck blade is not resting on them; bench 17.2: nor one lying with its fighter
-    const pf = pose(f), edge = pf.sword.edge, bdir = pf.sword.blade, vo = [o.v[0], 0, o.v[1]];
+    const pf = M.pose(f, id[a]), edge = pf.sword.edge, bdir = pf.sword.blade, vo = [o.v[0], 0, o.v[1]];
     let touch = null;
-    for (const v of hitVolumes(o, pose(o))) {
+    for (const v of M.vols(o, id[1 - a])) {
       const [p, q2, , region] = v, c = closestSegSeg(f.seg[0], f.seg[1], p, q2), r = volR(v, c.t), gap = c.dist - r - P.sword.bladeR;
       const tol = f.draw && f.draw.t > D.settle && region === (f.draw.region === "neck" ? (region === "head" ? "head" : "neck") : f.draw.region) ? D.hold : D.touch;   // once it has stuck, it is held there while drawn
       if (gap > tol || V.dot(edge, V.norm(V.sub(c.c2, c.c1))) < D.edgeCos) continue;
@@ -5244,6 +5284,7 @@ function viaPair(w, v, fn) {
     const e = w.events[k];
     if (typeof e.by === "number" && (e.by === 0 || e.by === 1)) e.by = v.ids[e.by];
     if (typeof e.on === "number" && (e.on === 0 || e.on === 1)) e.on = v.ids[e.on];
+    if (e.type === "blade" && w.rules && w.rules.v >= 26.1) e.who = v.ids.slice();   // bench 26.1: whose steel (the page: does it concern a person)
   }
   return r;
 }
@@ -5539,11 +5580,13 @@ function stepMany(w, inputs, dt) {
   // A sword on the ground outside close quarters still falls and can be picked up.
   for (let i = 0; i < n; i++) if (engOf[i] < 0 && (w.f[i].noSword || w.f[i].down)) { const v = pairView(w, i, foeOf(w, i)); viaPair(w, v, () => { if (w.f[i].noSword) noSwordStep({ f: [w.f[i]] }, dt); }); }
   // The blades and the bodies, between every two (one's own side too).
+  const clean = [], memo = poseMemo(w);                  // bench 26.1: contactsFar
   if (w.round.state === "fight")
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
       if (w.f[a].disabled && w.f[b].disabled) continue;
       const v = pairView(w, a, b);
-      viaPair(w, v, () => contacts(v, [prev[a], prev[b]], dt));
+      if (contactsFar(v, [prev[a], prev[b]], dt, v.ids, clean, memo)) continue;
+      viaPair(w, v, () => contacts(v, [prev[a], prev[b]], dt, memo)); clean[a] = clean[b] = false;
     }
   if (fixed(w)) for (const f of w.f) f.fendPrev = f.recvPrev;
   for (let i = 0; i < n; i++) afterStep(w, w.f[i], w.f[foeOf(w, i)], dt);   // bench 21.3: shared (core-r.js)
@@ -5611,6 +5654,7 @@ function volumeContact(w, dt) {
   const [a, b] = w.f;
   if (a.slain || b.slain) return 0;
   if ((a.down && w.t - a.down.t > P.cq.fall.dur * 0.5) || (b.down && w.t - b.down.t > P.cq.fall.dur * 0.5)) return 0;   // bench 17: a body lying down is not pushed about by one standing over it
+  if (Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) > bodyBound(a) + bodyBound(b)) return 0;   // bench 26.1: too far apart to touch: no need to work out where every limb is
   const C = P.close, va = hitVolumes(a, pose(a)).filter((v) => C.parts.includes(v[3])), vb = hitVolumes(b, pose(b)).filter((v) => C.parts.includes(v[3]));
   let best = null;
   for (const [p1, q1, r1] of va) for (const [p2, q2, r2] of vb) {
@@ -6710,6 +6754,130 @@ function girdleReport(ps) {
 }
 // A turn eased into the end of its range, never past it.
 function softMost(x, a, b) { const u = Math.abs(x); return u <= a ? x : Math.sign(x) * (a + (b - a) * (1 - Math.exp(-(u - a) / (b - a)))); }
+// ---------------------------------------------------------------- bench 26.1: the master
+// Nathan (24 December): "get rid of master and make master 2 just master. make new master as skilled as you can from where it is at now."
+// Bench 14.2's master 2 followed hand-written rules, and plain ways of fighting beat them: a feint and a cut into its answer took 88% of
+// rounds, walking in cutting without a stop 85%. This one has the same body, stick and reaction (0.085 s, and now everything it reads of the
+// other is that old, not only the start of their cut). What is new is its judgment: a table of how each thing it can do turned out in each
+// situation, learned in fights against itself, master 2 and a crowd of made-up people (Bench/Tests/train-master.js), and kept in
+// core-w.js. In a fight it also learns the one in front of it: what works on them counts for more, round by round (w.aiMem).
+// Same inputs as a person: it moves the stick, presses the buttons, and can be seen doing it. Deterministic (the world's own dice).
+const MASTER = { Q: null, bins: [1.15, 1.5, 1.85, 2.15, 2.45, 2.8], tau: 0.035, trust: 5, horizon: 0.55, learn: null };
+// What it can do. t: how long it takes. free: it may change its mind when something starts. f(k, out, s): the input, s seconds in.
+const swing = (prep, end, o) => { const p = Object.assign({ up: 0.12, r2: 1, move: 0.8, t: 0.5, grip: 0.12 }, o); return { t: p.t, up: p.up, atk: true, f: (k, x, s) => {
+  if (s < p.up) { x.sword = prep.slice(); x.grip = 0.3; x.move = [0, p.lead === undefined ? 0.4 : p.lead]; }
+  else { x.sword = [end[0] + k.off[0], end[1] + k.off[1]]; x.commit = p.r2; x.grip = s > p.up + p.grip ? 1 : 0.35; x.move = [p.side || 0, p.move]; } } }; };
+const MASTER_DO = {
+  hold: { t: 0.2, free: true, f: (k, x) => { x.move = [k.drift, clamp((k.d - 2.6) * 1.4, -0.8, 0.8)]; } },
+  step: { t: 0.2, free: true, f: (k, x) => { x.move = [0, 0.6]; } },
+  back: { t: 0.25, free: true, f: (k, x) => { x.move = [0, -1]; } },
+  aside: { t: 0.25, free: true, f: (k, x) => { x.move = [k.side, -0.5]; } },
+  raise: { t: 0.25, free: true, f: (k, x) => { x.sword = [0, 1]; x.move = [0, clamp((k.d - 2.5) * 1.4, -0.8, 0.8)]; } },
+  hasso: { t: 0.25, free: true, f: (k, x) => { x.sword = [0.71, 0.71]; x.move = [0, clamp((k.d - 2.5) * 1.4, -0.8, 0.8)]; } },
+  men: swing([0, 0.85], [0, -0.3]),
+  kote: swing([0, 0.3], [0, -0.15], { up: 0.05, r2: 0.2, t: 0.38, grip: 0.06 }),
+  small: swing([0, 0.5], [0, -0.05], { up: 0.05, r2: 0.2, t: 0.4, grip: 0.08 }),
+  kesa: swing([0.71, 0.71], [-0.71, -0.71]),
+  gyaku: swing([-0.71, 0.71], [0.71, -0.71]),
+  level: swing([0.85, 0.35], [-0.71, -0.3]),
+  sune: swing([0.71, 0.3], [-0.6, -0.8], { move: 0.5 }),
+  hikimen: swing([0, 0.85], [0, -0.3], { r2: 0.8, move: -1, lead: -0.8, t: 0.45 }),
+  hikido: swing([0.85, 0.35], [-0.71, -0.5], { r2: 0.8, move: -1, lead: -0.8, t: 0.45 }),
+  tsuki: { t: 0.5, atk: true, up: 0.03, f: (k, x, s) => { x.commit = 1; x.thrust = s > 0.03 && s < 0.38; x.move = [0, 1]; } },
+  poke: { t: 0.4, atk: true, up: 0.03, f: (k, x, s) => { x.thrust = s < 0.26; x.move = [0, 0.6]; } },
+  stopback: { t: 0.4, atk: true, up: 0.03, f: (k, x, s) => { x.thrust = s < 0.3; x.move = [0, -0.7]; } },
+  guard: { t: 0.3, guard: true, f: (k, x) => { x.receive = true; x.sword = [0.2, 0.3]; x.grip = 0.8; } },
+  roof: { t: 0.3, guard: true, f: (k, x) => { x.receive = true; x.sword = [0, 0.95]; x.grip = 0.8; } },
+  roofside: { t: 0.3, guard: true, f: (k, x) => { x.receive = true; x.sword = [k.from * 0.85, 0.25]; x.grip = 0.8; } },
+  lowguard: { t: 0.3, guard: true, f: (k, x) => { x.receive = true; x.sword = [k.from * 0.3, -0.9]; x.grip = 0.8; } },
+  guardback: { t: 0.3, guard: true, f: (k, x) => { x.receive = true; x.sword = [k.from * 0.6, 0.5]; x.grip = 0.8; x.move = [0, -1]; } },
+  slip: { t: 0.27, f: (k, x, s) => { x.tame = s < 0.04; x.move = [0.75 * k.side, 0.66]; } },
+  beat: { t: 0.2, f: (k, x, s) => { x.sword = s < 0.06 ? [-0.18 * k.blade, 0.05] : [0.55 * k.blade, 0.12]; x.grip = 1; x.commit = s < 0.06 ? 0 : 0.7; x.move = [0, 0.3]; } },
+  feint: { t: 0.24, f: (k, x, s) => { x.sword = [0.5, 0.55]; x.commit = s < 0.06 ? 1 : 0; x.tap = true; x.move = [0, 0.3]; } },
+  elbow: { t: 0.5, close: true, f: (k, x, s) => { if (s < 0.04) { if (k.side > 0) x.close = true; else x.cross = true; } x.move = [0, 0.3]; } },
+  kick: { t: 0.5, close: true, f: (k, x, s) => { x.kickF = s < 0.04; } },
+  check: { t: 0.35, close: true, f: (k, x, s) => { x.tame = s < 0.32; x.move = [0, 1]; x.sword = [0, 0.2]; } },
+  roofin: { t: 0.35, guard: true, f: (k, x) => { x.receive = true; x.sword = [0, 0.95]; x.grip = 0.8; x.move = [0, 0.9]; } },
+  guardin: { t: 0.35, guard: true, f: (k, x) => { x.receive = true; x.sword = [0.2, 0.3]; x.grip = 0.8; x.move = [0, 0.9]; } },
+  bait: { t: 0.36, f: (k, x, s) => { x.move = [0, s < 0.14 ? 1 : -1]; } },
+  lunge: swing([0, 0.85], [0, -0.3], { up: 0.16, lead: 1, move: 1, t: 0.52 })
+};
+const MASTER_ACTS = Object.keys(MASTER_DO);
+// What the other is doing, as it reads it.
+const MASTER_READ = ["point on", "guard high", "guard off", "starting", "cut centre", "cut from right", "cut from left", "cut level", "thrust", "recovering", "receiving"];
+function masterSees(w, i) {
+  const f = w.f[i], o = w.f[1 - i], c = o.cut && o.cut.kind === "cut" ? o.cut : null, toward = towardOther(w, 1 - i);
+  let r = 0, live = 0;
+  if (o.thrust > 0.12) { r = 8; live = 1; }
+  else if (o.receive) r = 10;
+  else if (c && !c.received && !c.cutDown) {
+    const u = cutU(c, o.s), dx = c.s1[0] - (c.sStart || c.s0)[0], dy = c.s1[1] - (c.sStart || c.s0)[1];
+    if (u > 0.88) r = 9;
+    else if (dy > 0.2 || (c.back || 0) > 0.3 || Math.hypot(dx, dy) < 0.45) r = 3;
+    else { r = Math.abs(dx) < 0.35 * Math.hypot(dx, dy) ? 4 : Math.abs(dy) < 0.5 * Math.abs(dx) ? 7 : dx < 0 ? 5 : 6; live = 1; }
+  } else if (o.recover && o.recover.t + o.recover.dur - w.t > 0.12) r = 9;
+  else r = onCentre(w, 1 - i) < 12 ? 0 : o.s[1] > 0.45 ? 1 : 2;
+  const q = f.seg && o.seg ? closestSegSeg(f.seg[0], f.seg[1], o.seg[0], o.seg[1]) : null;
+  return { r, live, d: separation(w), v: o.v[0] * toward[0] + o.v[1] * toward[1], from: c && (c.sStart || c.s0)[0] < -0.2 ? -1 : 1, id: c ? c.t0 : r === 8 ? -1 : 0, blade: q && dirToBody(f, V.sub(q.c2, q.c1))[0] < 0 ? -1 : 1, hurt: o.wounds.length };
+}
+// The situation: what they do, how far they are, whether they are coming, and whether my own sword is still on its way back.
+function masterCtx(f, t, e) {
+  let b = 0; while (b < MASTER.bins.length && e.d > MASTER.bins[b]) b++;
+  const mine = (f.cut && f.cut.kind === "cut" && !f.cut.done) || (f.recover && f.recover.t + f.recover.dur - t > 0.1) ? 1 : 0;
+  return ((e.r * 7 + b) * 2 + (e.v > 0.55 ? 1 : 0)) * 2 + mine;
+}
+const MASTER_N = 11 * 7 * 4;
+function masterPick(w, ctx, me, d) {
+  const Q = MASTER.Q, n = MASTER_ACTS.length, p = []; let best = -9;
+  for (let a = 0; a < n; a++) {
+    const A = MASTER_DO[MASTER_ACTS[a]];
+    if ((A.close && (d > 1.25 || swordOnly(w))) || (A.atk && d > 3)) { p.push(-9); continue; }
+    const q0 = Q ? Q[ctx * n + a] : 0, m = me.met[ctx + ":" + a], q = m ? (q0 * MASTER.trust + m[1]) / (MASTER.trust + m[0]) : q0;
+    p.push(q); if (q > best) best = q;
+  }
+  let sum = 0; const e = p.map((q) => { const x = q < -8 ? 0 : Math.exp((q - best) / MASTER.tau); sum += x; return x; });
+  let r = rand(w) * sum; for (let a = 0; a < n; a++) { r -= e[a]; if (r <= 0 && e[a] > 0) return a; }
+  return p.indexOf(best);
+}
+// Each thing it did, and how it came out: a kill for or against soon after counts most, a wound a little.
+function masterLearn(w, i, me) {
+  const f = w.f[i], o = w.f[1 - i], fell = Math.min(o.decisiveAt === null ? 1e9 : o.decisiveAt, f.decisiveAt === null ? 1e9 : f.decisiveAt);
+  if (me.done) return;
+  // Who has won isn't known until neither can still take the other with them (P.decisiveWindow): a double kill first looks like a win.
+  if (fell < 1e9 && !(w.t - fell > P.decisiveWindow) && w.round.state === "fight" && !(o.decisiveAt !== null && f.decisiveAt !== null)) return;
+  if (fell < 1e9) me.done = true;
+  const out = o.decisiveAt !== null && f.decisiveAt === null ? 1 : f.decisiveAt !== null && o.decisiveAt === null ? -1 : f.decisiveAt !== null ? -0.8 : 0;
+  const bad = (x) => x.wounds.reduce((s, y) => s + (y.grade === "deep" ? 0.25 : y.grade === "shallow" ? 0.1 : 0), 0), wd = clamp(bad(o) - me.wo, 0, 1) - clamp(bad(f) - me.wf, 0, 1);
+  me.wo = bad(o); me.wf = bad(f);
+  if (Math.abs(wd) > 0.01) for (const h of me.log) h[2] += wd * Math.pow(MASTER.horizon, w.t - h[3]);
+  if (!out && !(w.t - (me.log.length ? me.log[0][3] : w.t) > 5)) return;
+  for (const h of out ? me.log.splice(0) : me.log.splice(0, 1)) {
+    const g = clamp(h[2] + (out ? out * Math.pow(MASTER.horizon, fell - h[3]) : 0), -1, 1), k = h[0] + ":" + h[1], m = me.met[k] || (me.met[k] = [0, 0]);
+    m[0]++; m[1] += g; if (m[0] > 12) { m[1] *= 12 / m[0]; m[0] = 12; }
+    if (MASTER.learn) MASTER.learn(h[0], h[1], g);
+  }
+}
+function aiMaster(w, i, L, out) {
+  const f = w.f[i], ai = w.ai[i], t = w.t, mem = (w.aiMem || (w.aiMem = [{ lost: {} }, { lost: {} }]))[i];
+  const me = ai.ms || (ai.ms = { see: [], log: [], a: -1, t0: -9, wo: 0, wf: 0, k: null, id: 0 });
+  me.met = mem.met || (mem.met = {});
+  me.see.push(masterSees(w, i)); while (me.see.length > Math.round(L.react / P.dt) + 1) me.see.shift();
+  const e = me.see[0];
+  const A = me.a >= 0 ? MASTER_DO[MASTER_ACTS[me.a]] : null, s = t - me.t0;
+  const fresh = e.live && e.id !== me.id;               // they have started something it had not answered
+  if (!A || s >= A.t || (fresh && (A.free || (A.atk && s < Math.min(A.up, 0.06))))) {
+    if (e.live) me.id = e.id;
+    if (w.restrain && !w.backOpen) { me.a = MASTER_ACTS.indexOf(e.live && e.d < 2.6 ? "back" : "hold"); me.held = true; }   // fights of several: not its turn
+    else { const c = masterCtx(f, t, e); me.a = masterPick(w, c, me, e.d); me.held = false; me.log.push([c, me.a, 0, t]); if (me.log.length > 24) me.log.shift(); }
+    me.t0 = t; me.k = { off: [(rand(w) - 0.5) * 2 * L.aim, (rand(w) - 0.5) * 2 * L.aim], side: rand(w) < 0.5 ? 1 : -1, drift: 0.25 * Math.sin(t * 0.5), from: e.from, blade: e.blade, d: e.d };
+  }
+  me.k.d = e.d;
+  MASTER_DO[MASTER_ACTS[me.a]].f(me.k, out, t - me.t0);
+  if (me.held) out.move = [w.circle || 0, clamp((e.d - 3.4) * 1.4, -0.8, 0.8)];
+  return out;
+}
+// What bench 26.1's master has learned: made by Bench/Tests/train-master.js, not by hand. One row a situation, one number an act (hundredths).
+const MASTER_Q = [12,8,3,7,12,10,22,14,5,8,-2,15,-11,9,2,15,0,7,23,0,5,2,8,16,-5,9,-5,-5,-5,13,14,4,18,11,17,3,19,9,16,21,17,12,7,-2,31,-11,9,2,13,10,5,9,-1,2,1,8,13,-5,10,-5,-5,-5,22,15,3,22,8,9,3,10,6,11,15,4,5,1,-2,11,-18,4,2,16,-8,5,7,-1,0,2,8,10,-5,5,-5,-5,-5,14,16,4,25,7,19,3,8,15,11,9,10,7,7,-2,15,-11,17,-4,15,3,5,6,-1,2,3,8,19,-4,6,-5,-5,-5,16,11,11,17,11,4,3,10,4,10,23,16,-1,9,-2,18,-11,9,2,17,-6,10,15,0,9,2,8,13,-5,9,-5,-5,-5,15,14,4,11,13,28,3,21,11,26,16,26,12,7,-2,35,-10,8,1,13,17,5,13,-2,2,-1,8,15,-5,11,-5,-5,-5,24,17,3,33,8,9,3,9,-2,11,4,-2,-3,-5,-2,7,-25,-1,2,10,-1,4,7,-1,-1,2,9,1,-5,1,-5,-5,-5,12,11,4,15,7,21,3,13,15,10,3,8,6,7,-2,14,-12,23,-11,18,2,5,7,-1,1,3,8,25,-4,3,-5,-5,-5,11,0,18,15,9,0,0,8,-2,9,18,19,19,2,-6,13,-13,6,-3,13,11,4,11,1,4,-5,7,11,-6,12,-5,-5,-5,5,26,-4,40,8,13,7,14,28,17,18,17,30,-4,3,17,-17,20,6,1,1,4,0,-2,0,5,4,32,-2,19,-5,-5,-5,23,12,9,27,5,2,3,-3,2,4,0,0,-2,6,-2,3,-11,10,6,11,3,5,11,-2,2,12,7,8,-4,1,-5,-5,-5,8,6,-6,8,9,13,8,-1,2,2,4,3,-4,-5,-2,4,-11,9,2,8,8,5,-1,0,2,0,6,8,-5,4,-5,-5,-5,18,2,7,20,8,3,-3,8,6,9,6,13,18,-2,-13,15,-15,7,-4,18,15,3,6,2,8,-2,8,12,-6,3,-5,-5,-5,-3,14,-10,12,4,11,4,-1,17,16,5,5,4,-7,8,0,-24,13,12,-2,-5,7,0,0,-4,2,10,21,-2,4,-5,-5,-5,6,9,4,17,11,-6,6,3,-2,9,0,5,11,12,-2,14,-11,10,7,8,3,5,18,-1,2,10,5,12,-4,-5,-5,-5,-5,11,16,-10,14,11,25,8,5,6,4,7,3,4,1,-2,10,-11,9,2,7,6,5,5,0,2,1,3,14,-5,-2,-5,-5,-5,13,1,6,18,6,-2,0,8,13,9,18,12,19,-1,-4,12,-13,5,-1,18,9,3,7,-1,3,3,4,7,-6,12,-5,-5,-5,-5,16,-7,11,4,6,12,1,18,9,10,16,12,-12,3,4,-15,11,6,0,1,5,1,0,0,8,10,11,-2,16,-5,-5,-5,9,10,-1,18,8,3,4,2,4,11,6,5,7,12,-2,10,-11,10,9,10,3,5,12,-1,2,14,7,11,-4,0,-5,-5,-5,10,25,-3,16,9,17,12,4,9,5,9,-2,4,1,-2,14,-11,9,2,10,6,5,7,1,2,1,6,18,-5,5,-5,-5,-5,14,9,6,22,3,2,2,6,7,0,3,9,-5,14,4,7,2,8,1,13,4,12,5,-4,3,-1,10,6,-5,12,-5,-5,-5,13,7,7,-5,14,7,4,17,8,12,8,7,11,6,-2,8,-11,6,2,1,-2,3,-1,1,2,8,3,10,-8,17,-5,-5,-5,6,16,14,9,15,12,2,21,18,20,13,9,9,6,-2,9,-11,7,2,9,6,4,17,0,3,4,10,20,-2,12,-5,-5,-5,16,31,6,48,9,-2,2,19,7,11,12,21,20,6,-2,19,-11,8,2,14,5,3,7,0,8,-4,7,9,-5,13,-5,-5,-5,16,4,4,16,1,-4,3,9,8,1,10,8,1,13,1,9,-3,8,2,17,5,9,3,0,1,-3,11,4,-4,2,-5,-5,-5,22,22,-1,-1,13,9,7,13,10,4,3,1,8,7,-2,12,-11,7,2,7,4,4,2,3,1,5,6,11,-11,8,-5,-5,-5,-1,16,7,13,16,15,1,19,10,10,15,8,9,6,-3,9,-12,4,2,7,0,4,12,1,2,4,12,11,0,6,-5,-5,-5,16,22,6,20,8,6,2,15,1,10,13,16,23,8,-2,15,-11,8,2,11,4,4,8,-1,12,0,6,7,-5,13,-5,-5,-5,24,7,5,15,-1,-4,-3,-2,-2,2,1,-2,-5,1,0,4,2,4,2,-1,-3,-1,3,3,0,-3,-9,7,5,-2,7,-5,-3,-1,1,1,4,3,0,-1,6,10,-6,0,4,-4,4,1,3,1,-2,6,7,9,-2,7,4,2,-7,-7,0,8,5,1,-1,8,1,7,1,4,1,7,4,-2,3,0,-3,3,1,3,-6,4,7,11,-1,-2,2,-2,-1,-2,3,-6,-6,1,-2,9,4,-13,-4,-1,1,-1,-2,5,4,-1,1,-2,4,1,4,9,15,-4,5,0,4,-1,3,0,-7,10,2,1,-4,0,4,-1,-7,3,-4,3,0,-2,-11,-8,-7,-1,-3,-4,4,2,-4,9,-10,-1,-2,9,3,4,5,7,-2,-1,5,5,-2,-3,-10,-1,12,5,6,-5,-1,3,0,-1,4,10,-6,-1,2,9,-3,-1,-5,1,9,-6,4,-1,13,2,19,10,-9,11,4,3,-6,-7,-2,7,3,-5,-3,20,1,1,-4,6,2,9,3,-11,2,-1,-6,4,1,1,-8,10,3,5,-7,10,2,-5,2,3,-1,-5,-10,1,0,18,4,-9,-1,1,1,-1,0,2,2,9,-1,2,4,-1,3,6,29,-5,2,1,7,0,2,-4,-8,8,4,1,-4,-2,3,2,0,3,-4,4,0,-1,-5,-6,-5,-5,17,-5,16,9,1,5,-9,9,-14,-3,-10,17,0,2,13,10,-1,13,3,-5,-8,1,0,3,4,-5,4,-2,-13,-4,14,0,-1,25,14,14,2,-2,16,-3,4,-6,-2,18,28,2,2,1,5,4,1,1,-6,-10,13,1,-2,4,-5,4,-1,15,4,-10,-3,-2,-8,4,15,3,-5,-4,-9,-11,-6,-4,1,3,-6,3,2,-4,18,4,-1,-6,-7,2,2,10,4,-5,4,-2,12,3,-12,0,1,2,2,1,7,-7,-10,-5,0,-17,1,-6,-1,-4,2,1,-3,-2,4,-1,-5,-9,5,-9,12,4,-5,4,0,-2,1,12,-9,-11,6,-3,9,12,8,2,-6,-4,-21,-5,-5,3,3,0,4,16,0,6,8,-5,-2,1,-5,-2,4,-5,4,-4,6,-9,0,2,-1,8,11,9,-4,-7,-3,-2,1,-6,-5,2,1,1,-9,0,2,5,12,-3,-5,-11,-3,0,1,4,-5,4,-2,-2,6,-11,-4,-2,-1,8,8,2,3,-10,-5,-3,-6,-10,1,6,-7,4,-8,-5,21,2,-1,-6,-6,2,1,7,4,-5,4,-1,4,2,-19,0,6,-4,0,-2,-7,-8,-2,-9,0,-25,1,-6,3,-5,2,-4,-4,0,9,0,-5,-12,5,-3,22,4,-5,4,-1,-3,1,-1,-6,-7,18,0,16,17,2,-3,1,1,-14,-7,-5,9,-6,1,4,15,2,11,0,-5,-2,-1,-2,2,4,-5,4,-2,-5,-3,12,1,-1,7,6,16,1,-3,5,-2,2,-5,-1,5,13,0,-8,4,7,11,15,1,-2,-8,6,2,-3,4,-5,4,0,7,10,-8,-5,-4,-3,6,8,3,-2,-4,-6,-4,-6,-5,1,6,-13,0,-7,-9,-1,4,-2,-6,-7,2,-4,6,4,-5,4,-1,1,5,-16,1,1,-16,2,11,13,-15,-2,-15,-5,-17,4,-14,3,-10,0,6,-5,1,-1,0,-5,-8,3,-3,5,4,-5,4,-1,-6,1,9,1,0,7,13,12,16,1,15,0,1,-7,-4,0,1,13,-11,11,-4,8,5,1,-5,3,2,3,-3,4,-5,4,3,4,-5,3,6,2,3,-1,5,9,12,11,-2,-3,-5,2,0,13,0,7,5,0,5,16,-7,-5,-6,5,4,7,4,-5,4,-6,-1,-2,1,-5,1,-14,-1,11,1,-9,24,7,-3,-7,1,4,-5,6,-1,-4,0,-1,-6,0,-8,-4,4,10,-5,4,-5,4,3,0,5,-1,-2,7,4,-1,1,-2,3,-3,-2,8,-15,1,1,6,-2,-1,-3,-5,17,3,-8,-5,-5,1,18,3,4,-5,4,-1,1,14,1,3,0,4,4,-2,8,1,12,-6,2,-6,-1,0,6,11,-4,9,1,5,-3,2,-5,0,1,2,-2,4,-5,4,6,5,-10,2,-1,1,1,-6,2,7,7,18,-2,1,-7,2,0,10,-9,10,4,-1,6,2,-5,-5,-6,0,5,10,4,-5,4,2,-6,1,1,-9,-2,-4,1,5,1,-4,8,3,11,-7,1,1,-1,10,0,3,0,-3,1,2,-10,-2,2,13,-13,4,-5,4,8,-3,9,-2,-4,7,7,0,3,5,-2,-2,-2,6,-10,2,1,7,-3,2,-7,-2,9,7,-5,-4,-6,3,10,3,4,-5,4,-1,0,10,1,8,6,4,13,4,9,8,9,9,8,5,4,0,14,9,5,9,1,9,7,2,6,5,5,5,13,8,3,7,10,3,10,6,9,12,7,11,12,10,10,9,12,11,7,12,7,9,15,6,10,1,10,8,3,4,0,6,8,7,9,9,7,6,7,2,5,-1,7,2,4,4,0,1,7,9,0,2,6,4,3,-1,4,-5,-5,8,3,12,-3,7,4,1,-2,8,2,2,2,3,1,5,8,6,1,5,0,-4,5,5,3,5,9,7,7,5,5,8,1,-1,3,8,5,7,0,9,8,4,8,1,-4,1,1,10,5,11,14,8,26,7,13,23,1,11,20,4,7,-10,7,20,1,7,0,7,5,2,7,2,0,4,8,8,4,6,18,19,5,12,12,28,15,16,8,7,19,24,17,10,3,29,0,30,13,1,9,-3,22,12,12,6,3,9,8,10,8,12,6,23,8,3,21,0,12,10,7,9,6,2,-2,8,3,3,6,3,-1,3,4,0,-3,3,9,7,-8,6,6,2,-1,7,3,3,8,5,2,7,0,5,1,12,3,-4,8,14,5,13,7,8,5,6,1,7,3,2,14,6,13,6,3,5,1,-9,7,3,1,4,-4,9,14,6,19,4,12,6,15,17,3,9,13,0,17,8,12,6,18,-2,1,7,9,5,2,7,19,2,5,7,5,4,5,8,9,33,11,8,8,9,-5,32,27,31,24,13,7,37,-7,12,7,-4,4,3,3,6,5,4,28,33,2,2,7,5,4,15,31,28,38,11,9,-12,8,9,6,5,3,0,4,1,5,3,5,10,1,18,3,7,5,-16,2,12,6,4,3,7,5,4,5,-2,9,2,8,18,-1,13,6,10,15,13,6,-2,4,16,5,13,3,3,4,1,8,4,4,5,5,16,16,15,7,5,4,9,14,17,16,8,15,8,21,7,13,25,7,11,14,-3,7,15,19,10,14,0,1,7,8,9,3,5,11,5,4,7,5,4,7,-2,9,17,3,7,10,11,2,24,12,15,13,7,11,12,-3,18,6,2,5,9,1,3,4,4,12,18,-1,-6,7,5,4,15,9,12,18,4,10,-3,5,8,11,2,7,-4,6,2,18,3,8,1,2,11,7,8,4,-6,10,9,7,4,-6,7,5,4,7,-1,9,13,10,20,6,14,5,9,1,14,0,3,5,16,4,15,9,6,5,1,8,5,3,5,5,12,13,8,7,5,4,8,8,19,13,7,15,5,11,7,17,16,8,6,23,1,12,9,13,13,24,1,1,8,9,6,1,6,13,4,5,7,5,4,7,5,7,19,18,8,7,8,3,18,15,25,14,5,8,22,-2,20,6,1,4,4,-6,8,5,5,24,19,4,1,7,5,4,20,12,16,15,8,17,1,5,8,15,7,0,2,6,3,12,3,9,-1,3,11,4,8,5,-5,5,8,8,4,2,7,5,4,7,2,9,8,11,21,3,12,-3,16,9,17,7,-1,5,14,4,12,8,6,5,1,8,5,3,5,6,4,15,5,7,5,4,9,10,21,10,10,11,4,2,4,12,7,7,9,9,-4,15,3,2,6,5,5,1,8,6,5,4,6,4,6,3,7,5,4,8,10,9,18,7,18,4,10,5,10,7,6,14,9,5,8,2,7,8,6,5,-1,16,7,9,4,2,10,4,10,7,5,4,5,9,14,14,1,7,8,12,0,5,12,6,9,9,5,15,-1,8,10,6,4,0,5,2,1,3,5,5,0,0,7,5,4,13,5,7,60,8,15,5,10,4,12,9,10,6,11,5,16,3,11,10,5,4,1,21,6,16,4,5,9,6,11,7,5,4,7,10,1,18,8,11,4,3,5,15,7,10,10,9,1,16,3,9,8,5,5,1,8,6,6,2,6,7,6,-2,7,5,4,7,10,3,20,8,13,5,10,4,10,10,16,13,10,5,12,3,15,9,6,5,0,12,6,6,5,4,9,3,9,7,5,4,8,10,16,17,-3,1,9,11,-8,-4,10,-1,8,5,4,15,-5,1,8,7,3,0,1,-1,-3,2,3,3,-5,-6,7,5,4,16,1,2,19,8,12,5,9,6,10,10,6,4,13,5,17,3,13,10,6,5,0,17,6,18,3,5,9,5,9,7,5,4,5,11,7,18,0,2,3,2,-1,4,3,2,1,4,3,1,0,2,6,-2,-3,-1,1,-5,3,-4,-1,1,-3,2,5,3,2,-4,3,-3,2,5,0,0,5,1,2,2,4,-1,1,2,2,0,3,4,-2,0,3,-4,3,0,-4,4,1,4,3,6,0,6,1,3,0,5,3,2,5,2,1,0,-1,0,1,-3,-1,-1,0,3,4,2,3,2,1,3,1,0,5,-1,3,2,9,-2,7,5,3,0,4,3,3,1,3,-2,4,1,-3,-4,1,3,1,0,-1,-3,2,-1,2,2,1,0,3,3,2,5,3,7,-1,3,-3,2,3,1,-2,5,-8,0,-7,8,10,4,-11,12,1,-6,0,7,0,-3,-11,-13,-6,-8,-2,-4,-2,-9,-6,2,1,-3,11,-7,-1,-6,-3,-3,3,-4,7,-7,-2,5,5,14,6,2,5,-3,9,0,0,-7,9,1,7,-3,-9,0,-1,1,-2,0,-1,3,9,0,1,8,7,5,1,2,-8,4,-5,-1,-6,-10,4,-10,2,9,9,0,5,3,-1,9,-6,-1,0,0,2,10,1,-1,5,0,-1,8,0,11,-6,0,-5,-8,5,0,-1,-10,-3,-1,-6,7,-9,-8,-1,-4,2,-4,-7,-6,-3,-3,-6,-2,2,8,1,3,-10,-4,-11,0,-12,7,19,1,13,2,9,-3,-4,-4,-3,6,-3,0,-17,8,-3,9,-1,2,1,-8,9,0,-5,14,6,0,5,-1,-10,-17,15,-7,-16,2,-15,1,-13,-9,10,1,8,-9,-4,-9,15,-13,10,3,-5,3,19,-5,1,4,-13,9,-10,6,0,5,-2,3,-4,-10,-11,-17,12,-12,-9,-13,-28,-18,-18,-12,-16,-9,-25,-3,-11,-3,-13,-12,-13,-14,-19,-12,-9,-16,-26,-15,6,0,5,-3,-15,-14,-5,-12,7,-6,-16,26,-13,6,8,-11,-10,-2,-4,-13,-13,-11,-12,-7,-13,-14,-22,0,-19,-24,2,0,1,6,0,5,-24,-19,-8,-11,-5,2,8,-12,15,2,10,-6,-9,-6,-3,22,-6,-2,-2,5,2,7,-1,4,-4,-6,-4,-1,-12,8,6,0,5,-1,-6,-17,5,-1,-9,5,-5,5,-8,6,-6,6,-2,-3,2,-3,6,-19,2,-4,-6,10,17,-5,-10,6,-6,6,-7,6,0,5,-5,7,-9,-10,3,-6,6,13,-3,2,-26,-12,-15,4,-11,5,-12,5,-17,1,-12,-10,-4,-8,-9,-16,-4,-10,-16,-21,6,0,5,1,-20,-8,-5,-9,6,-11,-12,5,-5,-5,5,-10,0,-5,-2,-13,1,-15,0,-4,-7,-9,-12,-1,-22,-16,-2,-6,3,6,0,5,-14,-11,-9,-4,-4,-8,6,6,12,13,2,-1,-6,-13,-10,5,0,3,-9,3,12,6,3,5,-6,-5,2,0,-7,8,6,0,5,-1,-7,-11,11,-5,-8,8,-4,-3,-9,-4,7,5,12,-7,-8,-4,4,-12,8,2,-4,-3,6,-8,-4,4,-4,4,-6,6,0,5,-4,7,-5,6,-2,-8,7,2,-5,-5,-11,-10,-11,9,-10,38,-6,4,-9,24,-9,-9,-6,-8,-9,-10,-5,-10,-14,-11,6,0,5,-1,-12,-8,-3,-7,3,-6,-8,17,-6,-3,1,-5,11,-5,9,-9,-5,-5,-9,-3,-3,-13,-10,-1,-16,-9,0,0,2,6,0,5,-13,-11,-10,3,-6,9,6,0,-7,4,2,4,-7,-2,-1,-1,0,-4,-1,-9,-2,1,1,-1,1,4,15,-9,5,6,6,0,5,4,3,4,2,-2,-1,4,-9,2,-6,-3,-2,2,0,-1,2,-9,0,-3,-7,-1,2,5,2,2,-2,5,0,-5,5,6,0,5,5,0,7,1,-2,-3,1,0,13,-2,-3,8,0,-5,-7,3,-3,12,4,-1,-3,11,1,-13,-1,-5,4,-1,-1,-2,6,0,5,-5,-6,2,27,-3,-7,2,-1,-4,-9,-11,1,-3,-5,2,4,0,-1,2,17,-4,3,-10,-7,-8,-2,6,1,-5,7,6,0,5,-2,-3,9,9,-2,0,-2,0,-9,-2,5,4,-10,-1,-5,-8,0,-1,0,-5,-2,-1,1,-1,0,2,4,-7,12,10,6,0,5,8,3,1,2,-5,-3,0,-4,9,-7,0,-1,-5,0,-1,2,-5,8,0,-7,-1,2,5,-1,1,-4,4,-10,1,13,6,0,5,5,-1,0,2,-6,0,0,1,2,-1,0,15,0,-2,-3,3,-4,11,3,1,-3,9,4,-11,-1,-2,5,-2,-6,1,6,0,5,-9,4,-3,17,-1,-4,1,-4,-3,-9,-6,-6,-2,-2,2,3,0,0,2,10,-7,0,-4,0,-3,-7,-4,0,-2,16,6,0,5,8,4,0,1,-8,0,-5,-4,-5,-9,-1,0,-4,-7,-9,-2,-2,-2,12,-10,14,-7,9,0,-1,4,5,-3,-5,-8,7,-5,-3,0,1,-4,-9,-11,7,-7,-3,1,-7,-2,8,-9,-11,-3,2,-4,-3,-8,-5,2,-8,0,-3,-3,5,-11,-4,9,-8,9,-5,1,9,1,-8,-12,-6,0,-6,-4,-1,-15,-2,-3,-6,-6,-8,-2,-3,-1,0,-4,2,-8,2,0,-3,11,-5,-1,-1,-7,15,-5,-2,1,1,-3,-9,-6,-1,-5,-4,3,-8,1,3,-6,-7,-8,0,-6,2,0,-4,1,-7,-1,7,-1,5,-5,-1,-3,-16,7,-4,-2,7,1,-1,-9,-8,11,-6,-3,-8,-9,2,0,-6,-7,-8,-2,-4,-2,7,-7,1,-7,5,-1,-2,4,-1,-3,-10,-8,10,-5,-3,0,1,-4,-9,-20,0,-7,-6,0,-8,-3,3,-16,-9,-5,1,-4,-2,-4,-3,2,-8,0,1,-3,3,-8,-2,3,-8,9,-5,-1,-1,1,-14,-16,-6,0,-7,-4,-1,-22,-3,-11,-7,-7,-8,-2,-4,-2,-2,-4,2,-8,1,0,-3,11,-10,-2,-1,-8,13,-5,-3,1,1,-4,-9,-7,-1,-6,-5,9,-8,4,2,-7,-7,-7,-1,-5,0,0,-4,-1,-8,-2,13,-2,5,-5,-1,-17,-12,8,-4,-2,2,1,2,-9,-8,0,-7,-5,-1,-10,-5,0,-5,-7,-7,-2,-4,-3,3,-5,-8,-9,0,0,-3,4,-5,-2,-3,-8,8,-5,-3,0,2,-4,-9,-8,-10,-7,-5,3,-12,-12,0,-11,-6,-15,-3,-4,-2,3,-4,2,-8,-1,-10,-4,4,-5,-4,-2,-7,8,-5,-3,-10,0,-6,-9,-6,0,-7,-5,-1,-10,-5,2,-6,-7,-7,-2,-4,-2,0,-5,2,-8,1,0,-3,4,-5,-3,-2,-9,8,-5,-3,0,2,-4,-9,-6,-1,-12,-7,-1,-10,-5,2,-8,-7,-7,-2,-3,-2,-6,-5,2,-13,0,-6,-3,4,-5,-2,-3,-8,8,-5,-3,-3,8,-4,-9,-8,0,-7,-5,-1,-10,-5,0,-5,-7,-6,-2,-3,-2,2,-5,-3,-8,0,0,-3,4,-5,-2,-2,-8,8,-5,-3,0,2,-4,-9,-8,-5,-7,-5,1,-11,-20,0,-15,-6,-11,-2,-4,-2,0,-4,2,-8,0,-5,-3,4,-5,-3,-2,-8,8,-5,-3,-5,1,-5,-9,-4,0,-7,-5,-1,-10,-5,5,-7,-7,-7,-2,-4,-2,0,-5,2,-8,1,0,-3,4,-5,-3,-3,-8,8,-5,-3,0,2,-4,-9,-5,-1,-17,-8,-1,-10,-5,2,-8,-7,-7,-2,-4,-2,-14,-5,2,-18,0,-12,-3,4,-5,-4,-3,-8,8,-5,-3,1,8,-4,-9,-8,0,-7,-5,-1,-10,-4,0,-3,-7,-7,-2,-4,-2,2,-5,-3,-8,0,0,-3,4,-5,-1,-2,-8,8,-5,-3,0,2,-4,-9,-8,-5,-6,-5,1,-11,-14,0,-11,-6,-11,-2,-4,-2,1,-4,2,-8,0,-5,-3,4,-5,-3,-2,-8,8,-5,-3,-4,1,-5,-9,-6,0,-7,-5,-1,-10,-5,7,-7,-7,-8,-2,-4,-2,0,-5,2,-8,1,0,-3,4,-5,-3,-1,-8,8,-5,-3,0,2,-4,-9,-6,0,-12,-6,-1,-10,-5,1,-8,-7,-7,-2,-4,-2,-7,-5,2,-13,0,-6,-3,4,-4,-3,-3,-8,8,-5,-3,-8,16,-4,-9,-8,0,-6,-5,-1,-10,-5,0,-7,-7,-7,-2,-4,-2,1,-5,4,-8,0,-1,-3,4,-5,-2,1,-8,8,-5,-3,0,2,-4,-9,-7,0,-7,-5,-1,-10,-9,0,-7,-7,-7,-2,-4,-2,-1,-5,2,-8,0,0,-3,4,-5,-2,-2,-8,8,-5,-3,0,2,-4,-9,-8,-2,-7,-5,-11,-9,-5,0,-7,-7,-7,-2,-4,-2,2,0,2,-8,0,0,-1,5,-5,-3,-2,-8,8,-5,-3,0,2,-4,-9,-7,0,-7,-5,1,-10,-5,0,-7,-7,-7,-2,-4,-2,3,-5,2,-8,0,0,-3,4,-5,-3,-2,-8,8,-5,-3,0,2,-4,-9,-8,0,-7,-5,-1,-10,-5,0,-7,-7,-7,-2,-4,-2,1,-5,3,-8,0,0,-3,4,-5,-2,4,-8,8,-5,-3,0,2,-4,-9,-8,0,-7,-5,-1,-10,-14,0,-7,-7,-7,-2,-4,-2,0,-5,2,-8,0,0,-3,4,-5,-2,-2,-8,8,-5,-3,0,2,-4,-9,-8,-1,-7,-5,-4,-9,-5,0,-7,-7,-7,-2,-4,-2,1,-3,2,-8,0,0,-2,5,-5,-3,-2,-8,8,-5,-3,0,2,-4,-9,-6,0,-7,-5,4,-10,-5,0,-7,-7,-7,-2,-4,-2,2,-5,2,-8,0,0,-3,4,-5,-3,-2,-8,8,-5,-3,0,2,-4,-9,3,-11,13,3,1,-12,2,-2,3,8,-1,1,6,8,0,10,-8,-12,13,1,6,-1,5,-9,-9,-8,3,-2,-2,-3,-2,-4,-3,11,-1,1,-3,-7,-18,3,5,-1,8,3,3,4,2,0,2,-13,0,10,3,12,1,8,-5,-7,1,5,-2,0,-3,-6,-5,-5,2,-5,10,4,-1,-12,-1,-1,-8,0,1,4,2,2,-3,-3,-6,2,17,-3,6,-1,0,-2,-6,-6,11,-3,0,-4,-3,-7,-1,5,-6,4,8,5,-14,0,0,5,0,1,3,0,9,0,5,-12,1,9,9,8,6,1,-4,-2,4,7,-3,-1,-3,-4,-10,-3,6,-14,9,4,0,-13,4,-3,3,4,-1,9,15,6,-1,19,-9,-6,13,1,8,-1,0,-7,-8,-3,-3,-3,-2,-3,-3,-6,-2,8,-3,10,0,-3,-23,2,0,-3,5,2,6,1,3,-3,2,-11,0,26,7,10,0,6,-5,-6,0,5,-3,-1,-3,-5,-5,-4,5,-5,2,4,-1,-13,-1,0,-5,3,-1,3,2,2,-2,2,-8,1,21,-1,6,-1,2,-3,-6,-3,11,-3,-1,-4,-4,-7,-1,5,-7,3,17,7,-13,0,0,3,2,0,4,1,7,-2,5,-11,1,11,11,7,2,2,-4,-4,1,9,-3,-1,-3,-4,-9,-2,6,-6,0,6,-2,-13,0,4,0,6,-1,8,-1,5,-1,4,-10,13,14,2,6,-1,3,-5,-6,0,5,-3,-2,-5,-4,-8,-2,6,-6,-8,16,-11,-17,0,-1,0,10,-3,3,4,4,-1,7,-10,0,34,14,6,-3,8,-5,-6,1,5,-3,-2,-4,-4,-22,-5,15,-6,4,5,-1,-13,-1,-7,-2,8,-1,20,2,3,7,4,-10,0,9,-7,6,-1,0,-5,-8,0,5,-3,-2,-4,-4,-8,-2,3,-6,0,9,0,-13,-2,-13,-5,4,-2,4,2,-10,-1,3,-17,1,14,-3,6,-14,2,-5,-6,2,5,-3,-2,-4,-3,-8,-6,6,-6,-4,8,-2,-13,0,9,0,6,-1,6,-1,5,-1,4,-10,6,14,3,6,-1,2,-5,-6,0,5,-3,-2,-3,-4,-8,-2,6,-6,-7,10,-5,-17,0,-1,0,22,-2,2,5,3,-1,11,-10,0,24,8,6,-2,6,-5,-6,0,5,-3,-2,-4,-4,-15,-3,12,-6,4,5,-1,-13,-1,-4,-1,9,-1,19,2,3,3,4,-10,0,12,-2,6,-1,0,-5,-7,0,5,-3,-2,-4,-4,-8,-2,0,-6,-3,-1,-1,-13,-5,-6,-2,-3,-1,3,2,-3,-1,3,-13,2,14,0,6,-7,3,-5,-6,4,5,-3,-2,-4,-3,-8,-4,6,-6,0,6,-2,-13,0,4,0,6,-1,6,0,4,-1,4,-10,6,14,2,6,-1,3,-5,-6,0,5,-3,-2,-4,-4,-8,-2,6,-6,-3,10,-6,-22,0,-1,0,13,-2,3,-1,3,-1,7,-10,0,24,8,6,-2,5,-5,-6,0,5,-3,-2,-4,-4,-15,-3,11,-6,4,5,-1,-13,-1,-4,-1,8,-1,23,2,3,3,4,-10,0,12,-2,6,-1,-4,-5,-7,0,5,-3,-2,-4,-4,-8,-2,3,-6,0,7,-1,-13,-2,-6,-2,11,0,4,2,-2,-1,3,-12,1,14,0,6,-7,3,-5,-6,2,5,-3,-2,-4,-3,-8,-4,11,-6,4,5,-1,-12,0,-1,0,6,-1,5,2,2,-2,4,-10,0,14,2,6,-1,4,-5,-6,0,5,-3,-2,-3,-4,-8,-2,6,-6,4,5,-1,-13,0,0,8,6,-1,5,4,2,-1,4,-10,0,14,2,6,-1,4,-5,-6,8,5,-3,-2,-3,-4,-8,-2,6,-6,5,5,-3,-13,0,-1,0,6,-1,3,2,3,-1,4,-10,0,14,2,6,-1,3,-5,-6,0,5,-3,-2,-4,-4,-8,-2,5,-6,4,5,-11,-13,0,-1,1,21,-1,3,2,3,-1,3,-10,2,13,2,13,-1,3,-5,-6,0,5,-3,-2,-4,-4,-8,9,8,-6,4,6,-1,-12,0,-1,0,6,-1,5,2,1,-2,4,-10,0,14,2,6,-1,4,-5,-6,0,5,-3,-2,-3,-4,-8,-2,7,-6,3,5,0,-13,0,0,4,6,-1,5,3,2,-1,4,-10,0,14,2,6,-1,4,-5,-6,4,5,-3,-2,-3,-4,-8,-2,6,-6,4,5,-2,-13,0,-1,0,6,-1,4,2,3,-1,4,-10,0,14,2,6,-1,4,-5,-6,0,5,-3,-2,-4,-4,-8,-2,5,-6,4,5,-6,-13,0,-1,1,13,-1,1,2,3,-1,3,-10,1,13,2,9,-1,3,-5,-6,0,5,-3,-2,-4,-4,-8,4,-4,-5,7,-2,-4,-13,-1,-8,-1,-8,-6,5,3,3,-4,-1,-7,0,8,4,-3,1,-8,-4,-9,-3,-1,-4,-2,0,-10,-3,-8,-2,4,6,-1,-6,-3,0,0,3,-8,-4,1,7,-6,-2,7,-5,3,5,8,-1,-1,-11,-2,-9,-3,-2,-2,-11,-1,-7,-3,-12,-2,-6,6,1,-5,-6,2,0,7,-7,-3,1,3,-1,-3,4,-7,-3,11,10,4,8,-7,-4,-8,-3,-2,-3,-5,0,-4,-3,-8,-5,-2,19,-1,-12,-2,0,1,6,-6,-4,-2,2,3,-2,-1,-6,0,11,2,8,2,-8,-4,-8,-1,2,-4,-4,0,-5,-2,-7,-4,-4,7,-2,-5,-9,-1,-4,2,-8,-5,5,3,2,-3,0,-7,-1,17,4,-1,2,-8,-4,-9,-3,-2,-4,-4,2,-9,-3,-8,-3,1,6,-2,-5,-4,-1,1,23,-8,-5,2,5,-4,-2,4,-6,1,6,6,2,1,-9,-3,-9,-3,-2,-3,-8,-1,-7,-3,-10,-3,-4,6,-1,-5,-6,0,0,6,-7,-3,2,3,-1,-3,2,-7,-2,10,6,3,6,-7,-4,-8,-3,-2,-3,-5,0,-6,-3,-8,-4,-1,14,-1,-9,-11,0,1,5,-7,-4,0,3,2,-2,0,-8,0,9,2,6,2,-8,-4,-8,-2,0,-4,-4,0,-6,-3,-8,-4,2,7,-2,-6,-6,-1,2,3,-7,-4,3,-2,0,-6,0,-10,-1,8,5,2,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-4,-8,-6,-2,7,-2,-4,-6,-1,7,4,-7,-4,2,28,8,-2,0,-7,-2,10,5,1,2,-8,-4,-13,-3,-2,-4,-5,-1,-7,-3,-8,-4,-1,8,-2,-6,-6,-1,6,2,-7,-4,0,4,1,-3,0,-7,-1,8,5,2,2,-8,-4,-8,-3,-2,-4,-5,-1,-15,-3,-8,-5,-1,6,-2,-6,-7,-1,4,5,-7,-4,13,4,0,-3,0,-7,2,8,5,-4,2,-8,-4,-9,-3,-2,-4,-5,1,-8,-3,-8,-4,0,7,-2,-7,-6,-1,4,4,-7,-4,3,-9,0,-4,0,-10,0,8,5,2,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-4,-8,-4,-2,7,-1,-5,-6,-1,2,4,-7,-4,2,16,4,-3,0,-7,-2,9,5,1,2,-8,-4,-13,-3,-2,-4,-5,-1,-7,-3,-8,-4,-1,8,-2,-6,-6,-1,6,0,-7,-4,6,4,0,-3,0,-7,-1,8,5,2,2,-8,-4,-8,-3,-2,-4,-5,-1,-11,-3,-8,-4,-1,6,-2,-6,-7,-1,11,5,-7,-4,11,4,0,-3,0,-7,4,8,5,-1,2,-8,-4,-9,-3,-2,-4,-5,1,-8,-3,-8,-4,0,7,-2,-6,-5,-1,10,4,-7,-4,3,-2,0,-4,0,-13,-1,8,5,2,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-4,-8,-5,-2,7,-2,-5,-6,-1,-2,4,-7,-4,2,15,4,-3,0,-7,-3,7,5,1,2,-8,-4,-18,-3,-2,-4,-5,-1,-7,-3,-8,-4,-1,8,-2,-6,-6,-1,13,2,-7,-4,3,4,0,-3,0,-7,-1,8,5,2,2,-8,-4,-8,-3,-2,-4,-5,-1,-11,-3,-8,-5,-1,6,-2,-6,-7,-1,5,5,-7,-4,17,4,0,-3,0,-7,2,8,5,-1,2,-8,-4,-9,-3,-2,-4,-5,3,-8,-3,-8,-4,-1,7,-2,-6,-6,-1,1,5,-7,-4,2,4,0,-3,0,-7,-1,5,5,1,2,-8,-4,-9,-3,-2,-4,-5,0,-7,-3,-8,-4,-1,7,-2,-6,-6,-1,1,5,-7,-4,2,-7,0,-3,-5,-7,-10,8,5,1,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-3,-8,-4,-1,7,-1,-6,-6,-1,13,5,-9,-5,2,3,0,-3,0,-7,4,8,5,1,2,-8,-4,-9,-4,-2,-4,-5,-1,-7,-3,-11,-4,-1,7,-1,-6,-6,-1,-10,5,-7,-4,2,4,0,-3,0,-7,-1,8,5,1,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-3,-8,-4,-1,7,-2,-6,-6,-1,1,5,-7,-4,2,4,0,-3,0,-7,-1,6,5,1,2,-8,-4,-9,-3,-2,-4,-5,0,-7,-3,-8,-4,-1,7,-2,-6,-6,-1,1,5,-7,-4,2,-2,0,-3,-11,-7,-5,8,5,1,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-3,-8,-4,-1,7,0,-6,-6,-1,7,5,-8,-5,2,3,0,-3,0,-7,9,9,5,1,2,-8,-4,-9,-4,-2,-4,-5,-1,-7,-3,-9,-4,-1,7,-1,-6,-6,-1,-4,5,-7,-4,2,4,0,-3,0,-7,-1,8,5,1,2,-8,-4,-9,-3,-2,-4,-5,-1,-7,-3,-8,-2,-1,-5,-3,7,1,6,1,0,7,-3,-5,-3,-2,4,-3,-3,-9,5,-2,-2,-3,1,-1,-1,-6,-1,-1,0,-4,3,-16,3,3,-4,-7,3,6,3,1,0,3,-5,-13,2,-12,10,-1,-11,0,-2,-6,-1,0,-12,-7,-2,3,-6,-1,6,0,-6,0,-5,7,1,1,10,3,1,3,-1,6,4,-4,-3,-4,-6,6,3,-5,1,-3,-3,-2,1,-2,-1,1,2,-10,2,1,9,-8,-3,-9,4,-1,5,10,6,-3,1,4,4,2,-1,1,-2,-6,5,4,-3,18,4,2,-1,-4,0,1,0,-1,-5,-3,6,0,-6,3,-2,-1,-2,2,-1,-3,4,-1,16,3,0,4,-3,-3,-4,-2,0,-4,-2,-7,4,-1,-3,-4,1,0,-2,-7,-1,-2,1,-12,1,-12,0,3,-3,-3,1,0,9,1,6,6,-5,-12,-3,-10,3,-12,-9,2,2,-4,-4,-5,-9,-3,-7,0,-7,-2,5,1,-4,0,-6,4,1,-2,0,-1,0,1,2,11,3,-2,-4,-3,-6,5,3,-6,1,-3,-1,-2,-1,-4,0,1,0,-10,1,2,10,-7,-5,-8,2,-2,4,6,4,-1,1,9,4,3,-2,-3,-2,-6,4,2,-3,12,-1,1,-2,-8,-2,0,2,-1,-7,-2,5,0,-7,3,-5,-8,0,12,7,-7,-3,2,7,7,2,-2,-5,3,-14,6,-3,-6,1,-6,2,-3,-4,-10,1,9,-10,-10,-1,2,1,-14,-6,-7,1,-5,0,6,-11,-4,-1,16,-3,14,-3,-7,-2,0,-3,-11,-6,-4,-2,2,-13,-6,-5,-1,-2,-3,-16,-1,2,1,-6,1,-11,-1,-3,2,4,0,-4,1,-2,15,4,-5,-5,-4,-6,11,-1,-6,2,-3,1,-3,-4,-4,1,1,1,-8,-1,2,1,-7,5,-9,3,-6,5,3,-8,-6,0,-3,20,6,-8,-6,-1,-7,1,-10,-8,-2,-6,-10,-6,-4,-4,11,3,-8,-7,-1,2,1,-3,-3,-16,5,2,10,11,-12,-3,2,9,6,5,-2,-5,3,-10,12,0,-6,0,-6,2,-3,0,-8,1,10,-6,-10,-1,2,1,-9,-11,-7,1,-7,1,3,-7,-11,-1,2,1,16,-3,-6,-2,3,-6,-5,-6,-2,-2,-1,-8,-10,-6,0,-3,-4,-21,-1,2,1,-4,-1,-14,-5,-3,2,4,0,-10,2,9,17,3,-4,-5,-3,-6,10,0,-6,4,-3,1,-3,-5,-4,1,0,1,-8,-1,2,1,-7,2,-9,3,-6,2,4,-5,-1,0,1,16,8,-13,-6,-4,-7,-3,-5,-8,-1,-4,-5,-7,-4,-4,20,3,-5,-9,-1,2,1,-8,-3,-17,-5,0,13,6,-7,-8,1,14,6,-3,-2,-5,8,-10,3,4,-6,-7,-9,5,-4,-5,-16,1,18,-6,-12,-1,2,1,-6,-7,-6,1,-6,1,2,-9,-7,0,16,0,2,-3,-6,-2,-2,4,-5,-6,0,-1,1,-8,-5,-4,0,-5,-3,-16,-1,2,1,-7,-1,-11,-1,-2,2,3,0,-4,1,7,25,0,-4,-5,-3,-6,8,0,-6,2,-2,1,-3,-4,-4,1,1,0,-8,-1,2,1,-7,2,-9,3,-10,2,3,4,-3,0,0,13,6,-8,-6,-7,-7,2,-5,-11,-2,-4,-5,-10,-4,-3,20,4,-5,-8,-1,2,1,-14,-3,-23,1,-2,1,5,-1,1,1,6,6,6,-5,-6,0,-6,4,0,-6,0,-3,2,-4,-4,-4,-2,1,-2,-8,-1,2,1,-7,-3,-11,2,-2,5,2,5,2,1,3,5,2,-2,-5,-2,-10,6,0,-6,0,-3,9,9,-6,1,-3,1,-1,-9,-1,2,1,-7,-1,-7,2,-2,1,0,-1,-8,2,12,-1,3,-2,-4,-2,-5,5,0,-7,1,-2,-6,-3,-5,-7,1,-8,-1,-8,-1,2,1,-9,-3,-9,2,-2,-1,2,-1,1,6,6,7,-8,-2,-5,-2,-7,5,7,-6,-8,2,11,-3,-5,1,-4,1,-2,-9,-1,2,1,-8,-8,-10,2,-3,0,4,-1,1,0,6,6,11,-9,-6,-1,-6,5,0,-6,0,-3,1,-6,-4,-4,-5,1,-3,-7,-1,2,1,-7,-4,-12,2,-2,1,2,5,2,2,2,6,3,-1,-5,-1,-8,4,1,-6,0,-3,10,3,-5,-5,-7,1,-1,-10,-1,2,1,-6,-1,-7,3,-2,1,1,-1,-3,2,8,2,3,-2,-5,-2,-6,7,0,-7,1,-2,-1,-3,-9,-6,1,-3,-1,-8,-1,2,1,-8,-2,-9,2,-3,1,2,-1,1,10,6,6,-2,-2,-5,-2,-6,5,-2,-6,-3,0,6,-3,-1,5,-1,1,-2,-9,-1,2,1,-9,-4,-10,2,1,4,5,-6,12,8,2,5,2,4,-2,0,-1,12,-1,0,0,0,2,-8,2,3,4,4,5,3,7,1,-1,-4,6,-8,5,5,0,1,6,7,6,3,-3,1,4,2,-7,2,4,8,-2,-1,2,0,2,0,-2,4,4,3,1,6,4,1,0,-2,-4,1,0,2,-2,7,7,-2,2,5,4,2,-7,3,5,-2,6,-5,-3,-1,-4,2,5,1,2,6,-1,6,10,2,-1,3,-1,-8,-2,-5,8,3,5,5,3,0,1,4,6,-3,4,1,3,7,2,1,4,4,-4,1,-4,0,4,1,-3,9,3,-1,-5,-2,1,3,0,-1,0,-3,9,5,-2,0,2,-2,5,-4,0,10,11,-2,2,-8,0,-5,5,5,8,3,10,8,12,2,-1,-4,4,-7,3,21,3,2,2,-4,16,11,0,1,19,1,2,21,11,2,-1,-1,-2,16,3,-1,-5,-1,4,2,10,0,3,-1,-1,-4,-3,-1,4,-5,1,4,-2,1,-3,8,5,6,-3,6,13,4,3,-12,0,2,-3,9,3,-3,-6,0,-1,4,9,2,-1,0,-1,-7,1,-6,12,6,7,9,10,4,9,0,10,-3,11,-4,2,6,2,1,3,-2,-12,4,-10,5,-5,-4,0,10,3,0,-5,2,-15,7,-1,-5,18,5,13,4,-2,3,1,5,-1,0,2,9,3,-1,2,4,-1,-3,1,-3,1,1,6,7,7,2,-1,-3,2,-6,-13,0,1,3,8,2,-2,15,5,-6,14,-6,1,-4,2,16,-4,9,-1,-2,-2,6,0,0,1,-6,5,7,2,-1,-11,-4,-8,0,-11,0,0,-7,3,-17,16,3,-14,4,1,-8,-1,8,-5,-9,7,-6,-4,-7,-7,-2,-1,-12,-8,3,7,2,-1,-3,1,-10,-7,17,2,-4,-7,-2,-4,-6,13,9,-2,-3,1,-1,18,3,-3,3,8,-3,3,-1,10,1,-8,-4,1,7,2,-1,-8,-1,-6,12,-9,5,9,6,11,2,3,3,0,4,-1,-2,3,13,12,-3,2,2,7,-5,1,-2,2,1,-6,6,7,2,-1,-3,1,-6,-13,-10,-6,3,-2,9,-8,-2,3,-13,3,-6,1,-11,3,1,-4,1,-3,1,-2,13,-6,0,0,-5,-2,7,2,-1,-8,-8,-11,1,-2,1,3,1,-4,-6,10,3,-6,5,3,-6,0,5,0,-3,22,-14,-10,-4,-3,-6,-4,-4,-9,1,7,2,-1,-3,0,-10,-10,13,-5,0,-4,5,-1,-17,9,20,-10,2,14,-4,5,2,-4,0,2,-3,-2,0,3,-1,-3,-4,2,7,2,-1,-9,-1,-7,10,-2,1,2,9,9,3,0,3,1,4,-1,0,3,8,4,-2,2,2,3,-3,1,-2,2,1,-7,6,7,2,-1,-3,1,-5,-8,-5,-2,5,3,6,-5,3,7,-7,5,-10,0,-5,2,6,-5,4,5,0,-1,7,-3,-3,1,-11,-4,7,2,-1,-7,-4,-8,-1,-2,1,1,0,1,-4,10,1,-5,5,6,12,1,3,0,2,13,-5,-3,-4,-2,-3,-2,-5,-13,1,7,2,-1,-3,0,-15,-6,8,-1,-1,-2,1,1,-7,3,9,-4,-9,3,-1,10,-1,-3,1,-4,-8,2,-1,5,5,-4,-9,2,7,2,-1,-15,-1,-6,17,7,1,8,0,-1,5,8,3,1,-5,-1,1,2,2,4,-12,3,0,-2,0,2,-1,-4,1,4,3,7,2,-1,-4,0,-3,1,7,4,-2,3,2,1,-8,3,-1,5,0,-5,-3,-3,4,-3,3,0,0,-5,-1,2,1,0,-12,3,7,2,-1,-9,0,-6,-7,2,1,1,5,16,2,4,1,0,6,5,15,-1,8,3,-2,2,2,-1,4,1,1,-4,1,-1,-9,7,2,-1,-4,-1,-6,8,1,-5,2,-3,4,7,1,3,1,6,-1,3,3,1,3,-3,9,2,1,9,0,-1,4,-1,-1,1,7,2,-1,-4,1,-5,6,6,-2,6,6,3,4,6,3,2,1,-1,2,2,4,5,-7,3,0,0,0,2,-1,-1,2,6,-1,7,2,-1,-4,0,-3,1,5,1,3,3,-2,-4,-3,2,-3,6,-1,-1,0,0,5,-2,4,0,1,-3,-3,0,1,0,-6,3,7,2,-1,-13,0,-7,-3,3,1,2,4,9,6,3,1,1,6,2,9,0,7,4,-2,3,1,0,1,1,0,-1,1,-3,-7,7,2,-1,-2,-2,-6,4,4,-2,2,0,2,3,2,3,1,6,-1,3,3,3,4,-3,5,1,1,5,-2,0,2,-4,0,1,7,2,-1,-4,2,-7,3,6,-1,5,6,-3,2,2,-1,-2,3,3,0,-2,1,8,3,-13,-11,-2,4,0,5,-4,-3,0,1,8,-5,5,3,2,1,3,0,3,2,4,1,5,1,2,-2,8,0,6,1,2,3,0,-3,-5,5,6,-4,-4,4,1,5,1,6,-1,1,6,-1,1,3,-4,4,2,4,-2,2,2,3,-1,0,3,4,0,-3,8,3,0,-4,4,-2,7,-1,1,-6,-4,-4,6,0,1,1,5,0,2,-4,1,-3,-1,0,-9,0,-1,0,1,3,3,3,1,5,-5,0,4,2,2,0,8,-1,1,-1,-1,6,-9,-6,-3,-5,-1,0,2,4,4,10,-5,6,6,-2,2,3,1,0,-2,4,5,16,-10,-9,3,5,3,3,-3,4,-7,1,14,-3,4,1,7,7,3,-4,0,-2,10,10,2,1,5,-3,13,-1,8,4,-6,12,0,-3,-7,-4,3,-3,-2,11,6,12,2,6,-2,3,11,-3,4,15,-2,-3,-7,-4,-4,-4,1,13,-5,-5,-2,8,0,2,4,6,0,-1,-5,-1,-3,-1,-3,-2,-7,-2,4,-1,1,1,1,-3,-4,-4,1,-2,0,-6,-4,-3,8,1,0,-3,2,-3,-7,-2,4,-1,3,-1,1,-3,8,0,-1,-3,5,5,-7,-3,0,-4,7,6,-1,-16,-2,-8,3,-4,5,-4,13,8,-2,-9,4,13,5,1,-2,-3,2,-1,-2,-3,-1,3,-10,-8,6,-3,1,-2,7,-4,1,1,0,14,-1,1,2,4,24,-8,-1,5,-6,6,-1,8,9,-4,-4,-2,-3,-1,1,-6,-1,2,0,6,-3,1,20,-6,7,15,2,-2,-9,-12,-2,11,1,-5,-1,-1,0,2,1,0,2,12,-7,-14,-4,3,-2,-1,-12,-6,-5,-10,6,-3,1,-1,5,1,1,3,0,25,-3,2,1,7,-1,5,5,4,4,10,-5,4,0,-5,-9,-11,3,0,2,-2,1,-10,-10,6,-3,1,5,-2,13,-2,0,-11,-13,-3,2,2,6,4,6,10,-3,-14,13,12,3,-1,0,-2,5,-4,-4,-11,-2,2,-9,-12,6,-3,1,-2,1,-6,4,1,0,5,0,-5,-6,10,15,-4,-3,12,-3,-1,-3,3,-11,-6,-2,-11,-1,-6,-2,-5,-1,0,5,6,-3,1,17,-7,6,2,2,0,-3,-3,2,15,6,4,-4,8,-1,7,7,0,6,25,-10,-8,-1,3,-2,0,-9,-12,4,-5,6,-3,1,-6,5,-3,6,3,7,13,-3,3,2,8,7,3,17,-2,3,11,1,2,-1,-5,1,-5,21,-1,-6,-6,1,-2,-13,6,-3,1,5,-2,8,4,-1,-3,-5,4,3,-1,-4,-4,6,5,-7,-6,1,9,3,0,4,-1,9,1,-3,-4,5,-1,-6,-13,6,-3,1,-6,2,-3,2,1,0,3,-1,6,-4,5,20,-3,0,5,-3,-4,-5,8,3,-5,-3,2,-4,-2,0,-8,-1,-1,4,6,-3,1,12,-3,0,13,2,-1,-3,-4,10,14,11,16,-11,-6,-1,20,3,1,4,25,-7,-8,-2,3,-2,0,-7,-6,4,-5,6,-3,1,-1,3,-1,6,-1,3,20,0,10,1,7,2,6,22,2,1,7,1,0,0,-4,-4,2,11,-1,0,-3,0,5,-8,6,-3,1,8,-2,6,4,7,0,5,1,3,-2,0,-2,-3,5,0,-2,6,2,4,-2,2,1,2,4,0,1,-1,9,-2,-1,6,-3,1,2,-6,-2,-3,-3,4,3,7,2,-3,2,-2,1,-1,1,1,5,-1,5,3,-3,-4,-7,19,2,2,-1,10,-5,0,6,-3,1,3,-2,-1,1,7,-12,-1,7,1,0,2,22,21,5,-1,5,-7,2,-4,7,-4,-4,-1,2,-2,-1,-1,-1,-2,3,6,-3,1,2,0,-4,33,1,-1,-1,4,15,-4,3,-8,0,29,1,5,1,0,5,10,-2,-4,2,7,-1,-1,2,1,-2,3,6,-3,1,3,-3,1,2,2,1,-1,5,2,3,1,-2,-7,6,1,-4,5,3,4,2,-1,-1,2,7,-4,1,0,13,-7,0,6,-3,1,-1,-11,4,6,3,2,-1,2,1,-7,2,5,1,2,1,1,3,1,5,5,-3,-4,-2,13,4,6,-1,3,-4,0,6,-3,1,4,-5,-4,6,4,-9,-2,-3,11,1,3,5,11,5,0,-2,-14,2,0,8,-5,-4,1,3,0,0,2,-5,-6,0,6,-3,1,12,4,-4,16,2,-4,4,4,9,-2,3,-4,0,19,1,13,2,1,4,10,-2,-4,2,8,0,0,4,1,-7,8,6,-3,1,3,-1,0,6,0,0,1,-2,1,-1,3,-5,-2,-4,-1,-5,-9,3,-5,-2,-2,-4,2,1,-8,-12,3,-2,1,-5,2,-2,3,-4,-5,-5,-4,4,-6,-6,-4,-2,5,0,-9,1,-2,0,-5,0,-2,4,-1,-1,-4,4,2,-1,-1,2,-1,2,-1,4,4,2,-1,1,1,3,-10,-2,-6,-3,4,1,-1,-8,-2,7,1,-5,-2,0,-2,-10,-3,-2,1,-3,-7,-4,9,1,-2,-2,7,2,-1,6,4,-4,0,-1,8,-1,-2,2,0,-2,-10,-6,3,-3,-4,-2,0,-12,-1,-4,-5,2,-1,0,-2,8,1,2,0,3,0,2,0,3,-2,0,1,1,-4,3,2,6,5,-5,0,-1,-5,8,-1,4,-6,4,3,-3,-5,4,-8,-5,5,8,-4,-11,2,-1,10,-3,-1,-8,-1,-2,-2,8,5,-13,0,-3,-8,-4,-5,0,4,-7,1,0,-6,-3,-3,-2,7,-4,-3,0,-2,0,-1,2,4,1,0,-3,-1,-2,-13,5,-2,-5,4,2,-1,-9,-3,2,3,-10,-3,-3,8,-5,0,-3,1,-1,-14,-4,5,0,-10,-2,5,2,1,7,1,-2,1,-1,4,-1,-3,5,1,-2,-10,-5,6,-3,-9,-3,2,-7,0,-3,-4,1,4,-1,-4,-1,0,-1,-1,3,1,2,-2,1,-3,-6,-5,0,1,-4,12,3,0,-15,-10,4,-7,-7,-14,5,-8,7,-1,-5,-3,-2,-7,-7,-3,-1,-3,0,3,1,2,-5,-5,-3,1,-6,-1,-4,-3,-2,2,-1,-13,-13,-7,-8,0,-8,-3,-6,-5,0,11,-3,5,-4,-4,1,-1,-5,-1,3,1,2,5,4,-2,-3,-4,22,-1,8,-3,3,-8,-11,-6,-3,-2,-4,-5,4,6,6,-3,-2,1,-1,-5,-1,1,-3,-3,-2,3,1,2,-2,-14,0,8,-10,-5,1,0,6,1,1,-11,-5,1,-5,-1,-4,0,-12,0,1,-2,9,8,-6,-11,6,-1,-1,-2,3,1,2,1,-2,7,-3,-9,-1,-2,-5,1,7,-2,-15,-10,1,-16,-7,-22,2,-3,-1,-3,-4,-2,9,-12,-9,-3,1,-13,-3,3,1,2,-2,-11,2,-3,0,-2,-4,-6,0,1,-7,-16,-8,-10,-14,5,-11,-11,-2,-5,0,5,-3,5,-6,-3,2,-1,-9,-2,3,1,2,-2,-11,-2,-1,-4,11,-2,6,-2,3,-5,-11,-8,-4,-2,-4,-5,2,0,18,-3,-2,1,-1,-6,-2,2,-6,-2,-2,3,1,2,0,-8,0,17,-5,-2,0,2,3,2,4,-10,-5,5,-5,-2,-3,0,-6,0,7,-2,5,4,-7,-6,11,-2,-2,-2,3,1,2,1,-2,15,-2,-6,-3,-3,-4,-1,5,-5,-21,-13,7,-13,-14,-16,2,-5,1,-5,-1,-2,13,-4,-10,-2,-2,-10,-1,3,1,2,-5,-5,6,4,-3,-3,-9,0,9,1,-1,-13,-8,-6,-8,1,-8,-3,0,-10,5,2,-2,10,-5,4,3,-1,-5,-8,3,1,2,0,-4,-1,1,-7,10,-1,12,-1,2,-4,-11,-6,-6,-3,-4,-5,2,6,11,-4,-2,2,-7,-5,-1,0,-3,-2,-2,3,1,2,-7,-8,0,1,-5,-2,0,0,2,3,1,-10,-6,5,-5,-3,-5,0,-6,0,3,-2,5,5,-7,-7,6,-1,-2,-3,3,1,2,2,-2,6,-9,3,-4,3,4,-5,16,-3,-14,-4,-8,-3,-2,-5,-7,3,4,-2,3,-3,5,-2,4,0,-4,-1,-3,3,1,2,6,-6,-2,-1,-2,-5,-5,-5,6,1,8,-24,-11,1,-4,-5,-10,0,-3,-1,2,-1,1,0,-8,-1,1,-2,-4,2,3,1,2,2,-7,2,-3,0,-14,2,-11,-11,-5,-4,-9,-12,-5,-14,-6,-18,2,-10,-8,-14,-5,-2,5,-13,-1,7,1,-15,-3,3,1,2,-4,-8,-3,13,-4,0,-2,-1,1,-9,-9,-10,-4,-2,-17,-4,-6,-6,5,0,-2,-2,-2,5,-6,-1,11,-3,-7,-5,3,1,2,-1,-2,-3,1,1,2,-3,1,-8,2,-4,-21,-3,-4,-2,0,-4,-8,2,1,0,1,-2,1,-1,5,3,-5,-3,-4,3,1,2,8,-8,-6,0,-3,-3,-4,1,4,1,2,-17,-4,-1,-5,-5,-15,2,-6,-1,6,-2,3,-5,-8,-2,-1,-3,4,4,3,1,2,4,-8,4,3,0,-3,-3,0,-10,2,-3,-11,-9,-14,-11,-4,-12,-4,-8,4,-15,-2,1,4,-15,-2,4,-6,-15,-10,3,1,2,-5,-4,7,10,-7,-1,-1,-2,-1,-4,-4,-10,-4,-1,-10,-3,-6,-11,-7,0,-1,-1,0,-1,-7,-2,7,-3,-14,-7,3,1,2,0,0,-5,2].map((q) => q / 100);
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -6734,23 +6902,21 @@ const AI_LEVELS = {
     gap: 2.3, reachSlop: 0.35, pause: [1.0, 2.0], press: 0.2, zanshin: 0.3, cutsAtDown: 0.5, initiative: 1, adapt: 0 },
   skilled: { label: "skilled (dan)", react: 0.2, readFeint: 0.5, answer: 0.8, fit: 0.5, openings: 0.4, stickRate: 30, aim: 0.06, tense: false,
     gap: 2.5, reachSlop: 0.1, pause: [1.2, 2.2], press: 0.5, zanshin: 0.7, cutsAtDown: 1, initiative: 0.8, adapt: 0.3 },
-  master: { label: "master", react: 0.1, readFeint: 1, answer: 0.97, fit: 0.95, openings: 1, stickRate: 1e9, aim: 0.015, tense: false,
-    gap: 2.6, reachSlop: 0, pause: [0.8, 1.6], press: 0.8, zanshin: 1, cutsAtDown: 1, initiative: 0.3, adapt: 1 },
-  // Bench 14.2: master 2. Still no extra speed or reach and no knowledge of the future: a reaction at the edge of what a
-  // trained eye does (0.085 s) and every answer fitted. What it adds is judgment, taken from master-against-master
-  // fights: there, answering a start paid less than taking the initiative, and the wrists paid best (kote). So it goes
-  // first more (initiative), mostly at the wrists, then the head (kote); after its stroke it is out of reach at once with
-  // its point back on their centre (retreat); and (craft) it goes for a leg cut deep (kicks it), keeps its own hurt leg
-  // back, and keeps its kicks out of the jam. (A probing feint was tried: it lost points.)
-  master2: { label: "master 2", react: 0.085, readFeint: 1, answer: 1, fit: 1, openings: 1, stickRate: 1e9, aim: 0.01, tense: false,
-    gap: 2.6, reachSlop: 0, pause: [0.6, 1.3], press: 0.9, zanshin: 1, cutsAtDown: 1, initiative: 0.7, adapt: 1.5, kote: 0.55, craft: true, retreat: true }
+  // Bench 26.1: one master. The first (bench 10) is gone; this is master 2 (14.2), with its reaction, its hands and its way in the binds,
+  // on the ground and in a hold, and a new head for the sword (core-v.js: brain).
+  master: { label: "master", react: 0.085, readFeint: 1, answer: 1, fit: 1, openings: 1, stickRate: 1e9, aim: 0.01, tense: false,
+    gap: 2.6, reachSlop: 0, pause: [0.6, 1.3], press: 0.9, zanshin: 1, cutsAtDown: 1, initiative: 0.7, adapt: 1.5, kote: 0.55, craft: true, retreat: true, brain: true }
 };
+// Rounds recorded before 26.1 turn to face the other as late as the levels of their day did (footwork).
+const AI_REACT_OLD = { novice: 0.3, skilled: 0.2, master: 0.1, master2: 0.085 };
+const reactOf = (w, lv) => (w.rules && w.rules.v >= 26.1 ? AI_LEVELS[lv] && AI_LEVELS[lv].react : AI_REACT_OLD[lv]);
 const AI_END = { men: [0, -0.05], kote: [0, -0.15], do: [-0.71, -0.71], kesa: [-0.71, -0.71], kiriage: [-0.71, 0.71], tsuki: [0, 0], sune: [-0.71, -0.71], smallmen: [0, -0.05] };
 const AI_PREP = { men: [0, 0.85], kote: [0, 0.3], do: [0.85, 0.35], kesa: [0.71, 0.71], kiriage: [0.71, -0.71], tsuki: [0, 0], sune: [0.71, -0.71], smallmen: [0, 0.5] };
 const AI_REACH = { men: 2.15, kote: 2.15, do: 1.95, kesa: 1.95, kiriage: 1.9, tsuki: 2.1, sune: 1.75, smallmen: 2.05 };
 function dummyInput(w, i, mode) {
-  if (w.f[i].stuck) return aiStuck(w, i);             // bench 15.4: its sword in a body
   const L = AI_LEVELS[(w.aiLevel && w.aiLevel[i]) || "skilled"] || AI_LEVELS.skilled;
+  if (L.brain && w.ai[i].ms) masterLearn(w, i, w.ai[i].ms);
+  if (w.f[i].stuck) return aiStuck(w, i);             // bench 15.4: its sword in a body
   const out = v25(w) && w.f[i].iai && !w.f[i].down ? aiSaya(w, i, L, mode) : aiRear(w, i, L, groundAI(w, i, aiDecide(w, i, mode, L)));   // bench 17: the ground
   // The hands: a person's stick cannot jump. A slow hand pushes it (soft, slow cuts); a fast one snaps it.
   const ai = w.ai[i];
@@ -6762,7 +6928,8 @@ function dummyInput(w, i, mode) {
   // the tap time without a cut (a plan dropped for another): it is let go no lower than just above the tap's release
   // until the tap time has passed, so it never reads as one.
   const r2 = out.commit || 0;
-  if (r2 > 0.5 && !ai.r2On) { ai.r2On = true; ai.r2T = t0(w); }
+  if (out.tap) ai.r2On = false;                          // bench 26.1: the master's feint is meant
+  else if (r2 > 0.5 && !ai.r2On) { ai.r2On = true; ai.r2T = t0(w); }
   else if (r2 < 0.3 && ai.r2On) { if (t0(w) - ai.r2T < P.feint.tap + 0.02) out.commit = 0.31; else ai.r2On = false; }
   return out;
 }
@@ -6807,7 +6974,8 @@ function aiDecide(w, i, mode, L) {
     }
     return out;
   }
-  if ((!o.down || rand(w) < L.cutsAtDown) && aiClose(w, i, out, ai, d, t, L)) return out;
+  if ((!o.down || rand(w) < L.cutsAtDown) && aiClose(w, i, out, ai, d, t, L)) { if (ai.ms) ai.ms.a = -1; return out; }
+  if (L.brain) return aiMaster(w, i, L, out);
   // What their sword is doing: a cut, how hard, how far along, on what line.
   const oc = o.cut && o.cut.kind === "cut" ? o.cut : null;
   const ocU = oc ? cutU(oc, o.s) : 0, ocHard = oc ? (oc.h === undefined ? 1 : oc.h) : 0;
@@ -7225,6 +7393,7 @@ function aiClose(w, i, out, ai, d, t, L) {
       ai.cqNext = ai.cqPlan.until + 0.6; return true;
     }
   }
+  if (Lv0.brain) return false;                           // bench 26.1: up close with nothing bound, its own judgment
   if (d < 1.15 && !w.bind && ai.phase !== "strike" && ai.phase !== "follow" && (!ai.cqNext || t > ai.cqNext)) {
     // Bench 14.1: the roundhouse from its range; a fighter who reads distance keeps it out of the jam.
     const r = rand(w), far = d > 0.98 || Lv0.fit < 0.4, theirLeg = Lv0.craft ? Math.max(limbHurt(o, "leg", 0), limbHurt(o, "leg", 1)) : 0;
@@ -7248,6 +7417,8 @@ function aiClose(w, i, out, ai, d, t, L) {
   }
   return false;
 }
+
+MASTER.Q = MASTER_Q;
 // === SIM CORE END ===
 // ==== bench 22.1: the stages. Presentation only: the fight knows nothing of them (the ground is flat and firm in both).
 // "field" is the benches' trampled circle. "econfina" (Nathan, 23 December, his Econfina field notes) is the salt marsh east or
@@ -7326,7 +7497,7 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     o = vec4(mix(c, uFogS, clamp(f, 0.0, 1.0)), 1.0); }`);
   const water = compile(`#version 300 es
   layout(location=0) in vec3 aPos; uniform mat4 uVP; out vec3 vW; void main(){ vW = vec3(aPos.x, ${H.toFixed(3)}, aPos.z); gl_Position = uVP * vec4(vW, 1.0); }`, `#version 300 es
-  precision highp float; in vec3 vW; uniform vec3 uCam; uniform float uFogD, uMirror; uniform vec2 uRes; uniform sampler2D uRefl; uniform vec4 uRip[28]; uniform int uNRip; out vec4 o; ${MARSH_GLSL}
+  precision highp float; in vec3 vW; uniform vec3 uCam; uniform float uFogD, uMirror; uniform vec2 uRes; uniform sampler2D uRefl; uniform vec4 uRip[28], uRipAt; uniform int uNRip; out vec4 o; ${MARSH_GLSL}
   void main(){
     vec2 p = vW.xz; vec3 E = uCam - vW; float dist = length(E); E /= dist;
     // Wind ripples from the west, crests lying north and south, broken up; they smooth out with distance (they would only shimmer).
@@ -7338,7 +7509,7 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     g *= 0.45 + 0.75*hn(p*0.23 + vec2(t*0.05, 0.0));   // calmer and rougher patches
     // Rings round each planted foot, and wider ones where a foot or a body came down.
     float ring = 0.0;
-    for (int i = 0; i < 28; i++) { if (i >= uNRip) break; vec4 r = uRip[i]; vec2 d = p - r.xy; float l = length(d), R = 0.10 + 0.42*r.z; if (l > R + 0.45 || l < 0.02) continue;
+    if (all(greaterThan(p, uRipAt.xy)) && all(lessThan(p, uRipAt.zw))) for (int i = 0; i < 28; i++) { if (i >= uNRip) break; vec4 r = uRip[i]; vec2 d = p - r.xy; float l = length(d), R = 0.10 + 0.42*r.z; if (l > R + 0.45 || l < 0.02) continue;
       float env = exp(-pow((l - R)/0.17, 2.0)) * r.w * exp(-1.15*r.z) / (0.6 + l); ring += env; g += d/l * env * 0.75 * cos((l - R)*42.0); }
     vec3 n = normalize(vec3(-g.x, 1.0, -g.y)), R = reflect(-E, n); R.y = abs(R.y);
     float ct = max(dot(E, n), 0.0), F = clamp(0.035 + 0.965*pow(1.0 - ct, 4.2), 0.0, 1.0);
@@ -7350,8 +7521,8 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     c += vec3(0.75,0.8,0.86) * pow(max(dot(normalize(R), normalize(vec3(-0.93,0.30,0.12))), 0.0), 60.0) * 0.45;   // silver lines from the bright west
     float f = 1.0 - exp(-pow(dist*uFogD, 1.6)); f = clamp(f + 0.10*smoothstep(4.0, 26.0, dist), 0.0, 1.0);
     float al = mix(a, 1.0, f); o = vec4(c*(1.0 - f) + uFogS*f, al); }`);
-  const U = { sky: uniforms(sky, [...common, "uInvVP"]), reed: uniforms(reed, [...common, "uClip"]), water: uniforms(water, [...common, "uMirror", "uRes", "uRefl", "uRip", "uNRip"]) };
-  const buf = (data, loc, size, div) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(loc, div); };
+  const U = { sky: uniforms(sky, [...common, "uInvVP"]), reed: uniforms(reed, [...common, "uClip"]), water: uniforms(water, [...common, "uMirror", "uRes", "uRefl", "uRip", "uRipAt", "uNRip"]) };
+  const buf = (data, loc, size, div) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(loc, div); return b; };
   let sd = 77; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
   // The tuft: 16 stems leaning out from a foot about 40 cm across, each one long thin triangle.
   const stems = []; for (let k = 0; k < 16; k++) { const a = rnd() * TAU, r = 0.24 * Math.sqrt(rnd()), x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.55 + 0.45 * rnd(), b = rnd() * TAU, w = 0.017, ln = 0.10 + 0.16 * rnd(), la = a + (rnd() - 0.5) * 2;
@@ -7364,8 +7535,18 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     const wide = r > 34 ? 2.1 : r > 22 ? 1.45 : 1;
     at.push([r, px, pz, rnd() * TAU, (d < 0 ? 0.45 : 0.62 + 0.3 * smooth(0, 1.6, d)) * (0.8 + 0.42 * rnd()) * (r > 34 ? 1.1 : 1), clamp(0.5 + 0.9 * (Math.sin(px * 0.31) * Math.cos(pz * 0.37) * 0.6 + rnd() - 0.5), 0, 1), wide]); }
   at.sort((a, b) => a[0] - b[0]);
+  // Bench 26.1: in squares of 16 m, nearest first in each, so only the squares in view are drawn (all of them were, behind the camera too).
+  const CELL = 16, cells = new Map();
+  for (const q of at) { const k = Math.floor(q[1] / CELL) + "," + Math.floor(q[2] / CELL); if (!cells.has(k)) cells.set(k, { x: Math.floor(q[1] / CELL) * CELL, z: Math.floor(q[2] / CELL) * CELL, q: [] }); cells.get(k).q.push(q); }
+  const squares = [...cells.values()]; let from = 0; for (const c of squares) { c.from = from; from += c.q.length; c.r = c.q.map((q) => q[0]); }
+  const order = squares.flatMap((c) => c.q); for (const c of squares) delete c.q;
   const reedVao = gl.createVertexArray(); gl.bindVertexArray(reedVao);
-  buf(new Float32Array(stems), 0, 3); buf(new Float32Array(at.flatMap((q) => [q[1], q[2], q[3], q[4]])), 3, 4, 1); buf(new Float32Array(at.flatMap((q) => [q[5], q[6]])), 4, 2, 1);
+  buf(new Float32Array(stems), 0, 3); const instA = buf(new Float32Array(order.flatMap((q) => [q[1], q[2], q[3], q[4]])), 3, 4, 1), instB = buf(new Float32Array(order.flatMap((q) => [q[5], q[6]])), 4, 2, 1);
+  const upTo = (r, x) => { let a = 0, b = r.length; while (a < b) { const m = (a + b) >> 1; if (r[m] <= x) a = m + 1; else b = m; } return a; };
+  // Is any of a square (with the stems' lean and height) on the side of each edge of the view that is seen?
+  const inView = (vp, c) => { const x0 = c.x - 0.6, x1 = c.x + CELL + 0.6, z0 = c.z - 0.6, z1 = c.z + CELL + 0.6;
+    for (let e = 0; e < 5; e++) { const row = e < 4 ? e >> 1 : 2, sg = e === 4 ? 1 : e & 1 ? -1 : 1; const a = vp[3] + sg * vp[row], b = vp[7] + sg * vp[4 + row], k = vp[11] + sg * vp[8 + row], d = vp[15] + sg * vp[12 + row];
+      if (a * (a > 0 ? x1 : x0) + b * (b > 0 ? 1.8 : -0.2) + k * (k > 0 ? z1 : z0) + d < 0) return false; } return true; };
   const waterVao = gl.createVertexArray(); gl.bindVertexArray(waterVao); buf(new Float32Array([-260, 0, -260, 260, 0, -260, 260, 0, 260, -260, 0, -260, 260, 0, 260, -260, 0, 260]), 0, 3);
   gl.bindVertexArray(null);
   // The dark mass under the stems, so a bed is a body and not a screen: a low mound following its shape.
@@ -7373,6 +7554,7 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
   for (let i = 0; i < 182; i++) for (let j = 0; j < 146; j++) { const x = -80 + (i + 0.5) * S, z = -62 + (j + 0.5) * S; if (marshIn(x, z) < -0.5) continue; const a = put(i, j), b = put(i + 1, j), c = put(i + 1, j + 1), d = put(i, j + 1); mi.push(a, c, b, a, d, c); }
   const set = (u, vp, cam, time) => { gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uTime, time); gl.uniform3fv(u.uCam, cam); gl.uniform1f(u.uFogD, MARSH.fogD); gl.uniform3fv(u.uFogS, MARSH.fog); gl.uniform3fv(u.uZen, MARSH.zen); gl.uniform3fv(u.uHor, MARSH.hor); gl.uniform3fv(u.uGlow, MARSH.glow); };
   // The mirror: the fighters and the near rushes as the water sees them, at half size.
+  const ripA = new Float32Array(112);
   const mir = { fb: null, tex: null, dep: null, w: 0, h: 0 };
   function mirror(W, H2) {
     const w = Math.max(2, W >> 1), h = Math.max(2, H2 >> 1);
@@ -7388,10 +7570,18 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
   return {
     mound: { pos: mp, idx: mi }, count: at.length, mirror,
     sky(vp, inv, cam, time) { gl.useProgram(sky); set(U.sky, vp, cam, time); gl.uniformMatrix4fv(U.sky.uInvVP, false, inv); gl.drawArrays(gl.TRIANGLES, 0, 3); },
-    reeds(vp, cam, time, share, clip) { gl.useProgram(reed); set(U.reed, vp, cam, time); gl.uniform1f(U.reed.uClip, clip === undefined ? -9 : clip); gl.bindVertexArray(reedVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, stems.length / 3, Math.floor(at.length * share)); gl.bindVertexArray(null); },
+    reeds(vp, cam, time, share, clip) { gl.useProgram(reed); set(U.reed, vp, cam, time); gl.uniform1f(U.reed.uClip, clip === undefined ? -9 : clip); gl.bindVertexArray(reedVao);
+      const far = share < 1 ? at[Math.floor((at.length - 1) * share)][0] : 1e9;
+      for (const c of squares) { const n = far > 1e8 ? c.r.length : upTo(c.r, far); if (!n || !inView(vp, c)) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, instA); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, c.from * 16); gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, c.from * 8);
+        const off = Math.hypot(c.x + CELL / 2 - cam[0], c.z + CELL / 2 - cam[2]);   // far off in the fog, ten stems of a tuft's sixteen
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, off > 42 ? 30 : stems.length / 3, n); }
+      gl.bindVertexArray(null); },
     water(vp, cam, time, W, H2, mirrored) {
       gl.useProgram(water); const u = U.water; set(u, vp, cam, time); gl.uniform2f(u.uRes, W, H2); gl.uniform1f(u.uMirror, mirrored ? 1 : 0);
-      const R = STAGE.rip.slice(-28), a = new Float32Array(112); R.forEach((r, i) => a.set([r.x, r.z, r.age, r.a], i * 4)); gl.uniform4fv(u.uRip, a); gl.uniform1i(u.uNRip, R.length);
+      const R = STAGE.rip, n = Math.min(28, R.length), k0 = R.length - n; let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+      for (let i = 0; i < n; i++) { const r = R[k0 + i], w = 0.56 + 0.42 * r.age; ripA[i * 4] = r.x; ripA[i * 4 + 1] = r.z; ripA[i * 4 + 2] = r.age; ripA[i * 4 + 3] = r.a; x0 = Math.min(x0, r.x - w); x1 = Math.max(x1, r.x + w); z0 = Math.min(z0, r.z - w); z1 = Math.max(z1, r.z + w); }
+      gl.uniform4fv(u.uRip, ripA); gl.uniform4f(u.uRipAt, x0, z0, x1, z1); gl.uniform1i(u.uNRip, n);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mir.tex); gl.uniform1i(u.uRefl, 1); gl.activeTexture(gl.TEXTURE0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       gl.bindVertexArray(waterVao); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindVertexArray(null); gl.depthMask(true); gl.disable(gl.BLEND);
@@ -7533,12 +7723,13 @@ const R3 = (() => {
     } else if (uPat == 8) {     // the mass of a rush bed: dark, streaked
       float g = fbm(vW.xz*vec2(1.3,1.1)), k = vnoise(vW.xz*vec2(16.0,14.0)); base = mix(vec3(0.035,0.040,0.022), vec3(0.150,0.118,0.052), g*0.6 + k*0.5) * (0.25 + 1.1*clamp(vW.y*1.4, 0.0, 1.0)); spec = 0.0;
     } else if (uPat == 9) {     // under the water: firm sand and mud
+      if (length(uCam - vW) > 16.0) { o = vec4(0.36, 0.35, 0.32, 1.0); return; }   // bench 26.1: that far off under a hundredth of it comes up through the water
       float g = fbm(vW.xz*0.8), k = vnoise(vW.xz*9.0); base = mix(vec3(0.085,0.080,0.066), vec3(0.20,0.178,0.140), g) * (0.85 + 0.3*k); spec = 0.0;
     } else if (uPat == 7) {     // sparks: light of their own
       o = vec4(pow(clamp(uColor,0.0,1.0), vec3(1.0/2.2)), 1.0); return;
     }
     vec3 L = normalize(uSun), V = normalize(uCam - vW), H = normalize(L + V);
-    float ndl = dot(n, L), sh = shadow(); if (uPat == 9) sh = mix(1.0, sh, 0.35);   // under an overcast and through the water, a faint shadow
+    float ndl = dot(n, L), sh = uFlip > 0.5 ? 1.0 : shadow(); if (uPat == 9) sh = mix(1.0, sh, 0.35);   // under an overcast and through the water, a faint shadow
     float diff = clamp(ndl * 0.85 + 0.15, 0.0, 1.0);
     vec3 amb = mix(uAmbG, uAmbS, n.y*0.5+0.5) * 0.5;
     vec3 col = base * (amb + uSunCol * diff * sh);
@@ -7765,6 +7956,7 @@ const R3 = (() => {
     G.ball = ellipsoid(0.5, 0.5, 0.5, 10);   // bench 13: wounds and marks (scaled to their full size)
     G.disc = ellipsoid(0.5, 0.5, 0.5, 12);   // flattened: blood and prints on the ground
     G.puff = ellipsoid(0.5, 0.5, 0.5, 5);    // blood drops and dust
+    for (const k of ["ear", "thumb", "fingers", "sole", "foot", "habaki", "kashira"]) SMALL.add(G[k]);
   }
 
   // ---- drawing
@@ -7899,6 +8091,7 @@ const R3 = (() => {
     field: { sun: [1.75, 1.3, 0.9], fog: [0.66, 0.55, 0.47], fogD: 0.013, ambS: [0.42, 0.52, 0.70], ambG: [0.34, 0.28, 0.20], mist: 0 },
     econfina: { sun: MARSH.sun, fog: unTone(MARSH.fog), fogD: MARSH.fogD, ambS: MARSH.ambSky, ambG: MARSH.ambGnd, mist: MARSH.mist }
   };
+  const SMALL = new Set();                              // bench 26.1: too small to see in moving water at half size
   const SUN = V.norm([-0.55, 0.42, -0.72]);
   function render(world, cam, trails, opts) {
     const cv = gl.canvas, W = cv.width, H = cv.height;
@@ -7942,38 +8135,39 @@ const R3 = (() => {
       gl.uniformMatrix4fv(u.uModel, false, m);
       // Normal matrix: inverse transpose of the upper 3x3 (handles the stretched cloth).
       const a = m, det = a[0] * (a[5] * a[10] - a[6] * a[9]) - a[4] * (a[1] * a[10] - a[2] * a[9]) + a[8] * (a[1] * a[6] - a[2] * a[5]), id = 1 / det;
-      const nm = new Float32Array([
+      const nm = d.nm || (d.nm = new Float32Array([
         (a[5] * a[10] - a[6] * a[9]) * id, (a[8] * a[6] - a[4] * a[10]) * id, (a[4] * a[9] - a[8] * a[5]) * id,
         (a[9] * a[2] - a[1] * a[10]) * id, (a[0] * a[10] - a[8] * a[2]) * id, (a[8] * a[1] - a[0] * a[9]) * id,
-        (a[1] * a[6] - a[5] * a[2]) * id, (a[4] * a[2] - a[0] * a[6]) * id, (a[0] * a[5] - a[4] * a[1]) * id]);
+        (a[1] * a[6] - a[5] * a[2]) * id, (a[4] * a[2] - a[0] * a[6]) * id, (a[0] * a[5] - a[4] * a[1]) * id]));   // (bench 26.1: kept for the second time it is drawn, in the water's mirror)
       gl.uniformMatrix3fv(u.uNM, false, nm);
       gl.uniform3fv(u.uColor, d.color || mat.c); gl.uniform3fv(u.uColor2, mat.c2 || mat.c);
       gl.uniform1f(u.uSpec, mat.s); gl.uniform1f(u.uShin, mat.sh); gl.uniform1i(u.uPat, mat.pat);
       gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0);
     };
-    const mirrored = wet && STAGE.lite < 2;
+    const mirrored = wet && STAGE.lite < 3;
     if (mirrored) {
       const h = MARSH.level, mm = M.ident(); mm[5] = -1; mm[13] = 2 * h;
       const vpM = M.mul(vp, mm), camM = [cam.pos[0], 2 * h - cam.pos[1], cam.pos[2]];
       marsh.mirror(W, H); gl.enable(gl.DEPTH_TEST);
-      shade(vpM, camM, 1, h); for (const d of draws) if (!d.fx && d.g !== G.bottom) drawOne(d);
-      if (STAGE.lite < 1) marsh.reeds(vpM, camM, time, 0.35, h);
+      shade(vpM, camM, 1, h); for (const d of draws) if (!d.fx && d.g !== G.bottom && d.g !== G.spark && !SMALL.has(d.g)) drawOne(d);
+      if (STAGE.lite < 2) marsh.reeds(vpM, camM, time, 0.35, h);
     }
     // Main pass.
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
-    if (wet) marsh.sky(vp, M.inv(vp), cam.pos, time);
-    else { gl.useProgram(progSky); gl.uniformMatrix4fv(U.sky.uInvVP, false, M.inv(vp)); gl.uniform3fv(U.sky.uSun, SUN); gl.uniform3fv(U.sky.uCam, cam.pos); gl.uniform3fv(U.sky.uFog, env.fog); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (!wet) { gl.useProgram(progSky); gl.uniformMatrix4fv(U.sky.uInvVP, false, M.inv(vp)); gl.uniform3fv(U.sky.uSun, SUN); gl.uniform3fv(U.sky.uCam, cam.pos); gl.uniform3fv(U.sky.uFog, env.fog); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
     shade(vp, cam.pos, 0, -99);
     for (const d of draws) if (!(d.alpha < 1)) drawOne(d);
-    if (wet) { marsh.reeds(vp, cam.pos, time, STAGE.lite < 1 ? 1 : 0.6); marsh.water(vp, cam.pos, time, W, H, mirrored); gl.useProgram(prog); }
+    if (wet) { marsh.reeds(vp, cam.pos, time, STAGE.lite < 2 ? 1 : 0.6);
+      gl.depthMask(false); marsh.sky(vp, M.inv(vp), cam.pos, time); gl.depthMask(true);   // bench 26.1: last, only where nothing stands in front of it
+      marsh.water(vp, cam.pos, time, W, H, mirrored); gl.useProgram(prog); }
     // Bench 13: the see-through ones (dust, blood and prints on the ground), far to near, blended, not writing depth.
     const see = draws.filter((d) => d.alpha < 1 && d.alpha > 0.005);
     if (see.length) {
-      const dist = (d) => V.len(V.sub(d.pos, cam.pos));
-      see.sort((a, b) => dist(b) - dist(a));
+      for (const d of see) d.far = Math.hypot(d.pos[0] - cam.pos[0], d.pos[1] - cam.pos[1], d.pos[2] - cam.pos[2]);
+      see.sort((a, b) => b.far - a.far);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       for (const d of see) { gl.uniform1f(u.uAlpha, d.alpha); drawOne(d); }
       gl.uniform1f(u.uAlpha, 1); gl.depthMask(true); gl.disable(gl.BLEND);
@@ -8082,8 +8276,9 @@ const FX = (() => {
     let n = V.sub(p, best.c); n = V.len(n) > 1e-6 ? V.norm(n) : Q.rot(q, [0, 0, 1]);
     return { fi, vol: best.i, t: best.t, n: Q.rot(Q.conj(q), n), r: best.v[2], region: best.v[3], gap: best.d };
   }
+  const volsOf = new WeakMap(), vols1 = (f, ps) => { let v = volsOf.get(ps); if (!v) volsOf.set(ps, v = hitVolumes(f, ps)); return v; };   // bench 26.1: once a pose, not once a mark
   function resolve(poses, world, a) {   // where an attached mark is now
-    const ps = poses[a.fi], v = hitVolumes(world.f[a.fi], ps)[a.vol], q = volFrame(ps, a.vol, v);
+    const ps = poses[a.fi], v = vols1(world.f[a.fi], ps)[a.vol], q = volFrame(ps, a.vol, v);
     const n = Q.rot(q, a.n), lift = LIFT[v[3]] || 0;
     return { q, n, p: V.madd(V.lerp(v[0], v[1], a.t), n, volR(v, a.t) + lift), v, lift };
   }
@@ -8164,6 +8359,7 @@ const FX = (() => {
     const across = axis ? Math.sqrt(Math.max(0, 1 - V.dot(axis, bladeDir) ** 2)) : 1;
     const w = { at, line: lineC, region: at.region, grade: e.grade, kind, obliq, across, born: time, by: e.by,
       depth: kind === "graze" ? 0.002 : kind === "stab" ? (deep ? 0.05 : 0.018) : deep ? 0.03 : 0.01, bone: false, decisive: e.decisive, speed: e.speed || 0 };
+    if (noFeel) w.noFeel = true;                         // bench 26.1: nor does reaching their bone
     wounds.push(w);
     if (wounds.length > CAP.wounds) wounds.shift();
     // The blood.
@@ -8197,7 +8393,7 @@ const FX = (() => {
     if (part.startsWith("fore")) { const a = ps.arm[k]; return { p: a.wrist || a.hand, q: alignY(V.sub(a.hand, a.elbow), fwdC) }; }
     const l = ps.leg[k]; return { p: l.knee, q: alignY(V.sub(l.ankle, l.knee), fwdP) };
   }
-  function onSever(world, e) {
+  function onSever(world, e, noFeel) {
     const o = world.f[e.on], po = pose(o), tr = V.len(e.travel || [0, 0, 0]) > 1e-6 ? V.norm(e.travel) : [0, 0, 1];
     for (const part of e.parts) {
       const fr = partFrame(po, part), head = part === "head", torso = part === "torso";
@@ -8208,6 +8404,7 @@ const FX = (() => {
       emitters.push({ w: { at: attach(world, e.on, e.point, po), born: time }, until: time + 2.2, next: time + 0.05, pulse: 0.12, dir: [0, 1, 0], sp: 3.2, stump: true });
     }
     spray(e.point, V.norm(V.add(tr, [0, 0.4, 0])), 30, 4, 0.45, 0.013);
+    if (noFeel) return;                                  // bench 26.1: between two of the computer's, as with a cut
     feel.slow = Math.max(feel.slow, 0.35); feel.slowMin = Math.min(feel.slowMin, 0.08); feel.shake = Math.max(feel.shake, 0.05); feel.stop = Math.max(feel.stop, 0.05);
   }
   function piecesStep(dt) {
@@ -8243,7 +8440,7 @@ const FX = (() => {
       if (!w.bone && w.kind !== "graze" && w.depth >= (BONE[w.region] || 0.04)) {
         w.bone = true;
         const r = resolve(poses, world, w.at);
-        feel.stop = Math.max(feel.stop, 0.04); feel.shake = Math.max(feel.shake, 0.035);
+        if (!w.noFeel) { feel.stop = Math.max(feel.stop, 0.04); feel.shake = Math.max(feel.shake, 0.035); }
         feel.bones.push({ p: r.p, k: clamp(w.depth / 0.09, 0.4, 1.2) });
         for (let k = 0; k < 3 && parts.length < CAP.parts; k++) parts.push({ kind: "bone", p: r.p.slice(), v: V.scale(V.norm(V.add(r.n, [rs() * 0.5, 0.5, rs() * 0.5])), 1.2 + rnd()), age: 0, life: 1, size: 0.005 });
       }
@@ -8720,7 +8917,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "26";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "26.1";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -8816,7 +9013,7 @@ function fightLogSummary(rows) {
   try { R3.init(cv); } catch (e) { err.style.display = "block"; err.textContent = "This bench needs WebGL2: " + e.message; return; }
   let world = newWorld(7);
   const MODES = ["attack", "hold", "pad2"], MODE_TEXT = { attack: "opponent fights", hold: "opponent holds chudan", pad2: "second gamepad" };
-  const LEVELS = ["novice", "skilled", "master", "master2"];   // bench 14.2: master 2
+  const LEVELS = ["novice", "skilled", "master"];   // bench 26.1: one master (what was master 2, and better)
   // Online play (bench 11.5, direct in 11.6). role null (alone), "host" (runs the fight) or "guest" (sends its pad, draws the host's fight).
   const net = { room: null, kind: "none", avail: "connecting", link: null, role: null, code: null, epoch: 0, seq: 0, lastSend: 0, busy: false,
     player: null, guestIn: null, guestRs: null, watchers: 0, lastHeard: new Map(), snaps: [], gpt: null, rate: 1, pending: [], seen: 0, ep: null,
@@ -9588,7 +9785,7 @@ function fightLogSummary(rows) {
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -9833,10 +10030,10 @@ function fightLogSummary(rows) {
       if (e.type === "beaten") say(e.on === 0 ? "You are beaten to death" : e.by === 0 ? "You beat them to death" : "Beaten to death");   // bench 17.3
       if (e.type === "great" && e.by === 0) say("The great cut goes");   // bench 14 (14.1: no warning on screen for theirs)
       if (e.type === "great-miss") say(e.by === 0 ? "Your great cut meets air: you are over your front foot" : "Their great cut meets air: they are over their front foot");
-      if (e.type === "sever") { say(e.by === 0 ? `Cut through: their ${e.part}` : `Your ${e.part}: cut through`); try { FX.onSever(world, e); } catch (er) { /* presentation only */ } kcNote(e); }
+      if (e.type === "sever") { say(e.by === 0 ? `Cut through: their ${e.part}` : `Your ${e.part}: cut through`); try { FX.onSever(world, e, !personIn(e)); } catch (er) { /* presentation only */ } kcNote(e); }
       if (e.type === "blade" && (e.kind === "receive" || e.kind === "kiriotoshi")) lastMeet = e;
       if (e.type === "iai" && e.kind === "clear") shake = Math.max(shake, 0.022);   // bench 25.1: a drawn cut kicks the view as the point clears
-      if (e.type === "iai" && e.kind === "hilt") { hitStop = Math.max(hitStop, 0.04); shake = Math.max(shake, 0.02); }
+      if (e.type === "iai" && e.kind === "hilt" && personIn(e)) { hitStop = Math.max(hitStop, 0.04); shake = Math.max(shake, 0.02); }
       if (e.type === "cut") {
         lastCut = e;
         // Bench 13: the wound, the blood and the feel come from fx.js (a short catch, then the blade slowed through
@@ -9845,12 +10042,26 @@ function fightLogSummary(rows) {
         kcNote(e);
       } else if (e.type === "blade" && e.kind === "clash") {
         lastBlade = e;
-        if (e.closing > 3) { hitStop = Math.max(hitStop, Math.min(0.07, 0.01 * e.closing)); shake = Math.max(shake, Math.min(0.03, 0.003 * e.closing)); }
+        // Bench 26.1 (Nathan: swords sliding on one another "slows the game down some for all players in battle"): every knock over
+        // 3 m/s held the whole fight still for up to 0.07 s. A slide is a string of them, so it crawled, and nobody asked whose steel it was.
+        // Now one catch for one meeting: the first strike, not the slide after it, and only when a person's sword is in it.
+        // In an online fight of several, never: it is somebody else's clash to the others.
+        if (e.closing > 3 && steelIn(e)) {
+          if (steelCatch(e)) hitStop = Math.max(hitStop, Math.min(0.07, 0.01 * e.closing));
+          shake = Math.max(shake, Math.min(0.03, 0.003 * e.closing));
+        }
         clashSparks(e);
       } else if (e.type === "body") lastBody = e;
       if (e.type === "blade") kcNote(e);   // bench 13.41: steel's sounds and sparks play in the kill replay too
     }
     lastEvents = world.nEvents;
+  }
+  let steelT = -9;
+  const steelIn = (e) => (e.who ? e.who.some(personAt) : !world.many);
+  function steelCatch(e) {
+    if (!e.fresh || (world.many && net.role)) return false;
+    if (e.t >= steelT && e.t - steelT < 0.35) return false;   // (they part and meet again as they slide: still one meeting)
+    steelT = e.t; return true;
   }
   // A clash's sparks. Bench 13.41: a fresh strike (the blades not already sliding) is struck flint: a white-hot flash
   // and a spray of fast sparks thrown both ways along the steel's slip and off its face, some lasting half a second,
@@ -9941,7 +10152,7 @@ function fightLogSummary(rows) {
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 26</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench 26.1</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -9949,7 +10160,7 @@ function fightLogSummary(rows) {
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 26</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench 26.1</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -11385,7 +11596,7 @@ function fightLogSummary(rows) {
   // choice of stage; the scene behind is the one the cursor is on. The last choice is remembered. Online the host's
   // choice is everyone's for the match (bench 23; it was each player's own); the ground is the same flat ground in both.
   try { STAGE.id = stageOf(localStorage.getItem("kd.stage")).id; } catch (e) { /* storage unavailable */ }
-  function showStage(id) { id = stageOf(id).id; if (id !== STAGE.id) { STAGE.id = id; STAGE.rip = []; STAGE.lite = 0; STAGE_PACE.n = 0; STAGE_PACE.t = 0; } return id; }
+  function showStage(id) { id = stageOf(id).id; if (id !== STAGE.id) { STAGE.id = id; STAGE.rip = []; STAGE.lite = 0; STAGE_PACE.n = 0; STAGE_PACE.t = 0; resize(); } return id; }
   function setStage(id) {
     if (net.role === "guest" && net.hostStage) return;   // bench 23: online the host's stage is everyone's; your own comes back when you leave
     id = showStage(id);
@@ -11408,12 +11619,13 @@ function fightLogSummary(rows) {
     else if (code === "Enter" || code === "Space") titleStart();
     else if (code === "Escape") stageOpen(false);
   }
-  // A machine that can't keep up with the water: first the rushes go out of the mirror and thin out, then the mirror goes.
+  // A machine that can't keep up with the water. Bench 26.1: first it is drawn at four fifths the size (hardly seen in fog, and a third
+  // less to fill), then the rushes go out of the mirror and thin out, then the mirror goes. Sooner, too: under 50 a second for 1.5 s (it was 42 for 2.5).
   const STAGE_PACE = { n: 0, t: 0 };
   function stagePace(dt) {
-    if (STAGE.id !== "econfina" || STAGE.lite >= 2 || document.hidden || dt >= 0.1) { STAGE_PACE.n = STAGE_PACE.t = 0; return; }
+    if (STAGE.id !== "econfina" || STAGE.lite >= 3 || document.hidden || dt >= 0.1) { STAGE_PACE.n = STAGE_PACE.t = 0; return; }
     STAGE_PACE.n++; STAGE_PACE.t += dt;
-    if (STAGE_PACE.t > 2.5) { if (STAGE_PACE.t / STAGE_PACE.n > 1 / 42) STAGE.lite++; STAGE_PACE.n = STAGE_PACE.t = 0; }
+    if (STAGE_PACE.t > 1.5) { if (STAGE_PACE.t / STAGE_PACE.n > 1 / 50) { STAGE.lite++; resize(); renderAgain(); } STAGE_PACE.n = STAGE_PACE.t = 0; }
   }
   function titleStart() {
     if (!ui.title) return;
@@ -11517,11 +11729,11 @@ function fightLogSummary(rows) {
       stageRow() +
       `<span>Opponent</span><div>${MODES.map((m, i) => B_("mode", (ui.mode === i ? "&#10003; " : "") + MODE_TEXT[m], { v: i, disabled: !host })).join("")}</div>` +
       padSettings() +
-      `<span>Opponent level</span><div>${LEVELS.map((l) => B_("level", (ui.level === l ? "&#10003; " : "") + (l === "master2" ? "master 2" : l), { v: l, disabled: !host })).join("")}</div>` +
+      `<span>Opponent level</span><div>${LEVELS.map((l) => B_("level", (ui.level === l ? "&#10003; " : "") + l, { v: l, disabled: !host })).join("")}</div>` +
       // Bench 15: fights of several, offline against the computer (the opponent level is the other side's, the ally's its own).
       `<span>Fight</span><div>${Object.keys(MANY_TEXT).map((k) => B_("many", (ui.many === k ? "&#10003; " : "") + MANY_TEXT[k], { v: k, disabled: !!net.role })).join("")} <span class="dim">${net.role ? "choose the match format in Online" : MODES[ui.mode] !== "attack" && ui.many !== "off" ? 'waits for Opponent: "opponent fights" (chosen with it)' : "against the computer; D-pad left / right: the next one, in the order they came"}</span></div>` +
       `<span>Auto switch</span><div>${B_("autoSwitch", yes(ui.autoSwitch))} <span class="dim">Follow a closer opponent until you choose one with D-pad left or right. Off keeps your target until you switch or they fall. Applies to you only.</span></div>` +
-      (MANY_SIDES[ui.many] && MANY_SIDES[ui.many][0] > 1 ? `<span>Ally level</span><div>${LEVELS.map((l) => B_("ally", (ui.allyLevel === l ? "&#10003; " : "") + (l === "master2" ? "master 2" : l), { v: l })).join("")}</div>` : "") +
+      (MANY_SIDES[ui.many] && MANY_SIDES[ui.many][0] > 1 ? `<span>Ally level</span><div>${LEVELS.map((l) => B_("ally", (ui.allyLevel === l ? "&#10003; " : "") + l, { v: l })).join("")}</div>` : "") +
       `<span>Start sheathed</span><div>${B_("sheathed", ui.sheathed ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">rounds begin with the swords in their scabbards: the first cut is the draw (from the next round). Off, you can still put yours away at any time with D-pad down</span></div>` +
       `<span>Sword only</span><div>${B_("sword", ui.sword ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">the sword, the feet and the guards alone: no elbows, knees, kicks, body checks, grips or shots, and wounds slow no one (from the next round). For judging the swordplay by itself</span></div>` +
       `<span>Grappling (grips)</span><div>${B_("grapple", ui.grapple ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">on: hold &#9675; takes their arm, and the throws and sweeps from it. The elbows and knees (taps of &#10005; and &#9675;), kicks, the hilt, the shot and the body check are there either way (from the next round)</span></div>` +
@@ -11552,7 +11764,7 @@ function fightLogSummary(rows) {
       `<div class="sec">Experimental</div><div class="set">` +
       `<span>Kicks as presses</span><div>${B_("combo", ui.comboKicks ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">&#10005; &#10005; &#9675; the front kick quickly, instead of D-pad up (and &#9675; &#9675; &#10005; a second way to the roundhouse) (from the next round)</span></div>` +
       `<span>Grapple meters</span><div>${B_("gmeter", ui.gmeter ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">a trial: up close, bars for balance, weight, grips, the push at the guards and a stagger's save; what hurt limbs do</span></div>` +
-      `<span>Master 2 punishes</span><div>${B_("punish", ui.punish ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">bench 15.4's, parked: the computer cuts back (stepping away as it cuts) at an elbow or knee that misses or is stopped, and raises its guard at one it sees coming (from the next round)</span></div>` +
+      `<span>The computer punishes</span><div>${B_("punish", ui.punish ? "&#10003; on" : "off", { disabled: !host })}${hostsSay()} <span class="dim">bench 15.4's, parked: the computer cuts back (stepping away as it cuts) at an elbow or knee that misses or is stopped, and raises its guard at one it sees coming (from the next round)</span></div>` +
       `<span>Kill replay transitions</span><div>${[["off", "none (a cut)"], ["white", "fade through white"], ["black", "fade through black"], ["dissolve", "dissolve"]].map(([k, l]) => B_("kctrans", (ui.kcTrans === k ? "&#10003; " : "") + l, { v: k })).join("")} <span class="dim">between kills far apart in a fight of several (kills close together play straight through)</span></div>` +
       `</div>${host ? "" : '<div class="dim" style="margin-top:8px">Online as the guest, the opponent and slow motion are the host\'s.</div>'}`;
     const seen = pads().some((q) => q.sw2);
@@ -11765,7 +11977,7 @@ function fightLogSummary(rows) {
   // ---- loop
   let lastT = performance.now(), acc = 0, info = { pads: 0 }, hudT = 0;
   function resize() {
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1) * (STAGE.id === "econfina" && STAGE.lite > 0 ? 0.8 : 1);   // bench 26.1: stagePace
     cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
     cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
   }
@@ -11787,7 +11999,7 @@ function fightLogSummary(rows) {
   ui.grapple = false; ui.many = "off"; ui.allyLevel = "skilled";
   ui.comboKicks = false;   // bench 15.1, experimental: the kicks as Cross Cross Circle and Circle Circle Cross instead of the D-pad
   try { if (localStorage.getItem("kd.combo") === "1") ui.comboKicks = true; } catch (e) { /* storage unavailable */ }
-  try { if (localStorage.getItem("kd.grapple") === "1") ui.grapple = true; const mn = localStorage.getItem("kd.many"); if (MANY_SIDES[mn] || mn === "off") ui.many = mn; const al = localStorage.getItem("kd.ally"); if (LEVELS.includes(al)) ui.allyLevel = al; } catch (e) { /* storage unavailable */ }
+  try { if (localStorage.getItem("kd.grapple") === "1") ui.grapple = true; const mn = localStorage.getItem("kd.many"); if (MANY_SIDES[mn] || mn === "off") ui.many = mn; const al = localStorage.getItem("kd.ally"); if (LEVELS.includes(al)) ui.allyLevel = al; else if (al === "master2") ui.allyLevel = "master"; } catch (e) { /* storage unavailable */ }
   ui.autoSwitch = false;
   try { ui.autoSwitch = localStorage.getItem("kd.autoSwitch") === "1"; } catch (e) {}
   ui.gmeter = false;
