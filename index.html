@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 31</title>
+<title>Katana duel, bench 32</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -290,12 +290,12 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 31 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 32 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div>
 <div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
 </div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 31 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 32 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -759,7 +759,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 31;
+const RULES_V = 32;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -778,7 +778,7 @@ const v262 = (w) => !!w.rules && (w.rules.v >= 27.1 || (w.rules.v >= 26.2 && w.r
 const v28 = (w) => !!w.rules && w.rules.v >= 28;
 // Bench 29: a sword that comes home (core-z.js), and the grappling from poses (Bench/Docs/BENCH_29_DESIGN.md).
 const v29 = (w) => !!w.rules && w.rules.v >= 29;
-const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w); guardsFor(on, on2, on8); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; } };
+const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w); guardsFor(on, on2, on8); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; } };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -1373,7 +1373,7 @@ function pose(f) {                                   // world positions and fram
     const side = i ? 1 : -1, right = [Math.cos(ft.yaw), 0, -Math.sin(ft.yaw)];
     if (kk && kk.foot === i) return rh ? roundhouseLeg(f, kk, kph, hip, ankles[i], ft) : kickLeg(f, kph, hip, ankles[i], ft, V.madd(fwd, right, side * 0.15), kickRel(f, kk), kk.kind === "knee" ? P.cq.knee : null);
     const r = ik(hip, ankles[i], B.thigh, B.shin, V.madd(fwd, right, side * 0.15));
-    const pitch = ft.heel * 0.42 - (ft.swing ? ft.swing.toeUp : 0), pivot = rh ? kk.side * P.cq.rh.pivot * kph.up : kk ? -side * P.cq.kick.pivot * kph.up : 0;   // the standing heel turns as the hips go in
+    const pitch = ft.heel * 0.42 - (ft.swing ? ft.swing.toeUp : f.toesUp || 0), pivot = rh ? kk.side * P.cq.rh.pivot * kph.up : kk ? -side * P.cq.kick.pivot * kph.up : 0;   // the standing heel turns as the hips go in
     const fy = ft.yaw + pivot, fd = [-Math.sin(fy) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(fy) * Math.cos(pitch)];
     return { hip, knee: r.joint, ankle: r.end, ball: V.add(r.end, V.add(V.scale(fd, 0.13), [0, -0.05, 0])), footYaw: fy, footPitch: pitch, planted: !ft.swing };
   });
@@ -1855,7 +1855,7 @@ function feetStep(f, w, dt) {
   // Advance swings.
   for (let i = 0; i < 2; i++) {
     const ft = f.feet[i], sw = ft.swing, walk = f.v24 && !f.down;
-    if (!sw) { const up = f.v26 && f.heldBy && f.kuzushi > 0.1 ? P.held.heel * f.kuzushi * Math.max(0, kzBody(f)[1]) : 0; ft.heel += ((walk ? gaitHeel(f, i, tg[i]) : tg[i].heel) + up - ft.heel) * Math.min(1, dt * (walk ? 14 : 8)); continue; }
+    if (!sw) { const up = f.v26 && f.heldBy && f.kuzushi > 0.1 ? P.held.heel * f.kuzushi * Math.max(0, kzBody(f)[1]) : 0; ft.heel += ((walk ? gaitHeel(f, i, tg[i]) : tg[i].heel) + up + (f.v32 ? f.heelsUp || 0 : 0) - ft.heel) * Math.min(1, dt * (walk ? 14 : 8)); continue; }
     sw.t += dt;
     if (sw.gait) gaitAim(f, i, sw, tg[i], dt);
     if (f.v30 && f.toss) { if (sw.cq === "ashi") sw.to = f.toss.lunge ? f.toss.lunge.to.slice() : tg[i].p.slice(); else sw.dur = Math.max(sw.dur, 0.2); }   // bench 30: the leg that threw comes down where he has got to, and he doesn't snatch the next step
@@ -1956,6 +1956,7 @@ function fumikomi(f, w, move, tame, legs, c, s, tier) {
   const DT = P.dashTier, m = Math.hypot(move[0], move[1]), dirB = m > 0.3 ? [move[0] / m, -move[1] / m] : [0, -1];
   const speed = (P.lunge.base + P.lunge.extra * tame) * legs * DT.speed[tier], dur = P.lunge.dur * DT.dur[tier];
   f.lunge = { t: 0, v: [(dirB[0] * c + dirB[1] * s) * speed, (-dirB[0] * s + dirB[1] * c) * speed], dur, tier };
+  if (f.v32) { const k = poiseDrive(f, f.lunge.v[0], f.lunge.v[1]); f.lunge.v[0] *= k; f.lunge.v[1] *= k; }   // bench 32: off his heels
   f.dashT0 = w.t; f.dashDur = dur; f.dashChain = false; f.dashMiss = false;
   if (tier) { f.kuzushi = clamp(f.kuzushi + DT.kuzushi[tier], 0, 1); w.events.push({ id: ++w.nEvents, type: "step", t: w.t, by: w.f.indexOf(f), kind: tier === 2 ? "fumikomi, third tier" : "fumikomi, second tier" }); }
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
@@ -2023,10 +2024,10 @@ function footwork(f, o, inp, w, dt) {
   if (!f.lunge) {
     const mx = inp.move[0], my = inp.move[1], slow = (f.tameHeld ? 0.4 : 1) * (f.flinch > 0 ? 0.3 : 1) * lerp(1, P.orimi.move, f.low || 0) * (f.wind ? lerp(1, P.great.move, f.wind.k) : 1);
     const bx = mx * P.moveSpeed.side * legs * slow, bz = -(my > 0 ? my * P.moveSpeed.fwd : my * P.moveSpeed.back) * legs * slow;
-    const want = [bx * c + bz * s, -bx * s + bz * c];
+    const ln = f.v32 ? leanWant(f, inp.move, c, s) : null, want = ln || [bx * c + bz * s, -bx * s + bz * c];   // bench 32: a little of the stick leans (core-zk.js)
     if (twoOn(w)) f.holdWant = want; else {
     const dv = [want[0] - f.v[0], want[1] - f.v[1]], dl = Math.hypot(dv[0], dv[1]);
-    const lim = (Math.hypot(want[0], want[1]) > 0.05 ? P.moveAccel : P.moveBrake) * dt;
+    const lim = (Math.hypot(want[0], want[1]) > 0.05 || ln ? P.moveAccel * (f.v32 && !ln ? poiseStart(f, dv[0], dv[1]) : 1) : P.moveBrake) * dt;
     if (dl > lim) { dv[0] *= lim / dl; dv[1] *= lim / dl; }
     f.v[0] += dv[0]; f.v[1] += dv[1]; }
   }
@@ -2064,7 +2065,7 @@ function footwork(f, o, inp, w, dt) {
 // (ki-ken-tai-ichi). Not when already lunging or loading tame, and not when stepping back (a cut on the retreat).
 function startCommitStep(f, w, inp, size) {
   if (f.lunge || f.tameHeld || (inp.move && inp.move[1] < -0.3)) return;
-  const St = size || P.commit.step, c = Math.cos(f.yaw), s = Math.sin(f.yaw), sp = St.speed * (1 - 0.6 * f.kuzushi);
+  const St = size || P.commit.step, c = Math.cos(f.yaw), s = Math.sin(f.yaw), sp = St.speed * (1 - 0.6 * f.kuzushi) * (f.v32 ? poiseDrive(f, -s, -c) : 1);   // bench 32
   f.lunge = { t: 0, v: [-s * sp, -c * sp], dur: St.dur, commit: true };
   const tg = stanceTargets(f, blendPose(f.s)), li = tg[1].lead ? 1 : 0;
   gaitDrive(f, li); startStep(f, li, [tg[li].p[0] + f.lunge.v[0] * St.dur * 1.1, tg[li].p[1] + f.lunge.v[1] * St.dur * 1.1], tg[li].yaw, St.lift, 0.3, true, St.dur);
@@ -2541,7 +2542,7 @@ function bodyStep(f, dt) {
   const t = {
     hanmi: hanmi * (1 - 0.5 * cb) - 0.012 * f.vs[0],
     twist: bp.twist * (1 - 0.3 * cb) - 0.03 * f.vs[0],
-    lean: bp.lean + 0.01 * Math.max(0, -f.vs[1]) + 0.06 * st * f.ext + 0.12 * f.thrust - 0.15 * f.kuzushi + 0.08 * st * cb + P.low.lean * lb,
+    lean: bp.lean + 0.01 * Math.max(0, -f.vs[1]) + 0.06 * st * f.ext + 0.12 * f.thrust - 0.15 * f.kuzushi + (f.v32 ? P.poise.trunk * leanFore(f) : 0) + 0.08 * st * cb + P.low.lean * lb,
     drop: bp.drop + 0.04 * f.commit * Math.min(1, sp / 5) + P.tame.dip * f.tame + (f.lunge && !f.lunge.driven ? 0.03 : 0) + 0.05 * cb + P.low.drop * lb,
     shift: 0.11 * cb + (f.lunge && !f.lunge.driven ? 0.04 : 0) + 0.04 * f.thrust - 0.05 * f.tame - 0.04 * f.kuzushi
   };
@@ -4570,6 +4571,7 @@ function idleOffsets(f) {
 // ---- weight
 function footLoads(f, w, dt) {
   f.injOff = injuryOff(w);
+  if (f.v32) poiseStep(f, w, dt);                        // bench 32 (core-zk.js)
   if (f.v27) rideStep(f, dt);                          // bench 27 (core-x.js)
   if (f.v24) hipGive(f, dt);
   if (f.v26) heldLeanStep(f, dt);
@@ -4624,6 +4626,7 @@ function footState(f, i, t) {
 // Balance broken toward a direction (world [x, z]); the direction kept is weighted by how much each push gave.
 function addKuzushi(f, amount, dir) {
   if (f.two) { const l = dir ? Math.hypot(dir[0], dir[1]) : 0; if (l > 1e-6) { f.v[0] += dir[0] / l * amount * P.two.blow; f.v[1] += dir[1] / l * amount * P.two.blow; } return; }   // bench 30: in a hold a blow is a push (core-zh.js)
+  if (f.v32 && dir && amount > 0) { const l = Math.hypot(dir[0], dir[1]); if (l > 1e-6) amount *= poisePush(f, dir); }   // bench 32: into it or off his heels
   const k0 = f.kuzushi;
   f.kuzushi = clamp(f.kuzushi + amount, 0, 1);
   if (!dir) return;
@@ -4979,7 +4982,7 @@ function gaitNext(f, w, tg, lead) {
   }
   // Standing: a foot out of its place is put back, one, then after a rest the other.
   const err = off.map((d, i) => Math.hypot(d[0], d[1]) + 0.3 * Math.abs(wrap(tg[i].yaw - f.feet[i].yaw))), i = err[0] > err[1] ? 0 : 1, D = G.tidy;
-  if (err[i] < D.trigger || (f.plantT !== undefined && now - f.plantT < (f.plantFoot === i ? D.rest : D.down) && err[i] < 0.3)) return;   // the other foot gathers at once; the same one rests first
+  if (err[i] < D.trigger + (f.v32 && f.poise && f.poise.lean ? 0.06 : 0) || (f.plantT !== undefined && now - f.plantT < (f.plantFoot === i ? D.rest : D.down) && err[i] < 0.3)) return;   // the other foot gathers at once; the same one rests first
   const slide = slideOK(f, i, err[i]);
   put(i, clamp(D.dur[0] + 0.3 * err[i], D.dur[0], D.dur[1]), slide ? P.foot.slideLift : G.lift.first, 1);
   if (slide && f.feet[i].swing) f.feet[i].swing.slide = true;
@@ -7643,6 +7646,70 @@ function lungeStep(f, x) {
     const q = [other.p[0] - g.to[0], other.p[1] - g.to[1]], back = -(q[0] * g.d[0] + q[1] * g.d[1]), side = [q[0] + g.d[0] * back, q[1] + g.d[1] * back];
     if (Math.abs(back - L.behind) > 0.12) startStep(f, 1 - g.foot, [g.to[0] - g.d[0] * L.behind + side[0] * 0.8, g.to[1] - g.d[1] * L.behind + side[1] * 0.8], f.yaw, 0.04, Math.abs(back - L.behind), false, 0.24); }
 }
+// ---------------------------------------------------------------- bench 32: heel and toe: where his weight is over his feet
+// Nathan (28 December), on "leaning in, pushing off, or being caught on your heels": "do it". Until now a man started, stopped and took a push the same
+// whatever his weight was doing. Only a hold knew better (bench 30).
+// From the 3D poses of the steps in his clips (Footage/poses/run2, 52 steps; Docs/FOOTWORK.md): standing, a man's hips stay within some 8 cm of the middle
+// of his feet; from rest they go 4 cm (forward) to 8 (back), 12 at the most, the way he is going before that foot leaves the floor.
+//
+// One thing is worked out: how far his weight is from the middle of his feet, with where his speed is taking it (`ahead` s of it), against how far his feet
+// reach that way: far along the line from foot to foot, little across it. 0: over them; 1: at the end of them. Nothing is stored up and nothing added by a rule. It counts for three things:
+// - Pushing off: the floor pushes him from the far end of his feet, so the further his weight already is the way he wants to go the harder it can, and the
+//   other way round. Standing over his feet he starts just as he did.
+// - A push: into it he stands, away from it he goes. A man backing up is caught on his heels.
+// - A driving step begun off his heels is shorter of speed. (None is quicker than it was: how far a cut carries is as it was, or less.)
+// And one is asked for: the left stick a little way over is not a slow walk but a lean: his weight goes that way and stays, his feet where they are.
+P.poise = {
+  ahead: 0.12, reachMin: 0.12, ease: 0.05, oneFoot: 0.7,   // s of his speed; m; s it takes to be felt; the share of that reach with a foot off the floor
+  start: [0.7, 1.25], push: [0.6, 1.6], drive: 0.3,      // the least and the most of each; how much of a driving step's speed the heels can cost
+  lean: 0.075, stick: 0.24, v: 0.23, back: 0.14,        // m at the most; the share of the left stick that leans; m/s going, and coming back
+  trunk: 0.05, heel: 0.45, toes: 0.2                    // shown: rad the trunk goes with it, how far the heels come up, rad the toes do
+};
+const v32 = (w) => !!w.rules && w.rules.v >= 32;
+// (Pressed together, guards locked or an edge laid on the other, each is held up by the other: that is not over his own feet, and all is as it was.)
+const poiseOn = (f) => !!(f.v32 && !f.two && !(f.poise && f.poise.held) && !f.down && !f.disabled && !f.stomp && !f.koshi && !(f.kneel > 0.3));
+// Where he would stand over his feet as they are now. (twoHome has one in the air where it is going: he can't stand on it yet.)
+function feetHome(f) {
+  const tg = stanceTargets(f, blendPose(f.stanceS || f.s)); let x = 0, z = 0;
+  for (let i = 0; i < 2; i++) { const p = f.feet[i].swing && f.feet[i].swing.cq ? f.feet[i].swing.from : f.feet[i].p; x += (p[0] - tg[i].p[0]) / 2; z += (p[1] - tg[i].p[1]) / 2; }
+  return [f.p[0] + x, f.p[1] + z];
+}
+// How far his feet reach that way (d a unit direction): the same as in a hold (twoBalance).
+function feetReach(f, d) {
+  const T = P.two, s = [f.feet[1].p[0] - f.feet[0].p[0], f.feet[1].p[1] - f.feet[0].p[1]], sl = Math.hypot(s[0], s[1]) || 1, c = (d[0] * s[0] + d[1] * s[1]) / sl;
+  return Math.max(P.poise.reachMin, 1 / Math.sqrt(c * c / (sl / 2 + T.foot) ** 2 + (1 - c * c) / T.across ** 2)) * (f.feet.some((t) => t.swing && !t.swing.slide) ? P.poise.oneFoot : 1);
+}
+// f.poise.w: his weight, [x, z] in the world, as a share of that reach.
+function poiseStep(f, w, dt) {
+  const K = P.poise, q = f.poise || (f.poise = { w: [0, 0], lean: 0, at: [0, 0] });
+  let x = 0, z = 0; q.held = inClinch(f, w) || w.f.some((g) => g.draw);
+  if (poiseOn(f)) {
+    const h = feetHome(f), e = [f.p[0] - h[0] + f.v[0] * K.ahead, f.p[1] - h[1] + f.v[1] * K.ahead], l = Math.hypot(e[0], e[1]);
+    if (l > 1e-4) { const r = Math.min(1, l / feetReach(f, [e[0] / l, e[1] / l])) / l; x = e[0] * r; z = e[1] * r; }
+  }
+  const r = Math.min(1, dt / K.ease); q.w[0] += (x - q.w[0]) * r; q.w[1] += (z - q.w[1]) * r; if (!poiseOn(f)) q.lean = 0;
+  const fore = -(q.w[0] * Math.sin(f.yaw) + q.w[1] * Math.cos(f.yaw)), still = 1 - smooth(0.2, 0.6, Math.hypot(f.v[0], f.v[1])), kf = Math.min(1, dt * 12);
+  f.toesUp = (f.toesUp || 0) + (K.toes * smooth(0.15, 0.7, -fore) - (f.toesUp || 0)) * kf;
+  f.heelsUp = (f.heelsUp || 0) + (K.heel * smooth(0.1, 0.5, fore) * still - (f.heelsUp || 0)) * kf;
+}
+// How much his weight is that way, -1 (off his heels) to 1.
+const poiseTo = (f, x, z) => { const l = Math.hypot(x, z); return !f.poise || l < 1e-6 || !poiseOn(f) ? 0 : (f.poise.w[0] * x + f.poise.w[1] * z) / l; };
+const poiseStart = (f, x, z) => clamp(1 + poiseTo(f, x, z), P.poise.start[0], P.poise.start[1]);
+const poisePush = (f, dir) => clamp(1 + poiseTo(f, dir[0], dir[1]), P.poise.push[0], P.poise.push[1]);
+const poiseDrive = (f, x, z) => 1 + P.poise.drive * Math.min(0, poiseTo(f, x, z));
+// The left stick a little way over: his weight goes there and stays. Let go, it comes back. What it asks of his speed (world), or null: walk.
+function leanWant(f, m, c, s) {
+  const K = P.poise, q = f.poise, ml = Math.hypot(m[0], m[1]);
+  if (!poiseOn(f) || !q || f.lunge || f.tameHeld || ml >= K.stick) { if (q) q.lean = 0; return null; }
+  if (ml < 0.02 && !q.lean) return null;
+  const h = feetHome(f), at = [f.p[0] - h[0], f.p[1] - h[1]], g = ml < 0.02 ? 0 : K.lean * Math.min(1, ml / (K.stick * 0.8)) / ml, b = [m[0] * g, -m[1] * g], to = [b[0] * c + b[1] * s, -b[0] * s + b[1] * c];
+  const d = [to[0] - at[0], to[1] - at[1]], l = Math.hypot(d[0], d[1]), top = ml < 0.02 ? K.back : K.v;
+  if (ml < 0.02 && l < 0.008) { q.lean = 0; return null; }
+  q.lean = ml < 0.02 ? 0.5 : 1;
+  const v = Math.min(top, l * 7); return l < 1e-5 ? [0, 0] : [d[0] / l * v, d[1] / l * v];
+}
+// How far he leans forward (-1 to 1), for his trunk.
+const leanFore = (f) => { const q = f.poise; if (!f.v32 || !q || !q.lean) return 0; const h = feetHome(f); return clamp(-((f.p[0] - h[0]) * Math.sin(f.yaw) + (f.p[1] - h[1]) * Math.cos(f.yaw)) / P.poise.lean, -1, 1); };
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -9840,7 +9907,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "31";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "32";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -10770,7 +10837,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
