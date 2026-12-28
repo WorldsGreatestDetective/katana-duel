@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 33</title>
+<title>Katana duel, bench 33.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -290,12 +290,12 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 33 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 33.1 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div>
 <div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
 </div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 33 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 33.1 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -689,6 +689,10 @@ const RIM28 = RIM23.map((p) => { const g = GUARDS28[p.name]; if (!g) return p; c
 const hanmiR = (p) => (p.hanmiR === undefined ? p.hanmi : p.hanmiR);
 const GUARD_KEYS = ["hanmi", "twist", "lean", "drop"];
 function nearGuard(n, w) {
+  if (n.base) {   // bench 33.1: a shape only the held guard has (Kasumi side on): up to here on the way out he stays as he was
+    const j = smooth(0.78, 0.97, w), a = nearGuard(n.base, w); if (j <= 0) return a; const b = byFoot(n); if (j >= 1) return b;
+    const m = Object.assign({}, b, { q: slerp(a.q, b.q, j), hands: V.lerp(a.hands, b.hands, j), lead: j > 0.5 ? b.lead : a.lead }); for (const x of GUARD_KEYS) m[x] = lerp(a[x], b[x], j); m.stance = V.lerp(a.stance, b.stance, j); m.hanmiR = lerp(hanmiR(a), hanmiR(b), j); return m;
+  }
   n = byFoot(n);
   const k = smooth(0.45, 0.9, w), o = n.old; if (k <= 0) return o; if (k >= 1) return n;
   const m = Object.assign({}, n, { q: slerp(o.q, n.q, k), hands: V.lerp(V.add(o.hands, V.scale(o.out || [0, 0, 0], smooth(0.3, 0.8, w))), n.hands, k), lead: k > 0.5 ? n.lead : o.lead });
@@ -699,7 +703,7 @@ function nearGuard(n, w) {
 // LEFT: how far his left foot is the front one, 0 to 1 (f.leadK, core-y.js): a guard with a right-footed shape of its own goes from one to the other with it.
 let GUARDS = RIM22, LEFT = 0;
 const byFoot = (p) => { if (!p.right || LEFT >= 1) return p; const m = Object.assign({}, p, { hands: V.lerp(p.right.hands, p.hands, LEFT) }); for (const k of ["twist", "lean"]) m[k] = lerp(p.right[k], p[k], LEFT); return m; };
-const guardsFor = (on, on23, on28, left, kas) => { LEFT = on28 ? left || 0 : 0; GUARDS = on28 && on23 ? (kas ? RIM33 : RIM28) : on23 ? RIM23 : on ? RIM22 : RIM; };
+const guardsFor = (on, on23, on28, left, kas) => { LEFT = on28 ? left || 0 : 0; GUARDS = on28 && on23 ? (kas === 2 ? RIM331 : kas ? RIM33 : RIM28) : on23 ? RIM23 : on ? RIM22 : RIM; };
 // (Bench 31: a fighter's guard is asked for some 25 times a step, mostly at the same place of the stick: the last few answers are kept. The same numbers.)
 const BLENDS = { at: [], n: 0 };
 function blendPose(s) {
@@ -759,7 +763,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 33;
+const RULES_V = 33.1;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -778,7 +782,7 @@ const v262 = (w) => !!w.rules && (w.rules.v >= 27.1 || (w.rules.v >= 26.2 && w.r
 const v28 = (w) => !!w.rules && w.rules.v >= 28;
 // Bench 29: a sword that comes home (core-z.js), and the grappling from poses (Bench/Docs/BENCH_29_DESIGN.md).
 const v29 = (w) => !!w.rules && w.rules.v >= 29;
-const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w), on33 = v33(w), kas = on33 && !!w.rules.kasumiBody; guardsFor(on, on2, on8, 0, kas); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; if (on33) { f.v33 = true; f.kasu = kas; f.alive = !!w.rules.alive; } else if (f.v33) f.v33 = f.kasu = f.alive = false; } };
+const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w), on33 = v33(w), kas = on33 && (v331(w) ? w.rules.kasumiBody !== false && 2 : !!w.rules.kasumiBody); guardsFor(on, on2, on8, 0, kas); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; if (v331(w)) f.v331 = true; else if (f.v331) f.v331 = false; if (on33) { f.v33 = true; f.kasu = kas; f.alive = !!w.rules.alive && !v331(w); } else if (f.v33) f.v33 = f.kasu = f.alive = false; } };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -1081,7 +1085,7 @@ function basePose(f, s) {
   if (c) {
     // A loose cut that is not stopped runs on past its end along the same arc.
     const u = clamp(cutU(c, s), 0, c.kind === "receive" ? 1 : P.cutDyn.overrun), uh = Math.min(u, 1 + 0.4 * (u - 1));
-    if (c.kind === "receive") { const roll = (c.r0 || 0) * (1 - u); return Object.assign({}, bp, { q: Q.mul(slerp(c.q0, c.q1, u), Q.axis([0, 1, 0], roll)), roll, hands: V.lerp(c.h0, c.h1, uh), u }); }
+    if (c.kind === "receive") { const roll = (c.r0 || 0) * (1 - u); return Object.assign({}, bp, { q: Q.mul(c.via ? recvRound(c, u) : slerp(c.q0, c.q1, u), Q.axis([0, 1, 0], roll)), roll, hands: V.lerp(c.h0, c.h1, uh), u }); }
     // The arms reach out through the middle of every cut: a cut lands at full extension.
     const cp = c.path || cutPath(c), sw = Math.sin(Math.PI * clamp(u, 0, 1)), bulge = cp.bulge * sw;
     const lw = cp.low * sw;                         // a low line: hands forward and down toward their legs
@@ -2032,12 +2036,7 @@ function footwork(f, o, inp, w, dt) {
     f.v[0] += dv[0]; f.v[1] += dv[1]; }
   }
   if (!twoOn(w)) { f.p[0] += f.v[0] * dt; f.p[1] += f.v[1] * dt; }
-  const r = Math.hypot(f.p[0], f.p[1]);
-  if (r > P.ringRadius) {
-    const n = [f.p[0] / r, f.p[1] / r], out = f.v[0] * n[0] + f.v[1] * n[1];
-    f.p[0] = n[0] * P.ringRadius; f.p[1] = n[1] * P.ringRadius;
-    if (out > 0) { f.v[0] -= out * n[0]; f.v[1] -= out * n[1]; }
-  }
+  groundStop(w, f);                                    // bench 33.1 (core-zm.js): no ring any more
   if (f.down && (f.down.spin || f.down.over)) { f.yawRate = 0; return; }   // bench 16: felled with a twist, the body lies the way it turned (hurtStep), until up
   // Bench 17.1: the finishing thrust's line is fixed as it starts, and so is the body over it: it doesn't turn after one
   // who rolls (the turn carried the line round onto them: a roll never took them out from under it). No homing.
@@ -2137,10 +2136,11 @@ function detentTarget(f, s, stickSpeed) {
 // L1: a receiving stroke from wherever the sword is now to the receiving pose the stick picks.
 function startReceive(f, w, stick) {
   const m = Math.hypot(stick[0], stick[1]);
-  const kind = m < 0.35 || (stick[1] > Math.abs(stick[0]) * 0.8) ? "suriage" : stick[1] < -Math.abs(stick[0]) ? (stick[0] < (f.v23 ? 0.15 : -0.15) ? "lowLeft" : "low") : stick[0] < 0 ? "left" : "right";
+  const kind = m >= 0.35 && recvCorner(f, stick) || (m < 0.35 || (stick[1] > Math.abs(stick[0]) * 0.8) ? "suriage" : stick[1] < -Math.abs(stick[0]) ? (stick[0] < (f.v23 ? 0.15 : -0.15) ? "lowLeft" : "low") : stick[0] < 0 ? "left" : "right");
   // (Bench 23: straight down takes the left one: a cut from their right, waki, comes to that side.)
   const R = receiveOf(f, kind), cur = basePose(f, f.s);
   f.cut = { kind: "receive", type: kind, t: 0, s0: f.s.slice(), s1: R.s.slice(), q0: heldQ(cur), r0: cur.roll || 0, h0: cur.hands, q1: R.q, h1: R.hands };
+  if (kind === "left" && f.v331) recvVia(f.cut);       // bench 33.1 (core-zm.js)
   // Bench 22.1: the flick that chose the receive isn't a cut out of it. The stick's speed is read over the last 80 ms and a flick may
   // cut out of a receive from 60 ms on, so a stick flicked over as L1 went down was read twice: the roof went up and, 60 ms later,
   // swung off to the side as a cut nobody asked for, leaving the head open. The stick's past ends where the receive begins.
@@ -2525,7 +2525,7 @@ function rightHand(f, dt) {
 // The body follows the sword: hips and chest turn into a cut; a committed cut sinks the hips, leans in and
 // moves the weight forward over the lead foot. A hit knocks the body; a decisive one drops it.
 function bodyStep(f, dt) {
-  if (f.v28) { f.leadK = clamp((f.leadK === undefined ? (f.leadFlip ? 1 : 0) : f.leadK) + (f.leadFlip ? 1 : -1) * dt / P.guardFeet.turn, 0, 1); guardsFor(true, true, true, f.leadK, f.kasu); }   // bench 28
+  if (f.v28) { f.leadK = clamp((f.leadK === undefined ? (f.leadFlip ? 1 : 0) : f.leadK) + (f.leadFlip ? 1 : -1) * dt / P.guardFeet.turn, 0, 1); guardsFor(true, true, true, f.leadK, f.kasu && !(f.v331 && (f.two || f.grab || f.heldBy))); }   // bench 28 (33.1: in a hold, his ordinary body in kasumi too)
   const c9 = f.cut && f.cut.kind === "cut" && f.cut.h !== undefined ? f.cut : null;
   // The hips and shoulders lead: they head for where the stroke is going before the arms get there.
   const bp = c9 ? blendPose(V.lerp([f.s[0], f.s[1], 0], [c9.s1[0], c9.s1[1], 0], lerp(P.stroke.bodyLead[0], P.stroke.bodyLead[1], c9.h)).slice(0, 2)) : blendPose(f.s), bd = f.bd, sp = Math.hypot(f.vs[0], f.vs[1]);
@@ -7450,7 +7450,7 @@ function twoStep(w, inp, dt) {
     two.u = at; two.ground = [A[0] * m, A[1] * m];
     for (const k of [0, 1]) f.v[k] += (A[k] + F[i][k] / m) * dt;
     f.p = [f.p[0] + f.v[0] * dt, f.p[1] + f.v[1] * dt];
-    const R = Math.hypot(f.p[0], f.p[1]); if (R > P.ringRadius) { f.p = [f.p[0] * P.ringRadius / R, f.p[1] * P.ringRadius / R]; f.v = [0, 0]; }
+    groundStop(w, f, true);
     // Over a hip: the hips stop his below, the arm draws him above, and that turns him over them as far as the same pull would have moved him off his feet.
     // Leaning back from it (his stick away) he takes most of it.
     { const o = w.f[1 - i], on = two.onHip = !!o.koshi, n = towardOther(w, i), back = clamp(-(want[0] * n[0] + want[1] * n[1]) / (T.legs * P.moveSpeed.back), 0, 1), rt = Math.min(1, dt / T.over);
@@ -7769,6 +7769,63 @@ function aliveOffsets(f, k) {
   const A = P.alive, t = f.idlePh || 0, b = Math.sin((TAU * t) / A.breath + 0.4 * Math.sin((TAU * t) / 11.3)), s = 0.72 * Math.sin((TAU * t) / A.sway + 0.7) + 0.28 * Math.sin((TAU * t) / 2.9 + 1.9), z = 0.7 * Math.sin((TAU * t) / 8.7) + 0.3 * Math.sin((TAU * t) / 3.7 + 0.6);
   const I = P.idle; return { y: A.y * b * k, lean: A.lean * b * k, x: A.x * s * k, z: A.z * z * k, hands: [(I.kensen * Math.sin(t * 1.9) + A.hands * A.x * s) * k, (I.kensen * 0.7 * Math.sin(t * 1.3 + 1) + A.hands * A.y * b) * k, 0] };
 }
+// ---------------------------------------------------------------- bench 33.1: open ground, and L1 where the stick is
+// Nathan (28 December, bench 33): "in the open arenas there should be no intangible boundaries". A ring of 6.5 m that nobody could see held
+// everyone in since the first bench. It is gone: the ground goes on. What stops you is what you see: the field's stone towers (nearest 21 m off).
+// Theirs are the drawn towers' own outlines below a man's height (badlands.js; Tests/land-outline.js makes this table and checks it): the middle's x and z,
+// m, then 28 radii, cm, round from +x toward +z. A sword isn't stopped by them. rules.land says which ground: the page's stage.
+const v331 = (w) => !!w.rules && w.rules.v >= 33.1;
+P.land = { body: 0.35, field: [
+  [-24.057, -12.258, 486, 568, 588, 622, 667, 617, 547, 458, 465, 504, 558, 549, 532, 494, 550, 580, 598, 548, 524, 517, 546, 654, 614, 563, 496, 541, 578, 570],
+  [-37.343, 14.335, 476, 541, 591, 608, 636, 578, 521, 460, 484, 513, 515, 539, 504, 551, 586, 567, 528, 487, 510, 479, 493, 556, 521, 519, 522, 477, 507, 502],
+  [-71.901, 3.768, 814, 812, 773, 773, 736, 742, 707, 645, 716, 813, 808, 795, 773, 791, 892, 773, 773, 849, 787, 661, 655, 700, 711, 825, 894, 792, 813, 884],
+  [-57.286, -9.073, 413, 331, 329, 349, 354, 396, 404, 433, 378, 371, 410, 422, 430, 411, 402, 396, 395, 381, 372, 419, 429, 397, 389, 382, 353, 353, 369, 384],
+  [-22.981, 19.284, 584, 656, 661, 619, 595, 611, 606, 499, 568, 590, 581, 607, 622, 622, 678, 638, 649, 644, 625, 639, 621, 615, 608, 613, 679, 694, 637, 634],
+  [-25.436, 40.706, 562, 622, 614, 581, 626, 640, 670, 633, 556, 550, 532, 553, 571, 584, 609, 664, 623, 562, 594, 589, 661, 603, 673, 701, 733, 677, 649, 591],
+  [1.187, 33.979, 551, 550, 555, 496, 520, 495, 495, 532, 515, 464, 435, 440, 539, 509, 479, 518, 500, 446, 456, 536, 520, 509, 562, 575, 539, 503, 521, 519],
+  [28.168, 52.977, 958, 917, 924, 994, 1019, 993, 1010, 978, 993, 943, 959, 918, 971, 917, 862, 890, 865, 821, 829, 783, 786, 752, 905, 930, 959, 974, 914, 886],
+  [25.7, 17.335, 472, 491, 479, 486, 445, 470, 475, 496, 495, 450, 417, 406, 442, 413, 415, 467, 527, 577, 542, 459, 445, 516, 468, 525, 515, 523, 500, 466],
+  [44.562, 6.263, 625, 650, 590, 580, 561, 605, 642, 578, 622, 683, 653, 664, 677, 663, 599, 616, 686, 753, 703, 623, 583, 568, 508, 506, 591, 605, 662, 678],
+  [27.251, -9.919, 571, 539, 565, 629, 668, 591, 588, 654, 599, 581, 576, 586, 569, 562, 603, 597, 632, 614, 605, 569, 509, 536, 519, 525, 498, 518, 565, 580],
+  [34.733, -35.967, 765, 698, 667, 694, 655, 686, 712, 778, 662, 647, 623, 627, 697, 731, 760, 789, 777, 782, 763, 680, 622, 651, 736, 800, 766, 740, 743, 777],
+  [7.983, -32.02, 507, 511, 544, 497, 475, 453, 456, 502, 482, 496, 463, 497, 536, 559, 557, 496, 485, 561, 560, 480, 507, 549, 455, 494, 527, 519, 528, 531],
+  [-12.891, -60.645, 794, 766, 855, 884, 906, 885, 876, 835, 780, 759, 759, 710, 767, 845, 911, 772, 808, 855, 808, 869, 934, 887, 896, 836, 867, 866, 803, 813],
+  [-23.517, -33.585, 618, 528, 514, 491, 486, 540, 539, 577, 568, 537, 586, 567, 578, 652, 674, 643, 637, 652, 674, 681, 655, 636, 695, 685, 569, 600, 584, 577]] };
+function towerAt(x, z, more) {   // the tower whose stone (and `more` round it) this point is in: the way out and how far
+  for (const t of P.land.field) { const dx = x - t[0], dz = z - t[1], l = Math.hypot(dx, dz); if (l > 14 + more) continue;
+    const a = ((Math.atan2(dz, dx) / TAU + 1) % 1) * 28, i = Math.floor(a), g = a - i, R = (t[2 + (i % 28)] * (1 - g) + t[2 + ((i + 1) % 28)] * g) / 100 + more;
+    if (l < R) return { n: l > 1e-6 ? [dx / l, dz / l] : [1, 0], by: R - l }; }
+  return null;
+}
+// Kasumi side on (core-zl.js), now on: only as the guard is reached. Part way out, where an edge is laid on a neck and drawn, he is as he was: side on
+// all the way he held it too far back, and it was laid there half as often.
+const RIM331 = RIM33.map((p, i) => (p === RIM28[i] ? p : Object.assign({}, p, { base: RIM28[i] })));
+// Where the ground stops him: the ring in old recordings, a tower now. He slides along it.
+function groundStop(w, f, held) {
+  if (!v331(w)) { const r = Math.hypot(f.p[0], f.p[1]); if (r <= P.ringRadius) return;
+    if (held) { f.p = [f.p[0] * P.ringRadius / r, f.p[1] * P.ringRadius / r]; f.v = [0, 0]; return; }
+    const n = [f.p[0] / r, f.p[1] / r], out = f.v[0] * n[0] + f.v[1] * n[1];
+    f.p[0] = n[0] * P.ringRadius; f.p[1] = n[1] * P.ringRadius; if (out > 0) { f.v[0] -= out * n[0]; f.v[1] -= out * n[1]; } return; }
+  if (w.rules.land !== "field") return;
+  const t = towerAt(f.p[0], f.p[1], P.land.body); if (!t) return;
+  f.p = [f.p[0] + t.n[0] * t.by, f.p[1] + t.n[1] * t.by]; const into = f.v[0] * t.n[0] + f.v[1] * t.n[1]; if (into < 0) f.v = [f.v[0] - into * t.n[0], f.v[1] - into * t.n[1]];
+}
+// L1 in waki (Nathan's clip wakiBlockErr, 28 December). Straight down and to a side were told apart at 45 degrees, and waki sits on that line: it took the
+// stick for "right" and threw the hands across over the head to his left, away from the sword. From waki it is now the other roof: the hands go up on
+// his right, where the sword is, the blade across in front of him. Of 40 tries (five distances, four timings, R2 or not) a kesa cuts him in 6, a men in
+// 2 (the old one: 20 and 4; the low receive: 32 and 20, 12 of each to the death), and a search of other shapes found none clearly better. The lower left
+// corner had that roof already, or the low receive a hair further down: always the roof now. Stick straight down is still the low one.
+P.recvCorner = [Math.tan(22.5 * DEG), Math.tan(60 * DEG)];
+const recvCorner = (f, s) => { if (!f.v331 || s[1] >= 0) return null; const k = -s[1] / Math.max(1e-6, Math.abs(s[0])); return k > P.recvCorner[0] && k < P.recvCorner[1] ? "left" : null; };
+// The way there from waki: the short way round took the blade through his own body. It goes out to his right and up, and over in front.
+P.recvRound = { b: [0.75, 0.62, 0.22], at: 0.45, back: 0.3 };
+const recvTurn = (a, b) => { const x = V.cross(a, b), l = V.len(x); return l < 1e-6 ? Q.id() : Q.axis(V.scale(x, 1 / l), Math.atan2(l, V.dot(a, b))); };
+function recvVia(c) {
+  const b0 = Q.rot(c.q0, [0, 1, 0]); if (b0[2] < P.recvRound.back) return;   // the blade isn't behind him: the short way is clear
+  const b = V.norm(P.recvRound.b), m = Q.mul(recvTurn(b0, b), c.q0), n = Q.mul(recvTurn(Q.rot(c.q1, [0, 1, 0]), b), c.q1);   // brought there from each end without rolling it: half way between the two
+  c.via = slerp(m, n, 0.5);
+}
+const recvRound = (c, u) => { const a = P.recvRound.at; return u < a ? slerp(c.q0, c.via, u / a) : slerp(c.via, c.q1, (u - a) / (1 - a)); };
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -8311,7 +8368,7 @@ function aiClose(w, i, out, ai, d, t, L) {
 
 MASTER.Q = MASTER_Q;
 // === SIM CORE END ===
-// ==== bench 22.1: the stages. Presentation only: the fight knows nothing of them (the ground is flat and firm in both).
+// ==== bench 22.1: the stages. The ground is flat and firm in both, and goes on without end (bench 33.1); all the fight knows of them is where the field's towers stand (core-zm.js).
 // "field" is open rock among stone towers since bench 26.2 (badlands.js); before, the benches' trampled circle. "econfina" (Nathan, 23 December, his Econfina field notes) is the salt marsh east or
 // south-east of the Econfina River's mouth: ankle-deep water between two blunt beds of black needlerush, open to the west, the
 // marsh and its creeks to the east, in the fog of his photographs. North is -z, west is -x: the side camera looks west.
@@ -8348,6 +8405,8 @@ const marshIn = (() => {
     if (x > 20) { let m = x - 26 - 4 * (noise(z * 0.12, 3) - 0.5) * 2 + n; for (const c of CREEKS) m = Math.min(m, seg(x, z, c) - 0.9 - n * 0.2); d = Math.max(d, m); }
     // The far strips that almost go in the haze (photographs 03 and 04), out to the west.
     d = Math.max(d, blob(x, z, -62, -30, 5, 22) + n * 0.4, blob(x, z, -74, 34, 5, 26) + n * 0.4);
+    // Bench 33.1: he can walk out to its ends now: the marsh stops in blunt, uneven edges and open water goes on past them (it was cut off straight, deep in the fog).
+    d = Math.min(d, 69 - Math.abs(x) + n * 1.6, 56 - Math.abs(z) + n * 1.6);
     // The clearing itself stays open: the loose stems keep away from the fighters.
     return Math.min(d, Math.hypot(x * 0.55, z) - 7.2);
   };
@@ -8375,9 +8434,9 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
   // Rushes: one tuft of thin stems, drawn many times. aI: x, z, turn, height; aS: shade, width.
   const reed = compile(`#version 300 es
   layout(location=0) in vec3 aPos; layout(location=3) in vec4 aI; layout(location=4) in vec2 aS;
-  uniform mat4 uVP; uniform float uTime; out vec3 vW; out float vH; out float vS;
+  uniform mat4 uVP; uniform float uTime, uWide; out vec3 vW; out float vH; out float vS;
   void main(){ float c = cos(aI.z), s = sin(aI.z), y = aPos.y * aI.w;
-    vec2 q = vec2(c*aPos.x - s*aPos.z, s*aPos.x + c*aPos.z) * aS.y;
+    vec2 q = vec2(c*aPos.x - s*aPos.z, s*aPos.x + c*aPos.z) * aS.y * uWide;
     float w = sin(uTime*0.9 + aI.x*0.45 + aI.y*0.3) * 0.6 + sin(uTime*2.1 + aI.x*1.7) * 0.25;
     q.x += w * 0.05 * y * y; vW = vec3(aI.x + q.x, ${H.toFixed(3)} - 0.06 + y, aI.y + q.y); vH = aPos.y; vS = aS.x; gl_Position = uVP * vec4(vW, 1.0); }`, `#version 300 es
   precision highp float; in vec3 vW; in float vH; in float vS; uniform vec3 uCam, uFogS; uniform float uFogD, uClip; out vec4 o;
@@ -8387,7 +8446,7 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     float dist = length(uCam - vW), f = 1.0 - exp(-pow(dist*uFogD, 1.6)); f = max(f, smoothstep(0.5, 1.0, vH) * 0.16 * smoothstep(8.0, 40.0, dist));   // the tips soften first
     o = vec4(mix(c, uFogS, clamp(f, 0.0, 1.0)), 1.0); }`);
   const water = compile(`#version 300 es
-  layout(location=0) in vec3 aPos; uniform mat4 uVP; out vec3 vW; void main(){ vW = vec3(aPos.x, ${H.toFixed(3)}, aPos.z); gl_Position = uVP * vec4(vW, 1.0); }`, `#version 300 es
+  layout(location=0) in vec3 aPos; uniform mat4 uVP; uniform vec3 uCam; out vec3 vW; void main(){ vW = vec3(aPos.x + uCam.x, ${H.toFixed(3)}, aPos.z + uCam.z); gl_Position = uVP * vec4(vW, 1.0); }`, `#version 300 es
   precision highp float; in vec3 vW; uniform vec3 uCam; uniform float uFogD, uMirror; uniform vec2 uRes; uniform sampler2D uRefl; uniform vec4 uRip[28], uRipAt; uniform int uNRip; out vec4 o; ${MARSH_GLSL}
   void main(){
     vec2 p = vW.xz; vec3 E = uCam - vW; float dist = length(E); E /= dist;
@@ -8412,31 +8471,26 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     c += vec3(0.75,0.8,0.86) * pow(max(dot(normalize(R), normalize(vec3(-0.93,0.30,0.12))), 0.0), 60.0) * 0.45;   // silver lines from the bright west
     float f = 1.0 - exp(-pow(dist*uFogD, 1.6)); f = clamp(f + 0.10*smoothstep(4.0, 26.0, dist), 0.0, 1.0);
     float al = mix(a, 1.0, f); o = vec4(c*(1.0 - f) + uFogS*f, al); }`);
-  const U = { sky: uniforms(sky, [...common, "uInvVP"]), reed: uniforms(reed, [...common, "uClip"]), water: uniforms(water, [...common, "uMirror", "uRes", "uRefl", "uRip", "uRipAt", "uNRip"]) };
+  const U = { sky: uniforms(sky, [...common, "uInvVP"]), reed: uniforms(reed, [...common, "uClip", "uWide"]), water: uniforms(water, [...common, "uMirror", "uRes", "uRefl", "uRip", "uRipAt", "uNRip"]) };
   const buf = (data, loc, size, div) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); if (div) gl.vertexAttribDivisor(loc, div); return b; };
   let sd = 77; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
   // The tuft: 16 stems leaning out from a foot about 40 cm across, each one long thin triangle.
   const stems = []; for (let k = 0; k < 16; k++) { const a = rnd() * TAU, r = 0.24 * Math.sqrt(rnd()), x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.55 + 0.45 * rnd(), b = rnd() * TAU, w = 0.017, ln = 0.10 + 0.16 * rnd(), la = a + (rnd() - 0.5) * 2;
     stems.push(x - Math.cos(b) * w, 0, z - Math.sin(b) * w, x + Math.cos(b) * w, 0, z + Math.sin(b) * w, x + Math.cos(la) * ln, h, z + Math.sin(la) * ln); }
-  // Where they stand: thick near the clearing and along the beds' edges, thinner and wider far off.
-  // Bench 29, dense (Stage detail: Full): as thick far off as near, none left out.
-  const plant = (dense) => { const at = []; for (let x = -80; x < 74; x += 0.38) for (let z = -62; z < 62; z += 0.38) {
-    const r = Math.hypot(x, z); if (!dense) { if (r > 34 && rnd() > 0.2) continue; else if (r > 22 && rnd() > 0.5) continue; }
-    const px = x + (rnd() - 0.5) * 0.42, pz = z + (rnd() - 0.5) * 0.42, d = marshIn(px, pz);
-    if (d < 0 ? d < -0.7 || rnd() > 0.05 : d > 2.2 && rnd() > 0.62 && !dense) continue;   // a few loose stems in the water off the edge
-    const wide = dense ? 1 : r > 34 ? 2.1 : r > 22 ? 1.45 : 1;
-    at.push([r, px, pz, rnd() * TAU, (d < 0 ? 0.45 : 0.62 + 0.3 * smooth(0, 1.6, d)) * (0.8 + 0.42 * rnd()) * (r > 34 ? 1.1 : 1), clamp(0.5 + 0.9 * (Math.sin(px * 0.31) * Math.cos(pz * 0.37) * 0.6 + rnd() - 0.5), 0, 1), wide]); }
-  at.sort((a, b) => a[0] - b[0]);
-  // Bench 26.1: in squares of 16 m, nearest first in each, so only the squares in view are drawn (all of them were, behind the camera too).
-  const cells = new Map();
-  for (const q of at) { const k = Math.floor(q[1] / CELL) + "," + Math.floor(q[2] / CELL); if (!cells.has(k)) cells.set(k, { x: Math.floor(q[1] / CELL) * CELL, z: Math.floor(q[2] / CELL) * CELL, q: [] }); cells.get(k).q.push(q); }
-  const squares = [...cells.values()]; let from = 0; for (const c of squares) { c.from = from; from += c.q.length; c.r = c.q.map((q) => q[0]); }
+  // Where they stand. Bench 33.1: he can walk anywhere, so they are planted as thick everywhere, and how many of a square are drawn (thinner and wider
+  // far off) goes by how far it is from the camera, not from the middle. Each square's are in a shuffled order, the ones only Stage detail: Full draws last.
+  const CELL = 10, cells = new Map(); let total = 0;
+  for (let x = -80; x < 80; x += 0.38) for (let z = -66; z < 66; z += 0.38) {
+    const px = x + (rnd() - 0.5) * 0.42, pz = z + (rnd() - 0.5) * 0.42, d = marshIn(px, pz); if (d < 0 && (d < -0.7 || rnd() > 0.05)) continue;   // a few loose stems in the water off the edge
+    const deep = d > 2.2 && rnd() > 0.62, i = Math.floor(px / CELL), j = Math.floor(pz / CELL), k = i + "," + j; if (!cells.has(k)) cells.set(k, { x: i * CELL, z: j * CELL, q: [] });
+    cells.get(k).q.push([(deep ? 1 : 0) + rnd(), px, pz, rnd() * TAU, (d < 0 ? 0.45 : 0.62 + 0.3 * smooth(0, 1.6, d)) * (0.8 + 0.42 * rnd()), clamp(0.5 + 0.9 * (Math.sin(px * 0.31) * Math.cos(pz * 0.37) * 0.6 + rnd() - 0.5), 0, 1), 1]); }
+  // Bench 26.1: in squares, so only the ones in view are drawn.
+  const squares = [...cells.values()]; for (const c of squares) { c.q.sort((a, b) => a[0] - b[0]); c.from = total; c.all = c.q.length; c.n = c.q.filter((q) => q[0] < 1).length; total += c.all; }
   const order = squares.flatMap((c) => c.q); for (const c of squares) delete c.q;
-  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const reedVao = gl.createVertexArray(); gl.bindVertexArray(reedVao);
   buf(new Float32Array(stems), 0, 3); const instA = buf(new Float32Array(order.flatMap((q) => [q[1], q[2], q[3], q[4]])), 3, 4, 1), instB = buf(new Float32Array(order.flatMap((q) => [q[5], q[6]])), 4, 2, 1);
-  gl.bindVertexArray(null); return { at, squares, vao, instA, instB }; };
-  const CELL = 16, usual = plant(false); let thick = null; const at = usual.at;
-  const upTo = (r, x) => { let a = 0, b = r.length; while (a < b) { const m = (a + b) >> 1; if (r[m] <= x) a = m + 1; else b = m; } return a; };
+  gl.bindVertexArray(null);
+  const shareAt = (r) => 1 - 0.5 * smooth(17, 25, r) - 0.3 * smooth(29, 37, r);
   // Is any of a square (with the stems' lean and height) on the side of each edge of the view that is seen?
   const inView = (vp, c) => { const x0 = c.x - 0.6, x1 = c.x + CELL + 0.6, z0 = c.z - 0.6, z1 = c.z + CELL + 0.6;
     for (let e = 0; e < 5; e++) { const row = e < 4 ? e >> 1 : 2, sg = e === 4 ? 1 : e & 1 ? -1 : 1; const a = vp[3] + sg * vp[row], b = vp[7] + sg * vp[4 + row], k = vp[11] + sg * vp[8 + row], d = vp[15] + sg * vp[12 + row];
@@ -8444,8 +8498,8 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
   const waterVao = gl.createVertexArray(); gl.bindVertexArray(waterVao); buf(new Float32Array([-260, 0, -260, 260, 0, -260, 260, 0, 260, -260, 0, -260, 260, 0, 260, -260, 0, 260]), 0, 3);
   gl.bindVertexArray(null);
   // The dark mass under the stems, so a bed is a body and not a screen: a low mound following its shape.
-  const mp = [], mi = [], id = new Map(), S = 0.85, put = (i, j) => { const k = i * 1000 + j; if (!id.has(k)) { const x = -80 + i * S, z = -62 + j * S, d = marshIn(x, z); id.set(k, mp.length / 3); mp.push(x, -0.05 + 0.74 * smooth(-0.3, 1.5, d) + 0.07 * Math.sin(x * 2.1) * Math.sin(z * 1.7) * smooth(0.5, 2, d), z); } return id.get(k); };
-  for (let i = 0; i < 182; i++) for (let j = 0; j < 146; j++) { const x = -80 + (i + 0.5) * S, z = -62 + (j + 0.5) * S; if (marshIn(x, z) < -0.5) continue; const a = put(i, j), b = put(i + 1, j), c = put(i + 1, j + 1), d = put(i, j + 1); mi.push(a, c, b, a, d, c); }
+  const mp = [], mi = [], id = new Map(), S = 0.85, put = (i, j) => { const k = i * 1000 + j; if (!id.has(k)) { const x = -80 + i * S, z = -66 + j * S, d = marshIn(x, z); id.set(k, mp.length / 3); mp.push(x, -0.05 + 0.74 * smooth(-0.3, 1.5, d) + 0.07 * Math.sin(x * 2.1) * Math.sin(z * 1.7) * smooth(0.5, 2, d), z); } return id.get(k); };
+  for (let i = 0; i < 188; i++) for (let j = 0; j < 156; j++) { const x = -80 + (i + 0.5) * S, z = -66 + (j + 0.5) * S; if (marshIn(x, z) < -0.5) continue; const a = put(i, j), b = put(i + 1, j), c = put(i + 1, j + 1), d = put(i, j + 1); mi.push(a, c, b, a, d, c); }
   const set = (u, vp, cam, time) => { gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uTime, time); gl.uniform3fv(u.uCam, cam); gl.uniform1f(u.uFogD, MARSH.fogD); gl.uniform3fv(u.uFogS, MARSH.fog); gl.uniform3fv(u.uZen, MARSH.zen); gl.uniform3fv(u.uHor, MARSH.hor); gl.uniform3fv(u.uGlow, MARSH.glow); };
   // The mirror: the fighters and the near rushes as the water sees them, at half size.
   const ripA = new Float32Array(112);
@@ -8462,14 +8516,14 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, mir.fb); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   }
   return {
-    mound: { pos: mp, idx: mi }, count: at.length, mirror,
+    mound: { pos: mp, idx: mi }, count: total, mirror,
     sky(vp, inv, cam, time) { gl.useProgram(sky); set(U.sky, vp, cam, time); gl.uniformMatrix4fv(U.sky.uInvVP, false, inv); gl.drawArrays(gl.TRIANGLES, 0, 3); },
-    reeds(vp, cam, time, share, clip) { const F = STAGE.full, set2 = F ? thick || (thick = plant(true)) : usual, { squares, instA, instB } = set2; gl.useProgram(reed); set(U.reed, vp, cam, time); gl.uniform1f(U.reed.uClip, clip === undefined ? -9 : clip); gl.bindVertexArray(set2.vao);
-      const far = share < 1 && !F ? at[Math.floor((at.length - 1) * share)][0] : 1e9;
-      for (const c of squares) { const n = far > 1e8 ? c.r.length : upTo(c.r, far); if (!n || !inView(vp, c)) continue;
-        gl.bindBuffer(gl.ARRAY_BUFFER, instA); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, c.from * 16); gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, c.from * 8);
-        const off = Math.hypot(c.x + CELL / 2 - cam[0], c.z + CELL / 2 - cam[2]);   // far off in the fog, ten stems of a tuft's sixteen
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, off > 42 && !F ? 30 : stems.length / 3, n); }
+    reeds(vp, cam, time, share, clip) { const F = STAGE.full; gl.useProgram(reed); set(U.reed, vp, cam, time); gl.uniform1f(U.reed.uClip, clip === undefined ? -9 : clip); gl.bindVertexArray(reedVao);
+      const far = share < 0.5 && !F ? 22 : share < 1 && !F ? 31 : 1e9;   // the machine can't keep up: only the near ones
+      for (const c of squares) { const r = Math.hypot(Math.max(0, Math.abs(c.x + CELL / 2 - cam[0]) - CELL / 2), Math.max(0, Math.abs(c.z + CELL / 2 - cam[2]) - CELL / 2)); if (r > far || !inView(vp, c)) continue;
+        const k = F ? 1 : shareAt(r), n = F ? c.all : Math.round(c.n * k * (far < 1e8 ? 1 - smooth(far - 6, far, r) : 1)); if (!n) continue;
+        gl.uniform1f(U.reed.uWide, F ? 1 : 1 + 1.375 * (1 - k)); gl.bindBuffer(gl.ARRAY_BUFFER, instA); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, c.from * 16); gl.bindBuffer(gl.ARRAY_BUFFER, instB); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, c.from * 8);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, r > 38 && !F ? 30 : stems.length / 3, n); }   // far off in the fog, ten stems of a tuft's sixteen
       gl.bindVertexArray(null); },
     water(vp, cam, time, W, H2, mirrored) {
       gl.useProgram(water); const u = U.water; set(u, vp, cam, time); gl.uniform2f(u.uRes, W, H2); gl.uniform1f(u.uMirror, mirrored ? 1 : 0);
@@ -8485,7 +8539,8 @@ function makeMarsh(gl, compile, uniforms, computeNormals) {
 // ==== bench 26.2: the field, redrawn as open rock among stone towers (Nathan, 25 December, with three stills for reference).
 // Presentation only, and the first small try of the terrain plan (Docs/TERRAIN.md): the rules' ground is still flat and firm; what is
 // drawn on it has a few centimetres of relief, the planted feet are set on that, and blood and prints lie on it.
-//   ROCK.h(x, z)   the drawn ground's height, m (never over 3.5 cm either way, and 0 past 16 m from the middle)
+//   ROCK.h(x, z)   the drawn ground's height, m (never over 3.5 cm either way). Bench 33.1: it goes on without end: the 30 m by 30 round the
+//                  middle over and over, its last 4 m easing into its other side
 //   ROCK.foot(l)   a leg as drawn: its foot on the drawn ground, tilted with it; easing off as the foot lifts
 const ROCK = (() => {
   const N = 101, HALF = 15, S = (2 * HALF) / (N - 1), MAX = 0.035;       // a height every 30 cm over 30 m by 30
@@ -8498,13 +8553,16 @@ const ROCK = (() => {
       if (d < a) { b = a; a = d; A = (hash(i + p + 13, j + q + 7) - 0.5) * 2 + ((x - cx) * (hash(i + p, j + q + 31) - 0.5) + (z - cz) * (hash(i + p + 5, j + q + 17) - 0.5)) * 1.6; } else if (d < b) b = d; }
     return A * smooth(0, 0.22, b - a) - 0.5 * (1 - smooth(0, 0.12, b - a)); };
   let data = null;
+  const raw = (x, z) => clamp(0.014 * slab(x * 0.62 + 3, z * 0.62) + 0.030 * (noise(x * 0.9, z * 0.9 + 4) - 0.5) + 0.022 * (noise(x * 2.1 + 8, z * 2.1) - 0.5), -MAX, MAX);
+  const ease = (x) => smooth(HALF - 4, HALF, x);         // (render.js FS_ROCK eases the painted rock the same way)
   const field = () => { if (data) return data; data = new Float32Array(N * N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -HALF + i * S, z = -HALF + j * S, e = 1 - smooth(11.5, 14.6, Math.max(Math.abs(x), Math.abs(z)));
-      data[j * N + i] = clamp(0.014 * slab(x * 0.62 + 3, z * 0.62) + 0.030 * (noise(x * 0.9, z * 0.9 + 4) - 0.5) + 0.022 * (noise(x * 2.1 + 8, z * 2.1) - 0.5), -MAX, MAX) * e; }
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -HALF + i * S, z = -HALF + j * S, a = ease(x), b = ease(z);
+      data[j * N + i] = lerp(lerp(raw(x, z), a > 0 ? raw(x - 2 * HALF, z) : 0, a), b > 0 ? lerp(raw(x, z - 2 * HALF), a > 0 ? raw(x - 2 * HALF, z - 2 * HALF) : 0, a) : 0, b); }
+    for (let k = 0; k < N; k++) data[k * N + N - 1] = data[k * N]; for (let k = 0; k < N; k++) data[(N - 1) * N + k] = data[k];
     return data; };
   function h(x, z) {
-    const u = (x + HALF) / S, v = (z + HALF) / S; if (!(u >= 0 && v >= 0 && u < N - 1 && v < N - 1)) return 0;
-    const d = field(), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, k = j * N + i;
+    const L = N - 1; let u = (x + HALF) / S, v = (z + HALF) / S; u -= Math.floor(u / L) * L; v -= Math.floor(v / L) * L; if (!(u >= 0 && v >= 0)) return 0;
+    const d = field(), i = Math.min(L - 1, Math.floor(u)), j = Math.min(L - 1, Math.floor(v)), f = u - i, g = v - j, k = j * N + i;
     return (d[k] * (1 - f) + d[k + 1] * f) * (1 - g) + (d[k + N] * (1 - f) + d[k + N + 1] * f) * g;
   }
   function foot(l) {
@@ -8515,14 +8573,13 @@ const ROCK = (() => {
       footPitch: l.footPitch - Math.atan2(toe - heel, 0.21) * on, footRoll: Math.atan2(at(0.06, 0.045) - at(0.06, -0.045), 0.09) * on });
   }
   // ---- meshes (plain arrays; render.js uploads them)
-  // The ground: the heights above in the middle, wider and wider squares out to the horizon, with low rises where nobody fights.
-  function ground() {
-    const line = []; const out = [16.5, 18.5, 21, 24, 28, 33, 40, 50, 65, 90, 130, 200, 300];
-    for (const o of out.slice().reverse()) line.push(-o); for (let i = 0; i < N; i++) line.push(-HALF + i * S); for (const o of out) line.push(o);
-    const n = line.length, pos = [], idx = [];
-    for (const z of line) for (const x of line) { const r = Math.hypot(x, z); pos.push(x, r < 22 ? h(x, z) : smooth(22, 60, r) * (2.4 * (noise(x * 0.045 + 9, z * 0.045) - 0.42)), z); }
-    for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
-    return { pos, idx };
+  // The ground, a 30 m square of it (bench 33.1: laid side by side round the fight, render.js), every `k`th height: 1 near, 5 far off.
+  function ground(k) {
+    const M = (N - 1) / k + 1, T = S * k, pos = [], nrm = [], idx = [], at = (i, j) => data[((j + N - 1) % (N - 1)) * N + ((i + N - 1) % (N - 1))]; field();
+    for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const y = at(i * k, j * k); pos.push(-HALF + i * T, y, -HALF + j * T);
+      const nx = (at(i * k - k, j * k) - at(i * k + k, j * k)) / (2 * T), nz = (at(i * k, j * k - k) - at(i * k, j * k + k)) / (2 * T), l = Math.hypot(nx, 1, nz); nrm.push(nx / l, 1 / l, nz / l); }
+    for (let j = 0; j + 1 < M; j++) for (let i = 0; i + 1 < M; i++) { const a = j * M + i, b = a + 1, c = a + M, d = c + 1; idx.push(a, c, b, b, c, d); }
+    return { pos, idx, nrm };
   }
   // A tower: beds of stone, each rounded at its edge, narrow at the waist and heavy at the head. uv: the bed's shade, how deep in a seam.
   function tower(seed, R, H, o) {
@@ -8542,23 +8599,26 @@ const ROCK = (() => {
     const top = pos.length / 3, last = (rings - 1) * C; pos.push(dx * R, H - 0.4 + 0.02 * H, dz * R); uv.push(0.6, 0); for (let s = 0; s < SEG; s++) idx.push(last + s, top, last + s + 1);
     return { pos, uv, idx, seam: [rings, C] };
   }
-  // Loose stones lying about, none over 5 cm high where people fight (they step over and among them; they are only drawn).
-  function stones() {
-    let k = 5; const rnd = () => hash(k++, 4242), pos = [], uv = [], idx = [];
-    const stone = (x, z, s) => { const b = pos.length / 3, y0 = Math.hypot(x, z) < 22 ? h(x, z) : 0, sh = rnd(), t = rnd() * TAU, fl = 0.45 + 0.3 * rnd(), M = 6;
+  // Where they stand: [bearing in degrees (0 = -x, where the side camera looks), distance, radius, height, seed, shape]
+  const PLAN = [[-27, 27, 4.6, 13.5, 3], [21, 40, 4.0, 13, 8, { head: 1.0, waist: 0.6 }], [3, 72, 6, 15, 5], [-9, 58, 3.4, 9, 11], [40, 30, 5.5, 5.2, 21, { head: 0.95, waist: 0.8, foot: 1.15 }], [58, 48, 5, 18, 14],
+    [92, 34, 4.4, 14, 6], [118, 60, 7, 17, 9], [146, 31, 3.8, 10.5, 17], [172, 45, 5, 16, 12], [-160, 29, 4.8, 6, 23, { head: 1.0, waist: 0.82, foot: 1.2 }], [-134, 50, 5.4, 19, 2], [-104, 33, 4.2, 12, 19], [-78, 62, 6.5, 16, 7], [-55, 41, 5, 11, 15]];
+  let made = null; const towers = () => made || (made = PLAN.map(([b, d, R, H, seed, o]) => { const a = Math.PI + b * Math.PI / 180; return { at: [Math.cos(a) * d, 0, -Math.sin(a) * d], R: R * 1.5, ...tower(seed, R, H, o) }; }));
+  // Loose stones, none over 5 cm high where people fight (they step over and among them; they are only drawn). Bench 33.1: people fight anywhere, so
+  // the small ones lie on every 30 m square of ground, and the big ones only against the towers' feet.
+  const pile = (seed, each) => { let k = 5; const rnd = () => hash(k++, seed), pos = [], uv = [], idx = [];
+    const stone = (x, y0, z, s) => { const b = pos.length / 3, sh = rnd(), t = rnd() * TAU, fl = 0.45 + 0.3 * rnd(), M = 6;
       for (const [q, yy] of [[1.05, -0.2], [0.74, 0.7]]) for (let i = 0; i < M; i++) { const a = t + i / M * TAU, r = s * q * (0.75 + 0.5 * rnd()); pos.push(x + Math.cos(a) * r, y0 + yy * s * fl, z + Math.sin(a) * r * 0.8); uv.push(sh, 0); }
       pos.push(x, y0 + s * fl, z); uv.push(sh, 0);
       for (let i = 0; i < M; i++) { const a = b + i, c = b + (i + 1) % M; idx.push(a, a + M, c, c, a + M, c + M); }
       for (let i = 0; i < M; i++) idx.push(b + M + i, b + 2 * M, b + M + (i + 1) % M); };
-    for (let n = 0; n < 900; n++) { const r = 1.2 + 15 * Math.sqrt(rnd()), a = rnd() * TAU; stone(Math.cos(a) * r, Math.sin(a) * r, 0.012 + 0.045 * rnd() ** 2.3); }
-    for (let n = 0; n < 240; n++) { const r = 17 + 30 * rnd(), a = rnd() * TAU; stone(Math.cos(a) * r, Math.sin(a) * r, 0.06 + 0.7 * rnd() ** 4); }
-    return { pos, uv, idx };
-  }
-  // Where they stand: [bearing in degrees (0 = -x, where the side camera looks), distance, radius, height, seed, shape]
-  const PLAN = [[-27, 27, 4.6, 13.5, 3], [21, 40, 4.0, 13, 8, { head: 1.0, waist: 0.6 }], [3, 72, 6, 15, 5], [-9, 58, 3.4, 9, 11], [40, 30, 5.5, 5.2, 21, { head: 0.95, waist: 0.8, foot: 1.15 }], [58, 48, 5, 18, 14],
-    [92, 34, 4.4, 14, 6], [118, 60, 7, 17, 9], [146, 31, 3.8, 10.5, 17], [172, 45, 5, 16, 12], [-160, 29, 4.8, 6, 23, { head: 1.0, waist: 0.82, foot: 1.2 }], [-134, 50, 5.4, 19, 2], [-104, 33, 4.2, 12, 19], [-78, 62, 6.5, 16, 7], [-55, 41, 5, 11, 15]];
-  const towers = () => PLAN.map(([b, d, R, H, seed, o]) => { const a = Math.PI + b * Math.PI / 180; return { at: [Math.cos(a) * d, 0, -Math.sin(a) * d], R: R * 1.5, ...tower(seed, R, H, o) }; });
-  return { N, HALF, MAX, h, foot, ground, stones, towers, get data() { return field(); } };
+    each(rnd, stone); return { pos, uv, idx }; };
+  const stones = () => pile(4242, (rnd, stone) => { for (let n = 0; n < 1000; n++) { const x = (2 * rnd() - 1) * HALF, z = (2 * rnd() - 1) * HALF; stone(x, h(x, z), z, 0.012 + 0.045 * rnd() ** 2.3); } });
+  // Each tower's outline up to a man's height: 28 radii round its middle, m (core-zm.js holds them for the rules, in cm).
+  const outline = (t) => { const R = new Array(28).fill(0), C = t.seam[1]; for (let i = 0; i < t.seam[0]; i++) for (let s = 0; s < 28; s++) { const q = (i * C + s) * 3; if (t.pos[q + 1] > 1.9 && i > 3) continue;
+      const a = Math.round((Math.atan2(t.pos[q + 2], t.pos[q]) / TAU + 1) * 28) % 28; R[a] = Math.max(R[a], Math.hypot(t.pos[q], t.pos[q + 2])); }
+    for (let a = 0; a < 28; a++) if (!R[a]) R[a] = (R[(a + 27) % 28] + R[(a + 1) % 28]) / 2; return R; };
+  const boulders = () => pile(77, (rnd, stone) => { for (const t of towers()) { const R = outline(t); for (let n = 0; n < 16; n++) { const a = rnd() * 28, i = Math.floor(a), s = 0.06 + 0.5 * rnd() ** 3, r = R[i] * (1 - a + i) + R[(i + 1) % 28] * (a - i) + 0.1 - 0.5 * s; stone(t.at[0] + Math.cos(a / 28 * TAU) * r, 0, t.at[2] + Math.sin(a / 28 * TAU) * r, s); } } });
+  return { N, HALF, MAX, h, foot, ground, stones, boulders, outline, towers, get data() { return field(); } };
 })();
 // ---------------------------------------------------------------- renderer (WebGL2, no libraries)
 // Bench 16.2: consistent colours across screens. The host side wears the cool ones (indigo, then pine green, then slate), the
@@ -8649,18 +8709,18 @@ const R3 = (() => {
   // ---- shaders
   const VS = `#version 300 es
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUv;
-  uniform mat4 uModel, uVP, uLightVP; uniform mat3 uNM; uniform highp sampler2D uRelief; uniform float uDrape;
+  uniform mat4 uModel, uVP, uLightVP; uniform mat3 uNM; uniform highp sampler2D uRelief; uniform float uDrape; uniform vec3 uSink;
   out vec3 vW; out vec3 vN; out vec2 vUv; out vec4 vL; out vec3 vLocal;
   // Bench 26.2: marks on the ground lie on the drawn relief (badlands.js: the same heights, read the same way as ROCK.h).
-  float relief(vec2 p){ vec2 q = (p + ${ROCK.HALF.toFixed(1)}) * ${((ROCK.N - 1) / (2 * ROCK.HALF)).toFixed(6)}; if (q.x < 0.0 || q.y < 0.0 || q.x >= ${(ROCK.N - 1).toFixed(1)} || q.y >= ${(ROCK.N - 1).toFixed(1)}) return 0.0; ivec2 i = ivec2(floor(q)); vec2 f = q - floor(q);
+  float relief(vec2 p){ vec2 q = (p + ${ROCK.HALF.toFixed(1)}) * ${((ROCK.N - 1) / (2 * ROCK.HALF)).toFixed(6)}; q = mod(q, ${(ROCK.N - 1).toFixed(1)}); ivec2 i = min(ivec2(floor(q)), ivec2(${ROCK.N - 2})); vec2 f = q - floor(q);
     float a = texelFetch(uRelief, i, 0).r, b = texelFetch(uRelief, i + ivec2(1,0), 0).r, c = texelFetch(uRelief, i + ivec2(0,1), 0).r, d = texelFetch(uRelief, i + ivec2(1,1), 0).r;
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
-  void main(){ vec4 w = uModel * vec4(aPos,1.0); if (uDrape > 0.5) w.y += relief(w.xz) + 0.0015; vW = w.xyz; vN = normalize(uNM * aNrm); vUv = aUv; vL = uLightVP * w; vLocal = aPos; gl_Position = uVP * w; }`;
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }   // (bench 33.1: over and over, as ROCK.h)
+  void main(){ vec4 w = uModel * vec4(aPos,1.0); if (uSink.z > 0.5) w.y = mix(min(w.y, 0.02), w.y, smoothstep(5.0, 11.0, distance(w.xz, uSink.xy))); if (uDrape > 0.5) w.y += relief(w.xz) + 0.0015; vW = w.xyz; vN = normalize(uNM * aNrm); vUv = aUv; vL = uLightVP * w; vLocal = aPos; gl_Position = uVP * w; }`;
   const FS = `#version 300 es
   precision highp float;
   in vec3 vW; in vec3 vN; in vec2 vUv; in vec4 vL; in vec3 vLocal;
   uniform vec3 uColor, uColor2, uSun, uSunCol, uCam, uFog, uAmbS, uAmbG; uniform float uFlip, uClip, uMist, uFull; uniform float uSpec, uShin, uAlpha, uFogD, uWet; uniform int uPat;
-  uniform highp sampler2D uShadow; uniform float uShadowTexel; uniform sampler2D uRockN, uRockF, uGrain;
+  uniform highp sampler2D uShadow; uniform float uShadowTexel; uniform sampler2D uRockN, uRockF, uGrain; uniform vec2 uLod;
   out vec4 o;
   float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
   float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
@@ -8682,9 +8742,9 @@ const R3 = (() => {
     } else if (uPat == 2) {     // hakama: pleats
       float p = fract(vUv.x * 10.0); base *= 0.78 + 0.22 * smoothstep(0.0, 0.5, p) * smoothstep(1.0, 0.6, p);
     } else if (uPat == 3) {     // bench 26.2: bare rock, painted once at the start (FS_ROCK): 30 m of it finely, 128 m coarsely, and a grain up close
-      vec2 q = vW.xz; float far = smoothstep(13.4, 14.8, max(abs(q.x), abs(q.y))), dist = length(uCam - vW);
-      vec2 gx = dFdx(q), gy = dFdy(q); vec3 a = vec3(0.0), b = vec3(0.0);   // each read only where it shows
-      if (far < 1.0) a = textureGrad(uRockN, q/30.0 + 0.5, gx/30.0, gy/30.0).rgb; if (far > 0.0) b = textureGrad(uRockF, q/128.0 + 0.5, gx/128.0, gy/128.0).rgb; base = mix(a, b, far); base *= base;
+      // Bench 33.1: the ground goes on: the 30 m over and over, its light and dark over some metres taken from the 128 m, so no square looks like the next (in the middle one they are the same).
+      vec2 q = vW.xz, t = q/30.0 + 0.5; float dist = length(uCam - vW); vec2 gx = dFdx(q), gy = dFdy(q);
+      base = textureGrad(uRockN, t, gx/30.0, gy/30.0).rgb; vec3 wide = textureLod(uRockF, q/128.0 + 0.5, uLod.y).rgb, here = textureLod(uRockN, t, uLod.x).rgb; base *= base; base *= clamp(wide*wide / max(here*here, vec3(0.01)), 0.6, 1.6);
       if (dist < 20.0) base *= 1.0 + (textureGrad(uGrain, q*0.5, gx*0.5, gy*0.5).r - 0.5) * 1.5 * (1.0 - smoothstep(5.0, 20.0, dist));
       n = normalize(vec3(n.x*2.6, n.y, n.z*2.6));   // the relief is a few centimetres: its slopes are drawn steeper than they are, so it shows
       spec = 0.0;
@@ -8741,9 +8801,16 @@ const R3 = (() => {
     return vec3(a, b, id); }
   float fine(vec2 q){ return 0.60*tile(q*19.0, 38.0) + 0.40*tile(q*47.0, 94.0); }
   float light(vec3 s){ vec3 L = normalize(uSun); return clamp(max(dot(normalize(vec3(s.x, 1.0, s.z)), L), 0.0) / L.y, 0.4, 1.5); }
+  vec3 paint(vec2 q);
   void main(){
     if (uMode == 1) { vec2 q = vP*2.0; float e = 0.008, a = fine(q); o = vec4(vec3(0.5 + 0.30*(light(vec3(a - fine(q + vec2(e,0.0)), 0.0, a - fine(q + vec2(0.0,e)))*1.1) - 1.0) + 0.16*(a - 0.5)), 1.0); return; }
-    vec2 q = (vP - 0.5)*uSize; float g = fbm(q*0.22 + 3.0), d = fbm(q*1.3 + 7.0);
+    // Bench 33.1: the 30 m repeat: their last 4 eased into the other side.
+    vec2 q0 = (vP - 0.5)*uSize, k = uSize < 40.0 ? smoothstep(vec2(uSize*0.5 - 4.0), vec2(uSize*0.5), q0) : vec2(0.0); vec3 c0 = paint(q0);
+    if (k.x > 0.0) c0 = mix(c0, paint(q0 - vec2(uSize, 0.0)), k.x);
+    if (k.y > 0.0) { vec3 c1 = paint(q0 - vec2(0.0, uSize)); if (k.x > 0.0) c1 = mix(c1, paint(q0 - vec2(uSize)), k.x); c0 = mix(c0, c1, k.y); }
+    o = vec4(c0, 1.0);
+  }
+  vec3 paint(vec2 q){ float g = fbm(q*0.22 + 3.0), d = fbm(q*1.3 + 7.0);
     vec2 wq = q*0.62 + vec2(3.0, 0.0) + 0.16*vec2(vnoise(q*2.3), vnoise(q*2.3 + 9.0)); vec3 ck = cells(wq);
     vec3 base = mix(vec3(0.40,0.190,0.082), vec3(0.62,0.350,0.165), g*0.75 + d*0.35); base = mix(base, vec3(0.50,0.215,0.150), smoothstep(0.50, 0.78, fbm(q*0.11 + 21.0))*0.7);
     base *= 0.88 + 0.24*ck.z; base = mix(base, vec3(0.70,0.450,0.235), smoothstep(0.55, 0.78, d)*0.40);
@@ -8754,7 +8821,7 @@ const R3 = (() => {
     // Knocked and pitted: bumps a hand across, lit once by the one sun.
     float e = 0.03, b0 = 0.6*vnoise(q*7.0) + 0.4*vnoise(q*15.0 + 3.0), bx = 0.6*vnoise(q*7.0 + vec2(7.0*e,0.0)) + 0.4*vnoise(q*15.0 + 3.0 + vec2(15.0*e,0.0)), bz = 0.6*vnoise(q*7.0 + vec2(0.0,7.0*e)) + 0.4*vnoise(q*15.0 + 3.0 + vec2(0.0,15.0*e));
     if (uSize < 40.0) base *= light(vec3(b0 - bx, 0.0, b0 - bz)*1.5);
-    base *= 1.0 + 0.30*(b0 - 0.5); o = vec4(sqrt(clamp(base, 0.0, 1.0)), 1.0);
+    base *= 1.0 + 0.30*(b0 - 0.5); return sqrt(clamp(base, 0.0, 1.0));
   }`;
   const VS_DEPTH = `#version 300 es
   layout(location=0) in vec3 aPos; uniform mat4 uModel, uLightVP; void main(){ gl_Position = uLightVP * uModel * vec4(aPos,1.0); }`;
@@ -8933,7 +9000,7 @@ const R3 = (() => {
   const cloth = (c, pat) => ({ c, s: 0.04, sh: 10, pat: pat || 6 });
 
   // ---- meshes (built once)
-  const G = {}; let rocks = [], reliefTex = null, rockN = null, rockF = null, grain = null;
+  const G = {}; let rocks = [], reliefTex = null, rockN = null, rockF = null, grain = null, rockLod = [8, 5];
   // Bench 26.2: paint the rock (once).
   function paintRock() {
     const p = compile(VS_FULL, FS_ROCK), un = uniforms(p, ["uSize", "uMode", "uSun"]), fb = gl.createFramebuffer(), an = gl.getExtension("EXT_texture_filter_anisotropic"), most = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
@@ -8943,12 +9010,12 @@ const R3 = (() => {
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 2); return t; };
     gl.activeTexture(gl.TEXTURE0); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.bindVertexArray(null); gl.useProgram(p); gl.uniform3fv(un.uSun, ENV.field.sunAt);
-    rockN = one(most, 30, 0, gl.CLAMP_TO_EDGE); rockF = one(most >> 1, 128, 0, gl.MIRRORED_REPEAT); grain = one(512, 2, 1, gl.REPEAT);
+    rockLod = [Math.log2(most / 30 * 4), Math.log2((most >> 1) / 128 * 4)]; rockN = one(most, 30, 0, gl.REPEAT); rockF = one(most >> 1, 128, 0, gl.MIRRORED_REPEAT); grain = one(512, 2, 1, gl.REPEAT);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteProgram(p);
   }
   function buildMeshes() {
     const B = P.body, S = P.sword;
-    { const g = ROCK.ground(), st = ROCK.stones(); G.ground = mesh(g.pos, g.idx); G.stones = mesh(st.pos, st.idx, st.uv); rocks = ROCK.towers().map((t) => ({ g: mesh(t.pos, t.idx, t.uv, weld(t)), at: t.at, R: t.R })); }   // bench 26.2
+    { const g = ROCK.ground(1), g5 = ROCK.ground(5), st = ROCK.stones(), bo = ROCK.boulders(); G.ground = mesh(g.pos, g.idx, null, g.nrm); G.groundFar = mesh(g5.pos, g5.idx, null, g5.nrm); G.stones = mesh(st.pos, st.idx, st.uv); G.boulders = mesh(bo.pos, bo.idx, bo.uv); G.plain = plane(400); rocks = ROCK.towers().map((t) => ({ g: mesh(t.pos, t.idx, t.uv, weld(t)), at: t.at, R: t.R })); }   // bench 26.2
     G.bottom = plane(260);
     G.head = ellipsoid(0.088, 0.12, 0.1, 14);   // bench 18: a jaw (0.112 before; drawn 1 cm lower, the crown where it was)
     G.hair = lathe([[0.0, -0.075], [0.06, -0.07], [0.088, -0.03], [0.094, 0.02], [0.09, 0.07], [0.065, 0.1], [0, 0.116]], 24, 1, 1.1);
@@ -9134,11 +9201,16 @@ const R3 = (() => {
     draws.length = 0;
     const wet = STAGE.id === "econfina", env = ENV[wet ? "econfina" : "field"], SUN = env.sunAt, time = (typeof performance !== "undefined" ? performance.now() : 0) / 1000 % 3600;
     if (wet && !marsh) { try { marsh = makeMarsh(gl, compile, uniforms); G.rushes = mesh(marsh.mound.pos, marsh.mound.idx); } catch (e) { marsh = null; STAGE.id = "field"; STAGE.failed = String(e && e.message || e); return render(world, cam, trails, opts); } }   // a graphics driver that won't have it: the field
-    if (wet) { put("bottom", Q.id(), [0, 0, 0], MAT.bottom); put("rushes", Q.id(), [0, 0, 0], MAT.rushes); } else {
-      put("ground", Q.id(), [0, 0, 0], MAT.ground); put("stones", Q.id(), [0, 0, 0], MAT.rock);
-      const m0 = world.f[0].p, near = (t, p, x) => Math.hypot(t.at[0] - p[0], t.at[2] - p[p.length - 1]) < t.R + x;
-      const eye = V.norm(V.sub(cam.look, cam.pos)), wide = Math.atan(Math.tan(cam.fov / 2) * Math.hypot(1, W / H)), seen = (t) => { const v = V.sub([t.at[0], cam.pos[1], t.at[2]], cam.pos), l = V.len(v); return l < t.R + 12 || Math.acos(clamp(V.dot(v, eye) / l, -1, 1)) < wide + Math.asin(Math.min(1, (t.R + 6) / l)); };
-      for (const t of rocks) if (seen(t) && !near(t, m0, 2.5) && !near(t, cam.pos, 1.5)) draws.push({ g: t.g, m: M.trs(Q.id(), t.at), mat: MAT.rock });   // a fight that has wandered that far isn't hidden by one
+    if (wet) { put("bottom", Q.id(), [cam.pos[0], 0, cam.pos[2]], MAT.bottom); put("rushes", Q.id(), [0, 0, 0], MAT.rushes); } else {
+      // Bench 33.1: the ground goes on without end. Squares of 30 m of it round the camera, fine near and coarse far, and a flat plain under them out into
+      // the haze (5 cm lower, past 30 m). Only what the view takes in. The towers stand where they stood, and are solid (core-zm.js), so none is left out.
+      const eye = V.norm(V.sub(cam.look, cam.pos)), wide = Math.atan(Math.tan(cam.fov / 2) * Math.hypot(1, W / H)), L = 2 * ROCK.HALF, tx = Math.round(cam.pos[0] / L), tz = Math.round(cam.pos[2] / L);
+      const seen = (at, R) => { const v = V.sub([at[0], cam.pos[1], at[2]], cam.pos), l = V.len(v); return l < R || Math.acos(clamp(V.dot(v, eye) / l, -1, 1)) < wide + Math.asin(Math.min(1, R / l)); };
+      put("plain", Q.id(), [cam.pos[0], -0.05, cam.pos[2]], MAT.ground);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const at = [(tx + i) * L, 0, (tz + j) * L], near = Math.hypot(Math.max(0, Math.abs(at[0] - cam.pos[0]) - ROCK.HALF), Math.max(0, Math.abs(at[2] - cam.pos[2]) - ROCK.HALF)); if (!seen(at, 21.3)) continue;
+        put(near < 14 ? "ground" : "groundFar", Q.id(), at, MAT.ground); if (near < 22) put("stones", Q.id(), at, MAT.rock); }
+      put("boulders", Q.id(), [0, 0, 0], MAT.rock);
+      for (const t of rocks) if (seen(t.at, t.R + 6)) draws.push({ g: t.g, m: M.trs(Q.id(), t.at), mat: MAT.rock });
     }
     const poses = world.f.map((f) => pose(f));
     placed = 0;
@@ -9155,7 +9227,7 @@ const R3 = (() => {
     if (opts.fx) { try { opts.fx.draw(world, poses, putFx); } catch (e) { /* presentation only: never stop the frame */ } }
     // Shadow pass: an orthographic box around the two fighters.
     const mid = V.scale(V.add(poses[0].pelvis, poses[1].pelvis), 0.5), lp = V.madd(mid, SUN, 8);
-    const shadowed = (d) => d.g !== G.ground && d.g !== G.bottom && d.g !== G.rushes && d.g !== G.stones && d.mat !== MAT.rock && d.g !== G.spark && !d.fx;
+    const shadowed = (d) => d.mat !== MAT.ground && d.g !== G.bottom && d.g !== G.rushes && d.g !== G.stones && d.mat !== MAT.rock && d.g !== G.spark && !d.fx;
     const lightVP = M.mul(M.ortho(-4.5, 4.5, -4.5, 4.5, 1, 18), M.look(lp, mid, [0, 1, 0]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFB); gl.viewport(0, 0, SHADOW, SHADOW);
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
@@ -9169,7 +9241,7 @@ const R3 = (() => {
       gl.uniformMatrix4fv(u.uVP, false, vpX); gl.uniformMatrix4fv(u.uLightVP, false, lightVP);
       gl.uniform3fv(u.uSun, SUN); gl.uniform3fv(u.uSunCol, env.sun); gl.uniform3fv(u.uCam, camX); gl.uniform3fv(u.uFog, env.fog); gl.uniform3fv(u.uAmbS, env.ambS); gl.uniform3fv(u.uAmbG, env.ambG);
       gl.uniform1f(u.uFogD, env.fogD); gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uFull, STAGE.full ? 1 : 0); gl.uniform1f(u.uClip, clip); gl.uniform1f(u.uMist, env.mist); gl.uniform1f(u.uDrape, 0); gl.uniform1i(u.uRelief, 2); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, reliefTex);
-      [rockN, rockF, grain].forEach((t, k) => { gl.activeTexture(gl.TEXTURE3 + k); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.uniform1i(u.uRockN, 3); gl.uniform1i(u.uRockF, 4); gl.uniform1i(u.uGrain, 5);
+      [rockN, rockF, grain].forEach((t, k) => { gl.activeTexture(gl.TEXTURE3 + k); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.uniform1i(u.uRockN, 3); gl.uniform1i(u.uRockF, 4); gl.uniform1i(u.uGrain, 5); gl.uniform2f(u.uLod, rockLod[0], rockLod[1]);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(u.uShadow, 0); gl.uniform1f(u.uShadowTexel, 1 / SHADOW);
     };
     let draped = 0;
@@ -9185,8 +9257,9 @@ const R3 = (() => {
       gl.uniformMatrix3fv(u.uNM, false, nm);
       gl.uniform3fv(u.uColor, d.color || mat.c); gl.uniform3fv(u.uColor2, mat.c2 || mat.c);
       const drape = !wet && (d.g === G.disc || (d.fx && d.pos && d.pos[1] < 0.01)) ? 1 : 0; if (drape !== draped) gl.uniform1f(u.uDrape, draped = drape);   // bench 26.2: blood and prints on the ground
+      if (d.g === G.rushes) gl.uniform3f(u.uSink, mid[0], mid[2], 1);   // bench 33.1: the mass under a rush bed gives way round the fight: they wade among the stems
       gl.uniform1f(u.uSpec, mat.s); gl.uniform1f(u.uShin, mat.sh); gl.uniform1i(u.uPat, mat.pat);
-      gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0);
+      gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0); if (d.g === G.rushes) gl.uniform3f(u.uSink, 0, 0, 0);
     };
     const full = STAGE.full, mirrored = wet && (full || STAGE.lite < 3);   // bench 29: Stage detail, Full: nothing of the marsh held back
     if (mirrored) {
@@ -9227,7 +9300,7 @@ const R3 = (() => {
     gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error("WebGL2 is not available in this browser.");
     prog = compile(VS, FS); progD = compile(VS_DEPTH, FS_DEPTH); progSky = compile(VS_SKY, FS_SKY); progTrail = compile(VS_TRAIL, FS_TRAIL);
-    U.main = uniforms(prog, ["uModel", "uVP", "uLightVP", "uNM", "uColor", "uColor2", "uSun", "uSunCol", "uCam", "uFog", "uSpec", "uShin", "uAlpha", "uFogD", "uPat", "uShadow", "uShadowTexel", "uAmbS", "uAmbG", "uFlip", "uClip", "uFull", "uMist", "uDrape", "uRelief", "uRockN", "uRockF", "uGrain"]);
+    U.main = uniforms(prog, ["uModel", "uVP", "uLightVP", "uNM", "uColor", "uColor2", "uSun", "uSunCol", "uCam", "uFog", "uSpec", "uShin", "uAlpha", "uFogD", "uPat", "uShadow", "uShadowTexel", "uAmbS", "uAmbG", "uLod", "uSink", "uFlip", "uClip", "uFull", "uMist", "uDrape", "uRelief", "uRockN", "uRockF", "uGrain"]);
     U.d = uniforms(progD, ["uModel", "uLightVP"]);
     U.sky = uniforms(progSky, ["uInvVP", "uSun", "uCam", "uFog"]);
     U.trail = uniforms(progTrail, ["uVP", "uCol"]);
@@ -9966,7 +10039,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "33";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "33.1";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -10367,8 +10440,19 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     const a = world.f[0].p, b = duelWorld().f[1].p, want = 1 - smooth(1.1, 2.2, Math.hypot(a[0] - b[0], a[1] - b[1]));
     ui.camClose += (want - ui.camClose) * Math.min(1, dt / 0.35);
   }
+  // Bench 33.1: a tower between the camera and the fight: it swings round to the nearest side with a clear view (and back when there is nothing in the
+  // way), and comes in closer only if no side has one. st.a: how far round it is, eased.
+  function camClear(t, st, snap) {
+    if (STAGE.id !== "field") { st.a = 0; return t; }
+    const v = V.sub(t.pos, t.look), l = Math.hypot(v[0], v[2]), n = Math.ceil(l / 0.3), turn = (a) => [v[0] * Math.cos(a) - v[2] * Math.sin(a), v[0] * Math.sin(a) + v[2] * Math.cos(a)];
+    const free = (a, m) => { const d = turn(a); for (let i = 1; i <= n; i++) if (towerAt(t.look[0] + d[0] * i / n, t.look[2] + d[1] * i / n, m)) return (i - 1) / n; return 1; };
+    let to = 0; if (free(0, 0.7) < 1) { to = null; const s = (st.a || 0) < 0 ? -1 : 1; for (let k = 1; k <= 11 && to === null; k++) for (const q of [s, -s]) if (free(q * k * 0.26, 0.7) === 1) { to = q * k * 0.26; break; } if (to === null) to = st.a || 0; }
+    st.a = snap ? to : (st.a || 0) + (to - (st.a || 0)) * 0.08; if (Math.abs(st.a) < 1e-3) st.a = 0;
+    const ok = Math.max(0.15, free(st.a, 0.35)), d = turn(st.a); return st.a === 0 && ok === 1 ? t : Object.assign({}, t, { pos: [t.look[0] + d[0] * ok, t.pos[1], t.look[2] + d[1] * ok] });
+  }
+  const camSt = { a: 0 };
   function updateCamera(snap) {
-    const t = camTarget(), k = snap || !cam.pos ? 1 : 0.12;
+    const t0 = camTarget(), jump = snap || !cam.pos || Math.hypot(t0.look[0] - cam.look[0], t0.look[2] - cam.look[2]) > 6, t = camClear(t0, camSt, jump), k = jump ? 1 : 0.12;   // a new round, back in the middle: there at once, not a flight across the field
     cam.pos = cam.pos ? V.lerp(cam.pos, t.pos, k) : t.pos;
     cam.look = cam.look ? V.lerp(cam.look, t.look, k) : t.look;
   }
@@ -10800,7 +10884,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     if (net.role === "guest" || REC.play) { REC.cur = null; return; }
     if (world.many) { applyRules(); REC.cur = { id: rsName(), kept: "", n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MANY_TEXT[ui.many] || "several", when: new Date().toISOString(), many: true }; return; }   // bench 16: fights of several are recorded too (before, their rounds were kept empty: a 0 s replay)
     const aiSide = !net.role && MODES[ui.mode] !== "pad2", aiSee = (AI_LEVELS[ui.level] || AI_LEVELS.skilled).react;
-    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, alive: !!ui.alive, sword: !!ui.sword, see: [P.facing.see, aiSide ? aiSee : P.facing.see] });   // bench 13.4: how late each side's facing answers   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
+    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, land: STAGE.id, sword: !!ui.sword, see: [P.facing.see, aiSide ? aiSee : P.facing.see] });   // bench 13.4: how late each side's facing answers   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
     REC.cur = { id: rsName(), kept: "", n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MODES[ui.mode], when: new Date().toISOString() };
   }
   function recStep(inputs) {   // before the step: inputs[] already canonical
@@ -10896,13 +10980,14 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
     clearReplay();
     world = recParse(file.snap); world.events = world.events || [];
     REC.play = { file, run: 0, inRun: 0, done: false }; REC.cur = null;
+    if (world.rules && world.rules.land) { if (!REC.ownStage) REC.ownStage = STAGE.id; showStage(world.rules.land); }   // bench 33.1: where it was fought
     trails.length = 0; for (let k = 0; k < Math.max(2, world.f.length); k++) trails.push([]);
     trace.length = marks.length = 0; lastEvents = world.nEvents; slowMo = hitStop = 0;
     FX.reset();
@@ -10914,7 +10999,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     if (KC.on) kcEnd();
     if (VID.rec) { const r = VID.rec; VID.rec = null; try { r.stop(); } catch (e) {} vidCleanup(); }
     world = REC.liveWorld; REC.cur = REC.liveCur || null; lastEvents = REC.liveEvents !== undefined ? REC.liveEvents : world.nEvents;
-    REC.liveWorld = REC.liveCur = null; REC.play = null;
+    REC.liveWorld = REC.liveCur = null; REC.play = null; if (REC.ownStage) { showStage(REC.ownStage); REC.ownStage = null; }
     trails.length = 0; for (let k = 0; k < Math.max(2, world.f.length); k++) trails.push([]); trace.length = marks.length = 0; slowMo = hitStop = 0; acc = 0;
     FX.reset(); KC.prevState = world.round.state; KC.shownN = world.round.n; KC.buf.length = 0; KC.ev.length = 0;
     net.menuKey = null; say("Back to the fight");
@@ -11058,7 +11143,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   // one you face (duelWorld: a pair view of the two).
   const MANY_SIDES = { "1v2": [1, 2], "1v3": [1, 3], "2v1": [2, 1], "2v2": [2, 2], "3v3": [3, 3] }, MANY_TEXT = { off: "off (a duel)", "1v2": "you against 2", "1v3": "you against 3", "2v1": "you and an ally against 1", "2v2": "you and an ally against 2", "3v3": "you and 2 allies against 3" };   // bench 17.1: 2 v 2 and 3 v 3 against the computer too
   // The rules a fight of several runs by (a duel takes them as each round is recorded: recStart).
-  function applyRules() { world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, alive: !!ui.alive, sword: !!ui.sword }); }
+  function applyRules() { world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, land: STAGE.id, sword: !!ui.sword }); }
   function manyNow() { return !!MANY_SIDES[ui.many] && !net.role && MODES[ui.mode] === "attack"; }
   function duelWorld() { return world.many ? pairView(world, 0, foeOf(world, 0)) : world; }
   let lastMark = null, strokePeak = 0, lastStroke = null, lastStrokeEnd = null, slowMo = 0;
@@ -11269,7 +11354,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     const gripState = A.tenouchi ? '<b class="ok">tenouchi: squeezed</b>' : A.tense ? '<b class="warn">tense: cuts are slow</b>' : A.gripIn > 0.2 ? "firming" : '<span class="dim">loose</span>';
     if (ui.panel === "compact") {   // bench 11.6: the few lines that matter mid-fight
       const head = lastCut ? ex.split("<br>")[0] : ex;
-      return `<div class="t">Katana duel <span class="dim">bench 30</span></div>` +
+      return `<div class="t">Katana duel <span class="dim">bench ${BENCH_V}</span></div>` +
         `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
         `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b></div>` +
         `<div class="row"><span>Your point</span>${cA < 8 ? '<b class="ok">on their centre</b>' : `<span>${cA.toFixed(0)}&deg; off</span>`}</div>` +
@@ -11277,7 +11362,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
         `<div class="sec">Last exchange</div><div>${head}</div>` +
         `<div class="foot">${netFoot() || MODE_TEXT[MODES[ui.mode]]} &middot; Options: menu</div>`;
     }
-    return `<div class="t">Katana duel <span class="dim">bench 30</span></div>` +
+    return `<div class="t">Katana duel <span class="dim">bench ${BENCH_V}</span></div>` +
       `<div class="row"><span>Distance</span><b>${d.toFixed(2)} m</b>&nbsp;<span class="dim">${maaiName(d)}</span></div>` +
       `<div class="row"><span>Your kamae</span><b>${guardName(A)}</b>&nbsp;<span class="dim">${A.leadFlip ? "lead switched" : ""}</span></div>` +
       `<div class="row"><span>Their kamae</span><b>${guardName(B)}</b>&nbsp;<span class="dim">${net.role === "guest" || (net.role === "host" && net.player) ? "online" : MODES[ui.mode] === "attack" ? AI_LEVELS[ui.level].label : ""}</span></div>` +
@@ -12136,7 +12221,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   // in (the guest's own are put back on leaving, and never overwritten in storage). Sound, camera, the soft stick,
   // steel sound and volumes stay each person's own. The rules (hurt limbs, grappling) already ran on the host's
   // world; sending them keeps the guest's menu true to the fight. Slow motion, opponent and level are the host's sim.
-  const SHARED = [["trails", "tr"], ["killCam", "kc"], ["gmeter", "gm"], ["injury", "in"], ["grapple", "gr"], ["slow", "sl"], ["comboKicks", "ck"], ["punish", "pu"], ["sword", "sw"], ["sheathed", "sh"], ["guardFeet", "gf"], ["kasumiBody", "kb"], ["alive", "al"]];
+  const SHARED = [["trails", "tr"], ["killCam", "kc"], ["gmeter", "gm"], ["injury", "in"], ["grapple", "gr"], ["slow", "sl"], ["comboKicks", "ck"], ["punish", "pu"], ["sword", "sw"], ["sheathed", "sh"], ["guardFeet", "gf"], ["kasumiBody", "kb"]];
   function hostCfg() { const o = {}; for (const [k, s] of SHARED) o[s] = ui[k] === false ? 0 : ui[k] ? 1 : 0; o.md = ui.mode; o.lv = LEVELS.indexOf(ui.level); o.st = STAGES.findIndex((s) => s.id === STAGE.id); return o; }   // bench 23: and the stage
   function takeHostCfg(c) {
     if (!net.ownCfg) { net.ownCfg = {}; for (const [k] of SHARED) net.ownCfg[k] = ui[k]; net.ownCfg.mode = ui.mode; net.ownCfg.level = ui.level; net.ownCfg.stage = STAGE.id; }
@@ -12722,9 +12807,11 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   // choice is everyone's for the match (bench 23; it was each player's own); the ground is the same flat ground in both.
   try { STAGE.full = localStorage.getItem("kd.stagefull") === "1"; STAGE.id = stageOf(localStorage.getItem("kd.stage")).id; } catch (e) { /* storage unavailable */ }
   function showStage(id) { id = stageOf(id).id; if (id !== STAGE.id) { STAGE.id = id; STAGE.rip = []; STAGE.lite = 0; STAGE_PACE.n = 0; STAGE_PACE.t = 0; resize(); } return id; }
+  // Bench 33.1: the ground is the fight's too (the towers are solid). Chosen in the middle of a round, it goes into that round's recording as well.
+  function landIs(id) { if (REC.play || !world.rules) return; world.rules.land = id; if (REC.cur && REC.cur.snap) REC.cur.snap = REC.cur.snap.replace(/"land":"\w+"/, `"land":"${id}"`); }
   function setStage(id) {
     if (net.role === "guest" && net.hostStage) return;   // bench 23: online the host's stage is everyone's; your own comes back when you leave
-    id = showStage(id);
+    id = showStage(id); landIs(id);
     try { localStorage.setItem("kd.stage", id); } catch (e) { /* storage unavailable */ }
     net.menuKey = ""; if (ui.stagePick) stageCards();
   }
@@ -12883,8 +12970,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
         SR("Grappling", SW("grapple", ui.grapple, no), "Hold &#9675; to take their arm, then throw or sweep. Elbows, knees and kicks are there either way.") +
         SR("Hurt limbs", SW("injury", ui.injury, no), "A deep cut to a leg limps; to an arm, slows it.") +
         SR("Feet follow the guard", SW("guardFeet", ui.guardFeet, no), "Hold a guard and he steps into it: left foot forward in jodan, hasso, waki and kasumi, right in chudan and gedan. L3 twice still changes feet.") +
-        SR("Kasumi side on", SW("kasumiBody", ui.kasumiBody, no), "To try. Right stick up-left, held: he turns side on with his left foot forward, low, the hands back by his cheek, like the man in the clip.") +
-        SR("Alive when still", SW("alive", ui.alive, no), "To try. Standing still, you can see him breathe and shift his weight.") +
+        SR("Kasumi side on", SW("kasumiBody", ui.kasumiBody, no), "An experiment, on. Right stick up-left, held: he turns side on with his left foot forward, low, the hands back by his cheek, like the man in the clip.") +
         SR("Start sheathed", SW("sheathed", ui.sheathed, no), "The first cut is the draw. D-pad down puts yours away at any time."),
       view: () => stageRow() + SR("Stage detail", SEG("stagefull", [["auto", "Auto"], ["full", "Full"]], STAGE.full ? "full" : "auto", { cols: 2 }), "Auto draws less when your machine can&#39;t keep up. Full holds nothing back, for a strong graphics card: every rush and its reflection on Econfina, and as sharp as your screen on both stages. Only your own view.") +
         SR("Camera", SEG("camset", [["side", "Side"], ["three-quarter", "Three-quarter"], ["shoulder", "Shoulder"], ["overhead", "Overhead"]], ui.cam, { cols: 2 }), "R3 or C changes it in the fight.") +
@@ -12957,7 +13043,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function menuRender() {
     if (!ui.menu) return;
-    const key = JSON.stringify([ui.menuTab, STAGE.full, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.sword, ui.sheathed, ui.guardFeet, ui.kasumiBody, ui.alive, ui.many, ui.autoSwitch, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, ui.rumble, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().map(padKey), connectedPads.map(padKey), sndOutName, sndOuts.length,
+    const key = JSON.stringify([ui.menuTab, STAGE.full, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.sword, ui.sheathed, ui.guardFeet, ui.kasumiBody, ui.many, ui.autoSwitch, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, ui.rumble, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().map(padKey), connectedPads.map(padKey), sndOutName, sndOuts.length,
       world.score, world.draws, REC.ver, !!REC.last, !!REC.play, REC.play && REC.play.done, REC.note, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
@@ -13008,7 +13094,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     else if (act === "wantwatch") { ui.wantWatch = !ui.wantWatch; }
     else if (act === "waitmode") { ui.waitFight = v === "fight"; try { localStorage.setItem("kd.waitfight", ui.waitFight ? "1" : "0"); } catch (e) {} }
     else if (act === "guardFeet" && net.role !== "guest") { ui.guardFeet = !ui.guardFeet; try { localStorage.setItem("kd.guardFeet", ui.guardFeet ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 28
-    else if ((act === "kasumiBody" || act === "alive") && net.role !== "guest") { ui[act] = !ui[act]; try { localStorage.setItem("kd." + act, ui[act] ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 33
+    else if (act === "kasumiBody" && net.role !== "guest") { ui[act] = !ui[act]; try { localStorage.setItem("kd." + act, ui[act] ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 33
     else if (act === "sheathed" && net.role !== "guest") { ui.sheathed = !ui.sheathed; try { localStorage.setItem("kd.sheathed", ui.sheathed ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 25
     else if (act === "sword" && net.role !== "guest") { ui.sword = !ui.sword; try { localStorage.setItem("kd.sword", ui.sword ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 21.3
     else if (act === "punish" && net.role !== "guest") { ui.punish = !ui.punish; try { localStorage.setItem("kd.punish", ui.punish ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 16
@@ -13154,9 +13240,9 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   // One vote per human per kill. Guests send their own vote until the host changes clips.
   ui.killCam = true;
   ui.injury = true;
-  ui.punish = false; ui.sword = false; ui.sheathed = false; ui.guardFeet = false; ui.kasumiBody = false; ui.alive = false; ui.kcTrans = "black";   // bench 16: experimental
+  ui.punish = false; ui.sword = false; ui.sheathed = false; ui.guardFeet = false; ui.kasumiBody = true; ui.kcTrans = "black";   // bench 16: experimental
   ui.rumble = 1; try { const rv = localStorage.getItem("kd.rumble"); if (rv !== null && !isNaN(+rv)) ui.rumble = +rv; } catch (e) { /* storage unavailable */ }   // bench 17
-  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; if (localStorage.getItem("kd.sword") === "1") ui.sword = true; if (localStorage.getItem("kd.sheathed") === "1") ui.sheathed = true; if (localStorage.getItem("kd.guardFeet") === "1") ui.guardFeet = true; if (localStorage.getItem("kd.kasumiBody") === "1") ui.kasumiBody = true; if (localStorage.getItem("kd.alive") === "1") ui.alive = true; const kt = localStorage.getItem("kd.kctrans"); if (["black", "white", "off", "dissolve"].includes(kt)) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
+  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; if (localStorage.getItem("kd.sword") === "1") ui.sword = true; if (localStorage.getItem("kd.sheathed") === "1") ui.sheathed = true; if (localStorage.getItem("kd.guardFeet") === "1") ui.guardFeet = true; if (localStorage.getItem("kd.kasumiBody") === "0") ui.kasumiBody = false; const kt = localStorage.getItem("kd.kctrans"); if (["black", "white", "off", "dissolve"].includes(kt)) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
   // Bench 15: grappling (the grips) off unless switched on; a duel unless a fight of several is chosen.
   ui.grapple = false; ui.many = "off"; ui.allyLevel = "skilled";
   ui.comboKicks = false;   // bench 15.1, experimental: the kicks as Cross Cross Circle and Circle Circle Cross instead of the D-pad
@@ -13383,7 +13469,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     if (skip && KC.queue && KC.ki + 1 < KC.kills.length) {
       const next = KC.kills[KC.ki + 1];
       seek = Math.max(KC.rt, Math.min(next.t - P.dt, Math.max(KC.tk + 0.06, next.t - 1.4)));
-      KC.skipTo = KC.ki + 1; kcFocus(); KC.cm = null;
+      KC.skipTo = KC.ki + 1; kcFocus(); KC.cm = null; KC.camSt = null;
     } else if (skip) {
       KC.votes.clear();
       if (!KC.queue || KC.qi + 1 >= KC.queue.length) {
@@ -13448,7 +13534,8 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     const tl = sideTilt(KC, perp, V.scale(KC.right, KC.side)), rt = tl.rt;
     KC.cm = KC.cm ? V.lerp(KC.cm, mid, 0.06) : mid;
     const k = 0.6 * smooth(-0.7, 0, d) + 0.4 * (1 - smooth(1.2, 2.6, sep)), c = KC.cm;
-    return { pos: at(V.madd(c, rt, lerp(4.4 + 0.3 * sep, 2.9, k)), 1.2 + tl.up), look: at(c, lerp(1.05, 1.15, k)), fov: f0 * lerp(0.72, 0.62, k) };
+    const first = !KC.camSt; if (first) KC.camSt = { a: 0 };
+    return camClear({ pos: at(V.madd(c, rt, lerp(4.4 + 0.3 * sep, 2.9, k)), 1.2 + tl.up), look: at(c, lerp(1.05, 1.15, k)), fov: f0 * lerp(0.72, 0.62, k) }, KC.camSt, first);
   }
   // Bench 16: the side view's slow follow and its rise (both replay cameras). st keeps the smoothed side; want: the
   // side square to them now; start: where it began. Returns the side to put the camera on and how far up (m).
