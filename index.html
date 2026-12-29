@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 33.1</title>
+<title>Katana duel, bench 34</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -74,12 +74,17 @@
   @keyframes fcall { 0% { opacity: 0; transform: scale(1.35); filter: blur(6px); } 14% { opacity: 1; transform: scale(1); filter: blur(0); } 70% { opacity: 1; transform: scale(0.985); } 100% { opacity: 0; transform: scale(0.97); } }
   @keyframes fline { 0% { width: 0; } 30% { width: min(46vw, 520px); } 100% { width: min(52vw, 600px); } }
   #banner { position: absolute; top: 16%; left: 0; right: 0; text-align: center; font-size: clamp(28px, 4.2vw, 46px); letter-spacing: 0.06em; text-shadow: 0 2px 18px rgba(0,0,0,0.7); display: none; }
-  #prompt { position: absolute; left: 0; right: 0; top: 26%; font: 600 clamp(15px, 1.6vw, 19px) Georgia, serif; color: #fff; text-shadow: 0 2px 6px #000; text-align: center; padding: 0 8px; }
-  #prompt small { display: block; font-weight: 400; font-size: 0.75em; opacity: 0.9; }
-  .banner { position: absolute; top: 8%; max-width: 47%; font-size: clamp(18px, 2.3vw, 30px); letter-spacing: 0.04em; text-shadow: 0 2px 8px rgba(0,0,0,0.7); opacity: 0; transition: opacity 0.12s; font-family: Georgia, serif; }
-  .banner small { display: block; font-size: 0.48em; letter-spacing: 0; opacity: 0.85; }
+  /* bench 34: nothing is written over the fighters. The hint is a bar under their feet; what just happened, a list at the left edge. */
+  #prompt { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: 100%; font: 400 14px Georgia, serif; color: #efe7da; text-align: center; padding: 6px 14px; border-radius: 6px; background: rgba(20,17,14,0.6); opacity: 0; transition: opacity 0.22s; }
+  #prompt.on { opacity: 1; } #prompt span { opacity: 0.92; margin-left: 6px; } #prompt span b { color: #ffd9a0; }
+  #prompt small { display: block; font-size: 11px; opacity: 0.55; margin-top: 1px; }
+  #notes { position: absolute; left: 16px; top: 172px; width: 240px; pointer-events: none; font: 400 13px/1.35 Georgia, serif; color: #efe7da; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+  #notes div { width: fit-content; padding: 1px 8px; border-radius: 4px; background: rgba(20,17,14,0.45); margin-bottom: 4px; animation: noteIn 0.2s ease-out; } @keyframes noteIn { from { opacity: 0; } to { opacity: 1; } }
+  body.titled #notes, body.kcon #notes { visibility: hidden; }
+  .banner { position: absolute; top: 6%; max-width: 47%; font-size: 17px; letter-spacing: 0.04em; text-shadow: 0 2px 8px rgba(0,0,0,0.7); opacity: 0; transition: opacity 0.12s; font-family: Georgia, serif; }
+  .banner small { display: block; font-size: 11px; letter-spacing: 0; opacity: 0.85; }
   #banner0 { left: 2%; } #banner1 { right: 2%; text-align: right; }
-  .banner.hard { color: #ffb070; } .banner.soft { color: #a9d4ff; font-size: clamp(15px, 1.7vw, 22px); } .banner.feint { color: #c9a6ff; } .banner.mid { color: #f0e0c0; font-size: clamp(16px, 2vw, 26px); }
+  .banner.hard { color: #ffb070; } .banner.soft { color: #a9d4ff; font-size: 15px; } .banner.feint { color: #c9a6ff; } .banner.mid { color: #f0e0c0; font-size: 16px; }
   #joined { position: absolute; top: 34%; white-space: nowrap; left: 50%; transform: translate(-50%, -50%) scale(0.96); padding: 14px 26px; font-size: 22px; font-weight: 600; text-align: center; border-radius: 10px; background: rgba(20, 60, 40, 0.92); color: #eafff2; border: 2px solid #6fdc9c; box-shadow: 0 0 30px rgba(111, 220, 156, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 30; }
   /* bench 16: a match starting: a moment of black, the format and who is in it */
   #mstart { position: fixed; inset: 0; z-index: 31; pointer-events: none; opacity: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f0e6d6; text-align: center; }
@@ -290,12 +295,12 @@
   <div class="press" id="tpress">press any button</div>
   <div class="tsnd" id="tsnd">for sound, click or press a key once (browsers don't count a controller's buttons)</div>
   <div class="treplays" id="treplays"></div>
-  <div class="tfoot">bench 33.1 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
+  <div class="tfoot">bench 34 &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div>
 <div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
 </div>
 <div id="menu"><div class="box">
-<div class="top"><h2>Katana duel</h2><span class="dim">bench 33.1 &middot; <span id="mstate"></span></span></div>
+<div class="top"><h2>Katana duel</h2><span class="dim">bench 34 &middot; <span id="mstate"></span></span></div>
 <div class="tabs" id="mtabs"></div>
 <div class="pane" id="pane-play"></div>
 <div class="pane" id="pane-online"></div>
@@ -351,7 +356,7 @@
 <div class="pane" id="pane-replays"></div>
 <div class="foot" id="mfoot"></div>
 </div></div>
-<div id="stage"><div id="fightcall"></div><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kwipe"></div><div class="kfade"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div><div class="kstar"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="joined"></div><div id="mstart"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
+<div id="notes"></div><div id="stage"><div id="fightcall"></div><div id="banner0" class="banner"></div><div id="banner1" class="banner"></div><div id="banner"></div><div id="kc"><div class="kvig"></div><div class="kflash"></div><div class="kwipe"></div><div class="kfade"></div><div class="kbar ktop"></div><div class="kbar kbot"></div><div class="kcap"></div><div class="kskip"></div><div class="kstar"></div></div><div id="prompt"></div><div id="toast" class="panel"></div><div id="joined"></div><div id="mstart"></div><button id="menubtn" title="Menu (Options / Esc)">&#9776; Menu</button><button id="sndbadge" title="Start the sound">&#128263; Sound waits for one click or key</button><div id="hint" class="panel">Options / Esc: menu &middot; controls, online play, settings</div></div>
 <script>
 // === SIM CORE START ===
 // Bench 05: two swordsmen, whole bodies, a sword with weight. A cut accelerates into its target and is
@@ -763,7 +768,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 33.1;
+const RULES_V = 34;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -782,7 +787,7 @@ const v262 = (w) => !!w.rules && (w.rules.v >= 27.1 || (w.rules.v >= 26.2 && w.r
 const v28 = (w) => !!w.rules && w.rules.v >= 28;
 // Bench 29: a sword that comes home (core-z.js), and the grappling from poses (Bench/Docs/BENCH_29_DESIGN.md).
 const v29 = (w) => !!w.rules && w.rules.v >= 29;
-const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w), on33 = v33(w), kas = on33 && (v331(w) ? w.rules.kasumiBody !== false && 2 : !!w.rules.kasumiBody); guardsFor(on, on2, on8, 0, kas); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; if (v331(w)) f.v331 = true; else if (f.v331) f.v331 = false; if (on33) { f.v33 = true; f.kasu = kas; f.alive = !!w.rules.alive && !v331(w); } else if (f.v33) f.v33 = f.kasu = f.alive = false; } };
+const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w), on33 = v33(w), kas = on33 && (v331(w) ? w.rules.kasumiBody !== false && 2 : !!w.rules.kasumiBody); guardsFor(on, on2, on8, 0, kas); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; if (v331(w)) f.v331 = true; else if (f.v331) f.v331 = false; if (v34(w)) f.v34 = true; else if (f.v34) f.v34 = false; if (on33) { f.v33 = true; f.kasu = kas; f.alive = !!w.rules.alive && !v331(w); } else if (f.v33) f.v33 = f.kasu = f.alive = false; } };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -872,6 +877,7 @@ function afterStep(w, f, o, dt) {
     if (f.tai && !f.tai.hit && w.t - f.tai.t0 > 0.5) f.tai = null;   // (one not in a pair any more never had its own ended)
     if (!f.todome && f.kneel > 0) f.kneel = Math.max(0, f.kneel - 1.6 * dt);
   }
+  if (f.v34 && f.down) ukemiStep(w, f, o, dt);           // bench 34 (core-zn.js)
   if (f.v29) tossStep(w, f, o, dt);                      // bench 29 (core-zg.js)
   f.seg = bladeWorld(f);
 }
@@ -883,6 +889,7 @@ function putOut(w, f) {
 }
 // Killed on the ground: they stay there. Part way up, they go back down from there, not in a step.
 function stayDown(w, f) {
+  if (f.v34 && f.down.dir) { ukemiDead(w, f); return; }   // bench 34
   const d = f.down, F = P.cq.fall, lie = smooth(0, F.dur, w.t - d.t) * (1 - smooth(d.until - (d.riseDur || F.rise), d.until, w.t));
   let u = 1; while (u > 0 && smooth(0, 1, u) > lie) u -= 0.01;
   d.t = w.t - u * F.dur; d.until = w.t + 1e6; d.rising = false; d.comeUp = false;
@@ -1258,8 +1265,10 @@ function gaitOffsets(f) {
 // Bench 14.1: the upper body's lean shown for balance (kzBody: [right, forward], as far as it is broken), for the one
 // steering a held arm (with the way they move them), and for breath when still. The hands go with the chest (in
 // swordPoseAt), so the sword and the arms stay together and what is drawn is what cuts.
+// Bench 34: standing, or getting up into the stance he will have (so nothing changes at the moment he is up).
+const standing34 = (f) => !f.down || !!(f.v34 && f.down.way && f.down.way.ends);
 function bodyLean(f) {
-  const Sh = P.cq.show, kzb = f.kuzushi > 0.02 && !f.down ? kzBody(f) : [0, 0], k = Sh.lean * f.kuzushi, io = f.idle > 0 ? idleOffsets(f) : null;
+  const Sh = P.cq.show, kzb = f.kuzushi > 0.02 && standing34(f) ? kzBody(f) : [0, 0], k = Sh.lean * f.kuzushi, io = f.idle > 0 ? idleOffsets(f) : null;
   let F = kzb[1] * k + (io ? io.lean : 0), R = kzb[0] * k * Sh.side;
   if (f.heldLean) { F += f.heldLean[0] - kzb[1] * k; R += f.heldLean[1] - kzb[0] * k * Sh.side; }   // bench 26: held, further (core-u.js heldLeanStep)
   if (f.grab && f.grab.steer) { const d = dirToBody(f, [f.grab.steer[0], 0, f.grab.steer[1]]); F += -d[2] * Sh.holder; R += d[0] * Sh.holder; }
@@ -1298,7 +1307,7 @@ function pose(f) {                                   // world positions and fram
     const L = B.thigh + B.shin - 0.01;
     if (hd < L) need = Math.min(need, ankles[i][1] + Math.sqrt(L * L - hd * hd) + B.hipDown);
   }
-  pelvisY = f.v24 && !f.down && f.hipSink !== undefined ? pelvisY - Math.max(0, f.hipSink) : Math.max(need, pelvisY - 0.05);   // bench 24: eased (hipGive)
+  pelvisY = f.v24 && standing34(f) && f.hipSink !== undefined ? pelvisY - Math.max(0, f.hipSink) : Math.max(need, pelvisY - 0.05);   // bench 24: eased (hipGive)
   const pelvis = [pelvisXZ[0], pelvisY, pelvisXZ[2]];
   // Chest: twisted over the hips and leaning forward.
   const bl = bodyLean(f), kzF = bl.F, kzR = bl.R;   // bench 14.1: off balance the body goes the way it is broken
@@ -1307,7 +1316,7 @@ function pose(f) {                                   // world positions and fram
   // Sword and hands in the world.
   let qSword = Q.mul(yawQ(yawW), sp.q), tsuba = toWorld(f, sp.tsuba), saya = null;
   if (f.v25) {                                         // bench 25: the saya at the hip, drawn back by the left hand; the sword in it goes with it
-    const d = Q.rot(qPelvis, sayaDir), mouth = V.add(pelvis, Q.rot(qPelvis, P.saya.at)), qs = swordFrame(d, Q.rot(qPelvis, [0, 1, 0.3]));
+    const d = Q.rot(qPelvis, f.v34 ? SAYA34.dir : sayaDir), mouth = V.add(pelvis, Q.rot(qPelvis, f.v34 ? SAYA34.at : P.saya.at)), qs = swordFrame(d, Q.rot(qPelvis, [0, 1, 0.3]));
     saya = { at: V.madd(mouth, d, f.sayaOut || 0), q: qs, in: false };
     if (f.iai && f.iai.st === "in") { qSword = qs; tsuba = mouth; saya.in = true; }
     else if (f.iai && f.iai.st === "hilt") { const k = smooth(0, 0.3, f.iai.k || 0); qSword = slerp(qs, qSword, k); tsuba = V.lerp(mouth, tsuba, k); saya = { at: tsuba, q: qSword, in: true }; }
@@ -1332,6 +1341,8 @@ function pose(f) {                                   // world positions and fram
       hand[0] = V.lerp(hand[0], V.add(neckBase, Q.rot(qChest, fh)), k);
     }
   }
+  // Bench 34: a hand that has let go comes down in front of its shoulder, never through it (the elbow went round it in two steps).
+  if (f.v34 && f.noSword) for (const i of [0, 1]) { const at = V.add(neckBase, Q.rot(qChest, [(i ? 1 : -1) * B.shoulderX, -B.shoulderDown, 0])), l = V.len(V.sub(hand[i], at)); if (l < 0.32) hand[i] = V.add(hand[i], Q.rot(qChest, V.scale([i ? 0.3 : -0.3, 0, -0.95], 0.26 * (1 - smooth(0.02, 0.32, l))))); }
   const shoulder = [0, 1].map((i) => shoulderAt(i, neckBase, qChest, hand[i]));   // bench 21: on their collarbones (core-q.js)
   // Head: faces the opponent, stays nearly level when the body leans.
   let qHead = Q.mul(yawQ(yawW + 0.25 * (bd.hanmi + bd.twist)), Q.axis([1, 0, 0], -0.15 * bd.lean));   // eyes stay on the opponent
@@ -1345,6 +1356,7 @@ function pose(f) {                                   // world positions and fram
     if (i === 0 && f.elbow && f.elbow.free) hint = V.norm(V.lerp(hint, Q.rot(qChest, [-1, P.cq.elbow.riseFree, -0.15]), 0.9));   // bench 15.1: the free elbow out and up, level with the shoulder
     // Bench 18: the head is 4 cm higher over the same shoulders: the striking elbow, both hands on, rises as it comes round.
     else if (f.elbow && i === f.elbow.side && P.cq.elbow.rise) hint = V.norm(V.lerp(hint, Q.rot(qChest, [side * 0.9, P.cq.elbow.rise, -0.5]), Math.sin(Math.PI * Math.min(1, f.elbow.t / f.elbow.v.dur))));
+    if (f.v34 && f.iaiK > 0) hint = V.norm(V.lerp(V.norm(hint), Q.rot(qChest, V.norm([side * SAYA34.elbow[0], SAYA34.elbow[1], SAYA34.elbow[2]])), sayaArm(f)));   // bench 34: hands at the saya, the elbows out at his sides
     const r = ik(shoulder[i], hand[i], B.upperArm, B.forearm + 0.04, hint);
     // Bench 11.7: a shoulder swings the upper arm back only so far. Past it (mid-stroke, hands passing close behind the
     // hip), the elbow turns out around the shoulder-to-hand line, just as far as it must.
@@ -1360,8 +1372,9 @@ function pose(f) {                                   // world positions and fram
     }
     // Bench 19: that is the arm as it bends by itself. With the hand on the hilt it ends at a wrist (core-p.js). Not for a
     // hand off the hilt (katate, a grip on their arm), nor the arm that strikes with its elbow.
-    let on = f.noSword ? 0 : 1;
+    let on = f.noSword ? (f.v34 ? 1 - smooth(0, 0.35, f.noSword.k) : 0) : 1;   // (bench 34: let go of over 0.2 s, not in a step)
     if (i === 0) on *= f.grab ? 1 - f.grab.k : (1 - (f.katate || 0)) * (f.toss ? 1 - f.toss.k : 1);
+    if (i === 1 && f.v34) on *= 1 - sayaArm(f);
     if (f.elbow && i === f.elbow.side) { const t = f.elbow.t, D = f.elbow.v.dur; on *= 1 - smooth(0, 0.08, t) * (1 - smooth(D - 0.08, D, t)); }
     const A = { sh: shoulder[i], grip: hand[i], rest: V.sub(r.joint, shoulder[i]), yc: Yc, zc: Zc, b: bladeW, e: edgeW, on, head, trunk: [V.add(pelvis, Q.rot(qWaist, [0, 0.05, 0])), V.add(neckBase, Q.rot(qChest, [0, -0.12, 0]))] };
     if (i === 1 && f.heldBy && f.struggle) A.grip = hand[1];
@@ -1369,7 +1382,7 @@ function pose(f) {                                   // world positions and fram
     return Object.assign({ shoulder: shoulder[i] }, armSolve(f, i, A, r));
   });
   ARM_IN = inArms;
-  NECK_TO = neckWant(head, arm, inArms, f.noSword || f.stuck || f.down ? null : [tsuba, along(S.nagasa)], dirToWorld(f, [0, 0, 1]), dirToWorld(f, [1, 0, 0]));
+  NECK_TO = neckWant(head, arm, inArms, f.noSword || f.stuck || !standing34(f) ? null : [tsuba, along(S.nagasa)], dirToWorld(f, [0, 0, 1]), dirToWorld(f, [1, 0, 0]));
   giveNeck(f, neckBase, neckTop, head, NECK_TO);
   // Legs.
   const leg = [0, 1].map((i) => {
@@ -1393,6 +1406,7 @@ function pose(f) {                                   // world positions and fram
 // where its balance went (down.dir), and is lifted clear of the ground. Rudimentary on purpose: it shows which way
 // and over what, the principle of the throw, not a fall's detail.
 function toppled(f, ps, full) {
+  if (f.v34 && f.down.way && full === undefined) return wayPose(f, ps);   // bench 34 (core-zn.js)
   if (f.down.over && full === undefined && f.tNow - f.down.t < P.toss.legs) return goneOver(f, ps);   // bench 29 (core-zg.js)
   if (full === undefined && satNow(f)) return satDown(f, ps);   // bench 31 (core-zj.js)
   const th = full === undefined ? fallTilt(f) : full;
@@ -2037,7 +2051,7 @@ function footwork(f, o, inp, w, dt) {
   }
   if (!twoOn(w)) { f.p[0] += f.v[0] * dt; f.p[1] += f.v[1] * dt; }
   groundStop(w, f);                                    // bench 33.1 (core-zm.js): no ring any more
-  if (f.down && (f.down.spin || f.down.over)) { f.yawRate = 0; return; }   // bench 16: felled with a twist, the body lies the way it turned (hurtStep), until up
+  if (f.down && (f.down.spin || f.down.over || (f.v34 && f.down.dir))) { f.yawRate = 0; return; }   // bench 16: felled with a twist, the body lies the way it turned (hurtStep), until up
   // Bench 17.1: the finishing thrust's line is fixed as it starts, and so is the body over it: it doesn't turn after one
   // who rolls (the turn carried the line round onto them: a roll never took them out from under it). No homing.
   if (f.todome && f.todome.aimB) { f.yawRate = 0; return; }
@@ -2569,7 +2583,7 @@ function bodyStep(f, dt) {
     t.lean -= 0.22 * Math.max(0, sb[2]); t.shift -= 0.09 * Math.max(0, sb[2]); t.twist += 0.3 * sb[0]; t.drop += 0.06 * mag;
   }
   if (f.down && !f.disabled) { t.drop = P.cq.down.drop; t.lean = P.cq.down.lean; t.twist *= 0.3; t.hanmi *= 0.5; t.shift = -0.05; }
-  if (f.down && f.down.roll && !f.disabled) { t.lean = 0.75; t.drop = 0.55; }   // bench 12.1: curled up, rolling
+  if (f.down && f.down.roll && !f.disabled && !f.v34) { t.lean = 0.75; t.drop = 0.55; }   // bench 12.1: curled up, rolling
   // (Bench 12: the kick's body is posed with its leg, from kickPhase, in pose().)
   if (f.v25 && f.iai && f.iai.st === "pull" && f.iai.dur === P.saya.fast.t[f.iai.kind] && f.iai.kind !== "rear" && f.iai.kind !== "plain") t.twist += P.saya.fast.coil;   // bench 25.1: the hips wind into the pull
   else if (f.iaiFast && f.cut && f.cut.drawn) { t.twist -= P.saya.fast.snap; t.lean += 0.05; }   // and go through with the cut
@@ -3513,6 +3527,7 @@ function setDown(w, i, how, slide, fall) {
   if (o.grab) o.grab = null;
   if (f.kick) { const ft = f.feet[f.kick.foot]; if (ft.swing && ft.swing.cq) ft.swing.t = ft.swing.dur; f.kick = null; }
   w.bind = null;
+  if (f.v34) ukemiDown(w, i, how);                     // bench 34 (core-zn.js)
   cqEvent(w, "down", i, { how, dir: dir.slice() });
 }
 // Bench 14: how far over the body is (radians) at time t, and the turn that puts it there (for pose()).
@@ -4338,7 +4353,7 @@ function cqAfter(w, inp, dt, only) {
     const f = w.f[i], o = w.f[1 - i], n = towardOther(w, i);
     if (f.down) downTrack(w, i);   // bench 17.1: the roll's end, the fall's pivot carried with a roll, new wounds
     if (f.down && w.t >= f.down.until && !(f.disabled && !f.down.rising && fixed(w))) {   // (bench 21.3: the dead don't get up)
-      const rolled = !!f.down.rolled; f.down = null; f.upT = w.t; f.groundGuard = false; f.riseH = 0; f.kuzushi = Math.max(f.kuzushi, rolled ? K.recover.rollK : K.down.after); cqEvent(w, "up", i, { rolled }); }   // bench 17.2: upT (when it got up)
+      const rolled = !!f.down.rolled; if (f.v34) f.upBy = f.down.upBy || null; f.down = null; f.upT = w.t; f.groundGuard = false; f.riseH = 0; f.kuzushi = Math.max(f.kuzushi, f.v34 && f.upBy ? P.ukemi.after[f.upBy] : rolled ? K.recover.rollK : K.down.after); cqEvent(w, "up", i, { rolled }); }   // bench 17.2: upT (when it got up)
     if (f.kick) {
       const kk = f.kick, ft = f.feet[kk.foot], sw = ft.swing;
       kk.t += dt;
@@ -5061,7 +5076,7 @@ const noSteel = (f) => !!f.noSword || inSaya(f);
 const sayaDir = V.norm(P.saya.dir);
 // The sword in its saya, in the fighter's own frame (out: how far along it has come), as hands and blade.
 function sayaSword(f, out) {
-  const a = Q.axis([0, 1, 0], f.bd.hanmi), b = Q.rot(a, sayaDir), at = Q.rot(a, P.saya.at), y = P.body.pelvisY - f.bd.drop;
+  const a = Q.axis([0, 1, 0], f.bd.hanmi), b = Q.rot(a, f.v34 ? SAYA34.dir : sayaDir), at = Q.rot(a, f.v34 ? SAYA34.at : P.saya.at), y = P.body.pelvisY - f.bd.drop;
   const m = [at[0], at[1] + y, at[2] + 0.05 * f.bd.lean - f.bd.shift], ts = V.madd(m, b, -out);
   return { q: swordFrame(b, Q.rot(a, [0, 1, 0.3])), hands: V.madd(ts, b, -P.sword.handsMid), b };
 }
@@ -5549,7 +5564,7 @@ function manyFall(w, i) {
   }
   const pivot = [(f.feet[0].p[0] + f.feet[1].p[0]) / 2, (f.feet[0].p[1] + f.feet[1].p[1]) / 2];
   f.down = { t: w.t, until: w.t + 1e6, how: "slain", dir: away.slice(), pivot, pivotOff: [pivot[0] - f.p[0], pivot[1] - f.p[1]] };   // (finite: pose() eases on what is left of it)
-  nearPivot(f);
+  nearPivot(f); if (f.v34) ukemiDown(w, i, "slain");   // bench 34 (core-zn.js)
   w.events.push({ id: ++w.nEvents, type: "cq", kind: "down", t: w.t, by: i, how: "slain", dir: away.slice() });
 }
 // Each fighter's foe: the nearest in front (behind counts as farther), kept unless another is much nearer. The
@@ -6097,7 +6112,7 @@ function turnForKick(w, i, st) {
   const th = best, mv = (q) => { const r = rot(q[0] - H[0], q[1] - H[2], th); return [H[0] + r[0], H[2] + r[1]]; };
   o.p = mv(o.p); for (const ft of o.feet) { ft.p = mv(ft.p); ft.yaw = wrap(ft.yaw + th); }
   o.yaw = wrap(o.yaw + th); o.v = [0, 0];
-  const d = o.down; d.dir = rot(d.dir[0], d.dir[1], th); d.pivot = mv(d.pivot); if (d.pivotOff) d.pivotOff = [d.pivot[0] - o.p[0], d.pivot[1] - o.p[1]]; if (d.yaw !== undefined) d.yaw = wrap(d.yaw + th);
+  const d = o.down; d.dir = rot(d.dir[0], d.dir[1], th); d.pivot = mv(d.pivot); if (d.pivotOff) d.pivotOff = [d.pivot[0] - o.p[0], d.pivot[1] - o.p[1]]; if (d.yaw !== undefined) d.yaw = wrap(d.yaw + th); if (d.way) turnWay(d.way, th, H);
   cqEvent(w, "stuck-turned", i, { deg: Math.round(th / DEG), sep: +Math.hypot(o.p[0] - f.p[0], o.p[1] - f.p[1]).toFixed(2) });
 }
 // Picked up from the body: the hands are on the hilt again, the point still in them (draw it out, or kick them off).
@@ -6252,14 +6267,13 @@ function groundLie(f) {
   const fwd = [-Math.sin(f.down.yaw === undefined ? f.yaw : f.down.yaw), -Math.cos(f.down.yaw === undefined ? f.yaw : f.down.yaw)], c = d[0] * fwd[0] + d[1] * fwd[1];
   return c > 0.45 ? "prone" : c < -0.45 ? "supine" : "side";
 }
-const LIE_TEXT = { supine: "on the back (supine)", prone: "face down (prone)", side: "on the side" };
 function groundSettled(w, o) { return !!(o.down && !o.disabled && w.t - o.down.t > P.cq.fall.dur + P.ground.settle && w.t < o.down.until - (o.down.riseDur || P.cq.fall.rise)); }
 // Where to finish them: the body under the ribs, as it lies.
 function groundTarget(o) { const po = pose(o); return V.lerp(po.neckBase, po.pelvis, 0.6); }   // below the arms, which lie over the chest
 // Before the step (from cqPre): the one standing, R1 over someone down: the finishing thrust's line and grip.
 function todomeStep(w, i, raw, x, dt) {
   const f = w.f[i], o = w.f[1 - i], G = P.ground;
-  const can = !f.down && !f.noSword && !f.stuck && !f.kick && !f.grab && !f.disabled && groundSettled(w, o);
+  const can = !f.down && !f.noSword && !f.stuck && !f.kick && !f.grab && !f.disabled && groundSettled(w, o) && !(f.v34 && w.t < (f.kickedT || -9) + 0.4);
   let want = 0, grip = f.todome ? f.todome.grip : "normal", tgt = null;
   if (can && raw.thrust) {
     tgt = groundTarget(o);
@@ -6329,7 +6343,7 @@ function groundAfter(w, dt) {
         const pf = pose(f), hips = V.lerp(pf.leg[0].hip, pf.leg[1].hip, 0.5), dx = o.p[0] - hips[0], dz = o.p[1] - hips[2], dl = Math.hypot(dx, dz) || 1, n = [dx / dl, dz / dl];   // away from where they lie
         o.lunge = { t: 0, v: [n[0] * K.push, n[1] * K.push], dur: K.pushFor, driven: true };
         addKuzushi(o, K.kuzushi, n);
-        if (o.todome) { o.todome = null; o.kneel = 0; }
+        if (o.todome) { o.todome = null; o.kneel = 0; if (f.v34) o.kickedT = w.t; }   // (bench 34: and it doesn't begin again while he is still going back)
         if (o.cut && o.cut.kind === "cut" && !o.cut.locked) dropCut(o);
         o.thrust = 0;
         cqEvent(w, "ground-kick", i, { k: K.kuzushi });
@@ -6467,6 +6481,7 @@ function riseHold(w, i, held, dt) {
 // after a hard fall (a blow through a broken posture), a moment later (noRollUntil).
 function groundPress(w, i, m) {
   const f = w.f[i], d = f.down, S = P.ground.up.simple;
+  if (d && f.v34) { ukemiPress(w, i, m); return; }     // bench 34 (core-zn.js)
   if (!d || d.roll || d.rising || f.disabled || f.slain || w.t < (d.noRollUntil || 0)) return;
   if (Math.hypot(m[0], m[1]) > S.stick) { if (w.t - d.t >= P.cq.recover.rollAfter) rollAway(w, i, m); return; }
   if (w.t - d.t + 1e-9 < P.cq.fall.dur) return;
@@ -7826,6 +7841,310 @@ function recvVia(c) {
   c.via = slerp(m, n, 0.5);
 }
 const recvRound = (c, u) => { const a = P.recvRound.at; return u < a ? slerp(c.q0, c.via, u / a) : slerp(c.via, c.q1, (u - a) / (1 - a)); };
+// ================================================================ bench 34: how a man falls, lies and gets up (Docs/UKEMI.md, Bench/Docs/BENCH_34_DESIGN.md)
+const v34 = (w) => !!w.rules && w.rules.v >= 34;
+// ---- hands at the saya
+// Nathan: "strange arm positioning on sheathed sword mode". The hilt was round at his left hip and pointing left of ahead, so the right arm folded across his
+// belly to reach it, its elbow in the middle of him. The iai man (seteiIaiSkill 4560, 9890, 12060, 17900) has it before his navel, nearly level, pointing
+// ahead; both hands come to it from the sides and the elbows stay out beside his ribs.
+const SAYA34 = { at: [-0.05, 0.09, -0.17], dir: V.norm([-0.62, -0.28, 0.8]), elbow: [1, -0.55, 0.35] };
+// How much his arms are that way: all of it with the hand laid on the hilt, none by the time the sword is out (his grip has closed on it), and back as it goes in.
+function sayaArm(f) { const a = f.iai; if (!a) return 0; return a.st === "in" || a.st === "hilt" ? 1 : a.st === "pull" ? 1 - smooth(0, 0.8, a.t / a.dur) : a.st === "noto" ? smooth(P.saya.noto.round, P.saya.noto.round + P.saya.noto.slide, a.t) : 0; }
+// ---- on the ground (Docs/UKEMI.md: the Kodokan's four ukemi films, Docs/frames/*Ukemi_frames)
+// Until now getting up was the fall played backwards: a stiff body tipped upright about its feet. A roll was the same plank, sliding.
+// Nobody in the films lifts a stiff body. What they do is one of a few ways, and which one is settled by the two ends of it:
+//   where it starts: the pose he is in at that moment (never a fixed first frame), how fast that is still moving, how he lies, whether he is held or hurt;
+//   where it ends: on his feet, facing them, where there is room.
+// Between the two go a few shapes from the film whose principle fits. The curve starts in his own pose with its own speed and ends in the stance as it is then.
+//   "rock"   on his back: the legs swing up and down again and carry him over his feet (ushiro 2740 to 2788; at the end of a roll, mae 3320 to 3344)
+//   "knee"   sits up onto one hip over a hand, folds a leg under, one foot, up (mae 956 to 1036, yoko 1924 to 1996)
+//   "hands"  face down: hands, knees, one foot, up
+//   "over"   rolls back over a shoulder; "side": rolls across, onto hands and knees (yoko-mawari 1200 to 1232); toward his feet, the rock goes on further
+//   "back", "front"  a fall no throw's poses are for: he sits into it and his legs go up (ushiro 2676 to 2724; to the side the same, turned: yoko 1876 to 1916);
+//                    or onto his knees and hands. "lie": what every fall settles into: not at attention, one knee up, chin in.
+P.ukemi = {
+  guard: { up: 0.26, feet: 0.04, at: 0.15 },                     // L1 on the ground: the blade across, this far over the middle of him and to his feet's side, however he lies
+  rock: { t: 0.78, dead: 0.38 },                        // s from the floor to his feet; more when the fall has died and the legs must be swung first
+  knee: 1.25, hands: 1.05, over: 1.0, side: 1.1, on: 1.02,
+  live: 0.4,                                           // s after landing that a fall still carries him
+  carry: { back: 1, side: 0.8, thrown: 0.45, blow: 0 },   // how much of it there is to use: a fall, or a throw he is let go of; one put down across a hip or a foot; struck down
+  hurt: 0.5,                                           // a leg hurt this much won't take a squat: the knee way
+  wait: 0.8,                                           // ... this much later with L1 held
+  auto: 1.9,                                           // s from the fall's start, nothing pressed: he gets up the slow way
+  keep: 0.8,                                           // s a press made too soon is kept
+  room: 0.85, go: 0.6, lie: 0.5, after: { rock: 0.38, knee: 0.15, hands: 0.2, over: 0.42, side: 0.4, on: 0.42 }   // m to anyone standing; m his hips land from his feet; s to settle; how unsteady he is on his feet after each
+};
+const WAY = { n: 47 };
+// A pose as numbers: hips, the turns of hips, waist, chest, neck and head, ankles, balls of the feet, the turn of each thigh, and the left hand's place on the floor (and how much it is there).
+function wayFlat(ps) {
+  const kn = ps.leg.map((l) => thighOf(l.hip, l.knee, l.ankle, Q.rot(ps.qPelvis, [0, 0, -1]))), qN = Q.mul(ps.qChest, neckTilt(ps));
+  return [...ps.pelvis, ...ps.qPelvis, ...ps.qWaist, ...ps.qChest, ...qN, ...ps.qHead, ...ps.leg.flatMap((l) => l.ankle), ...ps.leg.flatMap((l) => V.sub(l.ball, l.ankle)), ...kn.flat(), 0, 0, 0, 0];
+}
+// A thigh as a turn: its length along y, its front (where the knee points) along x. (As a place a knee could cross its own leg's line and change sides in a step; a turn can't.)
+function thighOf(hip, knee, ankle, front) { const u = V.norm(V.sub(hip, knee)), ax = V.norm(V.sub(ankle, hip)), d = V.sub(knee, hip), side = V.sub(d, V.scale(ax, V.dot(d, ax))), f = V.add(V.scale(side, 20), front), g = V.sub(f, V.scale(u, V.dot(f, u))); return swordFrame(u, V.len(g) > 1e-4 ? V.norm(g) : V.norm(V.cross(u, [0.3, 0.1, 0.9]))); }
+function neckTilt(ps) { const B = P.body, a = V.norm([0, B.neck * 0.6, -B.neckFwd]), b = V.norm(Q.rot(Q.conj(ps.qChest), V.sub(ps.neckTop, ps.neckBase))); return recvTurn(a, b); }
+const wayX = (a) => Q.axis([1, 0, 0], a);
+// A leg from hip to ankle with the knee to the side it is asked for, and over the floor: a knee that would be in it is turned up about the leg's own line, no further than it must.
+function legOf(hip, an, hint) {
+  const B = P.body, at = (h) => ik(hip, an, B.thigh, B.shin, h); let r = at(hint); if (r.joint[1] >= 0.06) return r;
+  const ax = V.norm(V.sub(an, hip)), flat = (v) => V.sub(v, V.scale(ax, V.dot(v, ax))), a = flat(hint), b = flat([0, 1, 0]), la = V.len(a), lb = V.len(b); if (la < 1e-6 || lb < 1e-6) return r;
+  const u = V.scale(a, 1 / la), ang = Math.atan2(V.dot(ax, V.cross(u, V.scale(b, 1 / lb))), V.dot(u, V.scale(b, 1 / lb))), turn = (x) => at(Q.rot(Q.axis(ax, ang * x), u)); let lo = 0, hi = 1;
+  if (turn(1).joint[1] < 0.06) return turn(1); for (let i = 0; i < 10; i++) { const m = 0.5 * (lo + hi); if (turn(m).joint[1] < 0.06) lo = m; else hi = m; } return turn(hi);
+}
+// One shape. Along x (the way his feet point as he lies on his back; for one face down, the way his head points), h up, s to the right of that; from the point o.
+// phi: degrees his trunk leans back from upright (90: on his back). psi: turned about its own length, his chest to the left. curl: the back rounded; tuck: the chin in.
+function wayKey(F, k) {
+  const B = P.body, at = (m) => [F.o[0] + F.e[0] * m[0] + F.r[0] * m[2], m[1], F.o[1] + F.e[1] * m[0] + F.r[1] * m[2]], D = DEG, y = yawQ(F.yaw), spin = Q.axis([0, 1, 0], (k.psi || 0) * D), c = (k.curl || 0) * D;
+  const q = (f) => Q.mul(y, Q.mul(wayX(k.phi * D), Q.mul(spin, wayX(f * c)))), qP = q(0.45), qW = q(0.2), qC = q(-0.55), qN = Q.mul(qC, wayX(-0.5 * (k.tuck || 0) * D)), qH = Q.mul(qC, wayX(-(k.tuck || 0) * D));
+  const pel = at(k.p), an = k.a.map(at), hint = k.k.map((m) => V.norm([F.e[0] * m[0] + F.r[0] * m[2], m[1], F.e[1] * m[0] + F.r[1] * m[2]]));
+  const ball = [0, 1].map((i) => { const flat = V.add(V.scale([F.e[0], 0, F.e[1]], 0.12), [0, -0.045 - 0.02 * (k.toes ? 1 : 0), 0]), h = smooth(0.12, 0.3, an[i][1]); if (k.toes && k.toes[i] && h <= 0) return V.add(V.scale([F.e[0], 0, F.e[1]], 0.1), [0, -0.05, 0]); if (h <= 0) return flat;
+    const hip = V.add(pel, Q.rot(qP, F.hips[i])), r = ik(hip, an[i], B.thigh, B.shin, hint[i]), sh = V.norm(V.sub(r.end, r.joint)), up = V.norm(V.sub(hint[i], V.scale(sh, V.dot(hint[i], sh)))); return V.lerp(flat, V.add(V.scale(up, 0.1), V.scale(sh, 0.07)), h); });
+  const knee = [0, 1].map((i) => { const hip = V.add(pel, Q.rot(qP, F.hips[i])); const r = legOf(hip, an[i], hint[i]); return thighOf(hip, r.joint, r.end, hint[i]); });
+  const hand = k.hand ? [...at(k.hand), k.hold === undefined ? 1 : k.hold] : [0, 0, 0, 0];
+  return [...pel, ...qP, ...qW, ...qC, ...qN, ...qH, ...an.flat(), ...ball.flat(), ...knee.flat(), ...hand];
+}
+const wayQs = [3, 7, 11, 15, 19, 35, 39];
+// The curve through the shapes: the first is where he was, with the speed he had; the last (null) is where he stands now. Each number by a cubic, the turns kept the short way round.
+const wayUnit = (a) => { for (const j of wayQs) { const l = Math.hypot(a[j], a[j + 1], a[j + 2], a[j + 3]) || 1; for (let x = 0; x < 4; x++) a[j + x] /= l; } return a; };
+function wayAt(d, end, t) {
+  const n = d.at.length, K = d.keys.map((k) => k || end), T = d.at; if (t <= 0) return wayUnit(K[0].slice()); if (t >= T[n - 1]) return wayUnit(K[n - 1].slice());
+  let i = 0; while (i < n - 2 && t > T[i + 1]) i++;
+  const flip = (a, b) => { const o = b.slice(); for (const j of wayQs) if (a[j] * b[j] + a[j + 1] * b[j + 1] + a[j + 2] * b[j + 2] + a[j + 3] * b[j + 3] < 0) for (let x = 0; x < 4; x++) o[j + x] = -o[j + x]; return o; };
+  const A = K[i], B = flip(A, K[i + 1]), Z = i > 0 ? flip(A, K[i - 1]) : null, C = i + 2 < n ? flip(B, K[i + 2]) : null, h = T[i + 1] - T[i], u = (t - T[i]) / h, u2 = u * u, u3 = u2 * u;
+  const out = new Array(WAY.n);
+  for (let x = 0; x < WAY.n; x++) {
+    const s = (B[x] - A[x]) / h, lim = (m) => (m * s <= 0 ? 0 : Math.abs(m) > 3 * Math.abs(s) ? 3 * s : m);   // never past a shape and back (a foot under the floor)
+    const m0 = Z ? lim(((A[x] - Z[x]) / (T[i] - T[i - 1]) * h + s * (T[i] - T[i - 1])) / (h + T[i] - T[i - 1])) : d.v0 ? d.v0[x] : 0, m1 = C ? lim(((C[x] - B[x]) / (T[i + 2] - T[i + 1]) * h + s * (T[i + 2] - T[i + 1])) / (h + T[i + 2] - T[i + 1])) : 0;
+    out[x] = (2 * u3 - 3 * u2 + 1) * A[x] + (u3 - 2 * u2 + u) * h * m0 + (3 * u2 - 2 * u3) * B[x] + (u3 - u2) * h * m1;
+  }
+  return wayUnit(out);
+}
+// The way a joint lies off the line a to b, with a little of `lean` so that a limb nearly straight keeps its side.
+const sideOf = (j, a, b, lean) => { const ax = V.norm(V.sub(b, a)), flat = (v) => V.sub(v, V.scale(ax, V.dot(v, ax))); return V.add(flat(V.sub(j, a)), flat(lean)); };
+// The body in that pose. ps: himself standing, as he would be now: what his arms and sword are doing goes with his chest.
+// His left elbow on the ground (the right too, if his sword is gone): beside and under his arm, whichever way the arm points, in his chest's own directions. Standing, it goes with the guard, and
+// changes sides as the guard does: on the ground there is no guard for it to follow.
+const ELB34 = (() => { const d = V.norm([0.32, -0.3, -0.26]), h = [-0.7, -0.6, 0.35]; return [d, V.norm(V.sub(h, V.scale(d, V.dot(h, d))))]; })();
+// How far round his arm's line the elbow is from there: [the line, the angle].
+function elbAng(qC, x, i) { const m = (v) => (i ? [-v[0], v[1], v[2]] : v), u = V.norm(V.sub(x.hand, x.shoulder)), h = Q.rot(qC, Q.rot(recvTurn(m(ELB34[0]), Q.rot(Q.conj(qC), u)), m(ELB34[1]))), e = V.sub(x.elbow, x.shoulder), g = V.sub(e, V.scale(u, V.dot(e, u))); return V.len(g) > 1e-4 ? [u, Math.atan2(V.dot(V.cross(h, g), u), V.dot(h, g))] : null; }
+function wayBody(f, ps, a, roll, elb) {
+  const B = P.body, v3 = (j) => [a[j], a[j + 1], a[j + 2]], q4 = (j) => [a[j], a[j + 1], a[j + 2], a[j + 3]], qP = q4(3), qW = q4(7), qC = q4(11), qN = q4(15), qH = q4(19), hipR = ps.leg.map((l) => Q.rot(Q.conj(ps.qPelvis), V.sub(l.hip, ps.pelvis)));
+  const pel = v3(0), up = (y) => { const w = V.add(y, Q.rot(qW, [0, P.trunk.low, 0])), nb = V.add(w, Q.rot(qC, [0, B.spine - P.trunk.low, 0])), nt = V.add(nb, Q.rot(qN, [0, B.neck * 0.6, -B.neckFwd])), hd = V.add(nt, Q.rot(qH, [0, B.headUp, -B.headFwd])); return [w, nb, nt, hd]; };
+  let [waist, neckBase, neckTop, head] = up(pel); const low = Math.min(pel[1] - 0.13, neckBase[1] - 0.13, head[1] - 0.11); if (low < 0) { pel[1] -= low; [waist, neckBase, neckTop, head] = up(pel); }
+  // The legs; and a knee pressed on the floor holds the hips up.
+  const legsAt = () => [0, 1].map((i) => { const hip = V.add(pel, Q.rot(qP, hipR[i])), a0 = v3(23 + 3 * i), qT = q4(35 + 4 * i); return { hip, r: ik(hip, [a0[0], Math.max(a0[1], 0.055), a0[2]], B.thigh, B.shin, sideOf(V.add(hip, Q.rot(qT, [0, -1, 0])), hip, [a0[0], Math.max(a0[1], 0.055), a0[2]], Q.rot(qT, [0.25, 0, 0]))) }; });
+  let legs = legsAt(); for (let n = 0; n < 6; n++) { const m = 0.05 - Math.min(legs[0].r.joint[1], legs[1].r.joint[1]); if (m < 0.001) break; pel[1] += m * 1.1; legs = legsAt(); }
+  [waist, neckBase, neckTop, head] = up(pel);
+  const o = { root: ps.root, pelvis: pel, qPelvis: qP, waist, qWaist: qW, neckBase, qChest: qC, neckTop, head, qHead: qH, reachShort: ps.reachShort };
+  o.leg = legs.map(({ hip, r }, i) => { const bl = v3(29 + 3 * i), ball = V.add(r.end, bl); r.joint[1] = Math.max(r.joint[1], 0.045); ball[1] = Math.max(ball[1], 0.015);
+    return { hip, knee: r.joint, ankle: r.end, ball, footYaw: Math.atan2(-bl[0], -bl[2]), footPitch: Math.atan2(-(bl[1] + 0.05), Math.hypot(bl[0], bl[2])), planted: false }; });
+  const inv = Q.conj(ps.qChest), turn = Q.mul(qC, inv), P3 = (p) => V.add(neckBase, Q.rot(turn, V.sub(p, ps.neckBase))), s = ps.sword;
+  o.arm = ps.arm.map((x) => ({ shoulder: P3(x.shoulder), elbow: P3(x.elbow), wrist: P3(x.wrist), hand: P3(x.hand), short: x.short }));
+  if (elb) for (const i of s.dropped ? [0, 1] : [0]) { const x = o.arm[i], q = elbAng(qC, x, i); if (q) { const t = Q.axis(q[0], elb(q[1], i) - q[1]); x.elbow = V.add(x.shoulder, Q.rot(t, V.sub(x.elbow, x.shoulder))); x.wrist = V.add(x.shoulder, Q.rot(t, V.sub(x.wrist, x.shoulder))); } }
+  o.sword = s.dropped ? s : { tsuba: P3(s.tsuba), q: Q.mul(turn, s.q), tip: P3(s.tip), kashira: P3(s.kashira) };
+  // An arm never goes into the floor: the hand is lifted over it, the sword with it, the elbow up. Eased in from 6 cm over it, so nothing is caught up short.
+  const by = [0, 0, 0], soft = (y, m) => (y > m + 0.06 ? 0 : y < m - 0.06 ? m - y : (m + 0.06 - y) ** 2 / 0.24);
+  // (The elbow keeps its side of the arm as the arm swings to its new place: turned with it, never mixed from two sides.)
+  const reach = (i, to, k) => { const x = o.arm[i], out = Q.rot(qC, [i ? 0.05 : -0.05, -0.02, 0.03]), u = V.norm(V.sub(x.hand, x.shoulder)), h = Q.rot(recvTurn(u, V.norm(V.sub(to, x.shoulder))), V.norm(sideOf(x.elbow, x.shoulder, x.hand, out))), r = ik(x.shoulder, to, B.upperArm, B.forearm + 0.04, h); x.elbow = V.lerp(x.elbow, r.joint, k); x.wrist = V.lerp(x.wrist, V.madd(r.joint, V.norm(V.sub(r.end, r.joint)), B.forearm), k); x.hand = V.lerp(x.hand, r.end, k); };
+  const gk = s.dropped || f.stuck ? 0 : smooth(0, 1, f.gIn || 0) * smooth(0, 1, f.gUp || 0);
+  if (gk > 0) { const T = V.lerp(neckBase, pel, 0.6), ax = V.norm([pel[0] - neckBase[0], 0, pel[2] - neckBase[2]]), G = P.ukemi.guard, gg = swordPoseAt(Object.assign({}, f, { give: Object.assign({}, f.give, { r: [0, 0, 0], h: [0, 0, 0] }), defl: Object.assign({}, f.defl, { r: [0, 0, 0] }) }), f.s), c = P3(toWorld(f, V.madd(gg.tsuba, Q.rot(gg.q, [0, 1, 0]), P.sword.nagasa * G.at))) /* where the guard is with nothing on it: what is on it still moves it */, up = gk * smooth(0.8, 0.45, Math.abs(neckBase[1] - pel[1]) / P.body.spine);
+    const m = V.scale(V.sub(V.add(V.madd(T, ax, G.feet), [0, G.up, 0]), c), up); for (const i of [0, 1]) reach(i, V.add(o.arm[i].hand, m), 1); for (const q of ["tsuba", "tip", "kashira"]) o.sword[q] = V.add(o.sword[q], m); }
+  const pl = (f.stuck ? 0 : clamp(a[46], 0, 1)) * (1 - gk);
+  for (const i of [1, 0]) { const x = o.arm[i], m = soft(x.hand[1], 0.055), e = soft(x.elbow[1], 0.05), w0 = x.hand; let to = [x.hand[0], x.hand[1] + m, x.hand[2]], k = clamp(Math.max(m, e) / 0.03, 0, 1);
+    if (i === 0 && pl > 0) { const g = v3(43); to = V.lerp(to, [g[0], Math.max(g[1], 0.045), g[2]], pl); k = Math.max(k, smooth(0, 0.25, pl)); }
+    if (k <= 0) continue; reach(i, to, k); if (x.elbow[1] < 0.045) x.elbow[1] = 0.045; if (i === 1) { const g = V.sub(x.hand, w0); by[0] = g[0]; by[1] = g[1]; by[2] = g[2]; } }
+  if (!s.dropped) for (const n of ["tsuba", "tip", "kashira"]) o.sword[n] = V.add(o.sword[n], by);
+  if (ps.saya) { const t = Q.mul(qP, Q.conj(ps.qPelvis)); o.saya = Object.assign({}, ps.saya, { at: V.add(pel, Q.rot(t, V.sub(ps.saya.at, ps.pelvis))), q: Q.mul(t, ps.saya.q) }); }
+  if (!s.dropped) {                                    // rolling, he holds it out level along the line he turns about, where it can't come under him; and it never goes into the floor
+    const sw = o.sword; let b = Q.rot(sw.q, [0, 1, 0]); const h = o.arm[1].hand;
+    const lay = (to, k) => { const n = V.norm(V.lerp(b, to, k)), g = recvTurn(b, n), R = (p) => V.add(h, Q.rot(g, V.sub(p, h))); sw.tsuba = R(sw.tsuba); sw.q = Q.mul(g, sw.q); b = n; };
+    if (roll) lay(roll(b), 1);
+    sw.tsuba[1] = Math.max(sw.tsuba[1], 0.03);
+    if (sw.tsuba[1] + b[1] * P.sword.nagasa < 0.012) { const y = (0.012 - sw.tsuba[1]) / P.sword.nagasa, c = Math.hypot(b[0], b[2]) || 1, z = Math.sqrt(Math.max(0, 1 - y * y)), n = [b[0] / c * z, y, b[2] / c * z], g = recvTurn(b, n); sw.q = Q.mul(g, sw.q); b = n; }
+    sw.blade = b; sw.edge = Q.rot(sw.q, [1, 0, 0]); sw.omote = Q.rot(sw.q, [0, 0, -1]); sw.tip = V.madd(sw.tsuba, b, P.sword.nagasa); sw.kashira = V.madd(sw.tsuba, b, -P.sword.tsuka);
+    if (sw.kashira[1] < 0.02) { const g = 0.02 - sw.kashira[1]; for (const n of ["tsuba", "tip", "kashira"]) sw[n] = [sw[n][0], sw[n][1] + g, sw[n][2]]; }
+  }
+  return o;
+}
+const wayElb = (d, u) => (own, i) => { const e = d.ends ? smooth(d.at[d.at.length - 1] - 0.4, d.at[d.at.length - 1], u) : 0; return d.th[i] * (1 - smooth(0, 0.3, u)) * (1 - e) + own * e; };   // from where it was, to there; and at the end to his guard's
+// The whole of it turned by th (as a yaw) about c, where he lies: the body turned round on the ground (turnForKick).
+function turnWay(W, th, c) {
+  const C = Math.cos(th), Z = Math.sin(th), qy = yawQ(th), about = W.root ? [0, 0] : [c[0], c[2]];
+  const at = (a, j, p) => { const x = a[j] - p[0], z = a[j + 2] - p[1]; a[j] = p[0] + C * x + Z * z; a[j + 2] = p[1] - Z * x + C * z; };
+  for (const a of [...W.keys, W.v0]) if (a) { const p = a === W.v0 ? [0, 0] : about; for (const j of [0, 23, 26, 43]) at(a, j, p); for (const j of [29, 32]) at(a, j, [0, 0]); for (const j of wayQs) { const q = Q.mul(qy, [a[j], a[j + 1], a[j + 2], a[j + 3]]); for (let x = 0; x < 4; x++) a[j + x] = q[x]; } }
+  if (W.roll) for (const n of [2, 3]) at(W.roll[n], 0, [0, 0]);
+}
+function wayPose(f, ps) {
+  const d = f.down.way, a = wayAt(d, d.ends ? wayFlat(ps) : null, f.tNow - d.t0), R = d.roll, u = f.tNow - d.t0;
+  if (d.root) { a[0] += f.p[0]; a[2] += f.p[1]; for (const j of [23, 26]) { a[j] += f.p[0]; a[j + 2] += f.p[1]; } if (a[46] > 0) { a[43] += f.p[0] * 1; a[45] += f.p[1] * 1; } }
+  const toward = (x, y, k) => { const c = V.cross(x, y), l = V.len(c); return k <= 0 ? x : k >= 1 || l < 1e-5 ? y : Q.rot(Q.axis(V.scale(c, 1 / l), Math.atan2(l, V.dot(x, y)) * k), x); };
+  return wayBody(f, ps, a, R && u < R[1] ? (b) => (u < R[1] - 0.3 ? toward(R[3], R[2], smooth(0, 0.2, u)) : toward(R[2], b, smooth(R[1] - 0.3, R[1], u))) : null, wayElb(d, u));
+}
+// Begin one: from the pose he has, at the speed he has. keys: [s, shape]...; ends: the last of them is his own stance as it is then.
+function wayStart(w, f, name, F, keys, o) {
+  const P0 = pose(f), PA = f.noSword && !f.noSword.k ? pose(Object.assign({}, f, { noSword: null })) : P0, th = PA.arm.map((x, i) => { const q = elbAng(PA.qChest, x, i); return q ? q[1] : 0; }), a = wayFlat(P0), b = f.down.way || f.down.over || f.down.back || w.t - f.down.t > 0.02 ? wayFlat(pose(Object.assign({}, f, { tNow: f.tNow - 1 / 120 }))) : a, sub = !!(o && o.root), off = [f.p[0], f.p[1]];
+  for (const j of wayQs) if (a[j] * b[j] + a[j + 1] * b[j + 1] + a[j + 2] * b[j + 2] + a[j + 3] * b[j + 3] < 0) for (let x = 0; x < 4; x++) b[j + x] = -b[j + x];
+  const v0 = a.map((x, j) => (j >= 43 ? 0 : clamp((x - b[j]) * 120, -8, 8)));
+  if (f.down.way) { const u = f.tNow - f.down.way.t0, h = wayAt(f.down.way, f.down.way.ends ? wayFlat(P0) : null, u); for (let j = 43; j < 47; j++) a[j] = h[j]; if (f.down.way.root && a[46] > 0) { a[43] += off[0]; a[45] += off[1]; } }
+  const K = [a, ...keys.map((k) => (k[1] ? wayKey(F, k[1]) : null))];
+  for (let i = 1; i < K.length; i++) if (K[i] && !(K[i][46] > 0)) { const q = K[i - 1] && K[i - 1][46] > 0 ? K[i - 1] : K[i + 1] && K[i + 1][46] > 0 ? K[i + 1] : null; if (q) { K[i][43] = q[43]; K[i][44] = q[44]; K[i][45] = q[45]; } }   // the hand leaves the floor from where it was, and comes to where it goes
+  if (!(a[46] > 0) && K[1] && K[1][46] > 0) { a[43] = K[1][43]; a[44] = K[1][44]; a[45] = K[1][45]; }
+  if (sub) for (const k of K) if (k) { k[0] -= off[0]; k[2] -= off[1]; for (const j of [23, 26]) { k[j] -= off[0]; k[j + 2] -= off[1]; } if (k[46] > 0) { k[43] -= off[0]; k[45] -= off[1]; } }
+  const r5 = (x) => Math.round(x * 1e5) / 1e5;
+  f.down.way = { name, t0: w.t, at: [0, ...keys.map((k) => k[0])], keys: K.map((k) => (k ? k.map(r5) : null)), v0: v0.map(r5), ends: !!(o && o.ends), root: sub, roll: o && o.roll || null, th: th.map(r5) };
+}
+const wayFrame = (o, e, ps) => { const yaw = Math.atan2(-e[0], -e[1]); return { o, e, r: [Math.cos(yaw), -Math.sin(yaw)], yaw, hips: ps.leg.map((l) => Q.rot(Q.conj(ps.qPelvis), V.sub(l.hip, ps.pelvis))) }; };
+// How he lies now: from the trunk itself. e: where his feet point if he is on his back or side, where his head points if he is face down.
+function layFrame(f, ps) {
+  const t = V.sub(ps.neckBase, ps.pelvis), h = Math.hypot(t[0], t[2]), front = Q.rot(ps.qChest, [0, 0, -1]), down = front[1] < -0.35 && h > 0.2, b = h > 0.15 ? [t[0] / h, t[2] / h] : [Math.sin(f.yaw), Math.cos(f.yaw)];
+  return Object.assign(wayFrame([ps.pelvis[0], ps.pelvis[2]], down ? b : [-b[0], -b[1]], ps), { prone: down });
+}
+const UP = [[0.15, 1, 0], [0.15, 1, 0]], FW = [[1, 0.5, -0.1], [1, 0.5, 0.1]];
+const LIE = { p: [0, 0.14, 0], phi: 84, curl: 14, tuck: 24, a: [[0.7, 0.07, -0.13], [0.42, 0.065, 0.13]], k: UP };
+// What a fall settles into. A dead man lies as he fell, his head on the floor.
+function lieKeys(prone, limp, t) {
+  if (prone) return [[t, { p: [0, 0.15, 0], phi: -84, curl: -4, tuck: limp ? 0 : -22, a: [[-0.8, 0.075, -0.12], [-0.66, 0.075, 0.2]], k: [[0, -1, 0], [0.4, -0.6, 0.7]], hand: limp ? null : [0.36, 0.05, -0.3] }]];
+  return [[t, limp ? { p: [0, 0.135, 0], phi: 88, curl: 0, tuck: -26, a: [[0.8, 0.07, -0.16], [0.68, 0.07, 0.2]], k: [[0.1, 1, -0.3], [0.1, 1, 0.5]] } : LIE]];
+}
+// A fall no throw's poses are for (a shove, a kick, a sweep, a leg that gives). Straight back or to a side he sits into it, his back to where he goes, and the legs come up;
+// forward, his knees and hands meet the floor first. swept: his feet were taken, and are in the air from the start.
+function wayFall(w, f, dir, o) {
+  const G = P.ukemi, ps = pose(f), fd = P.cq.fall.dur, fw = [-Math.sin(f.yaw), -Math.cos(f.yaw)], c = dir[0] * fw[0] + dir[1] * fw[1], L = G.go, limp = o.limp, base = [f.p[0], f.p[1]], feet = ps.leg.map((l) => l.ankle);
+  if (c > 0.45) {
+    const F = wayFrame(base, dir, ps), loc = (p) => [(p[0] - base[0]) * F.e[0] + (p[2] - base[1]) * F.e[1], p[1], (p[0] - base[0]) * F.r[0] + (p[2] - base[1]) * F.r[1]], a = feet.map(loc), dn = [[1, -0.4, 0], [1, -0.4, 0]];
+    wayStart(w, f, "front", F, [[0.36 * fd, { p: [0.12, 0.62, 0], phi: -26, curl: 20, tuck: 10, a: a.map((q) => [q[0], Math.max(0.09, q[1]), q[2]]), k: dn, toes: [1, 1] }], [0.62 * fd, { p: [0.2, 0.42, 0], phi: -52, curl: 10, tuck: 0, a: a.map((q, i) => [-0.22, 0.09, i ? 0.13 : -0.13]), k: dn, toes: [1, 1], hand: [0.74, 0.1, -0.26], hold: limp ? 0 : 0.6 }],
+      [fd, { p: [0.22, 0.19, 0], phi: -78, curl: -6, tuck: -15, a: [[-0.5, 0.1, -0.13], [-0.44, 0.1, 0.16]], k: dn, toes: [1, 1], hand: [0.7, 0.05, -0.28], hold: limp ? 0 : 1 }], ...lieKeys(true, limp, fd + 0.4).map(([t, k]) => [t, Object.assign({}, k, { p: [0.24, k.p[1], 0], a: k.a.map((q) => [q[0] + 0.24, q[1], q[2]]), hand: k.hand && [0.6, 0.05, -0.3] })])], { root: true });
+    return "prone";
+  }
+  // To a side he turns his back into it: from square to 45 degrees off, by how much to a side it is.
+  let e = [-dir[0], -dir[1]]; if (c > -0.8) { const k = (c + 0.8) * 0.7, x = [e[0] + fw[0] * k, e[1] + fw[1] * k], l = Math.hypot(x[0], x[1]) || 1; e = [x[0] / l, x[1] / l]; }
+  const F = wayFrame(base, e, ps), loc = (p) => [(p[0] - base[0]) * F.e[0] + (p[2] - base[1]) * F.e[1], p[1], (p[0] - base[0]) * F.r[0] + (p[2] - base[1]) * F.r[1]], to = [dir[0] * L * F.e[0] + dir[1] * L * F.e[1], dir[0] * L * F.r[0] + dir[1] * L * F.r[1]], H = (k, h) => [to[0] * k, h, to[1] * k], a = feet.map(loc), g = to[1] >= 0 ? 1 : -1, sd = Math.min(1, Math.abs(to[1]) / L), roll = -g * 22 * sd, from = (k, x, h, s) => [to[0] * k + x, h, to[1] * k + s];
+  const S = o.swept, first = o.lead === 0 ? 0 : 1, a1 = a.map((q, i) => (S ? [q[0] + 0.18, 0.2 + (i === first ? 0.12 : 0), q[2]] : [q[0], Math.max(0.07, q[1]), q[2]])), a2 = a.map((q, i) => (S || i === first ? from(0.55, 0.66, limp ? 0.2 : 0.42, i ? 0.12 : -0.12) : [q[0] + 0.05, 0.07, q[2]]));
+  wayStart(w, f, sd > 0.6 ? "aside" : "back", F, [
+    [0.32 * fd, { p: H(0.2, S ? 0.72 : 0.66), phi: S ? 14 : 2, curl: 24, tuck: 12, a: a1, k: FW }],
+    [0.58 * fd, { p: H(0.6, 0.36), phi: 26, psi: roll * 0.5, curl: 34, tuck: 26, a: a2, k: FW }],
+    [0.8 * fd, { p: H(0.92, 0.16), phi: 52, psi: roll, curl: 38, tuck: limp ? 10 : 34, hand: limp ? null : from(1, -0.2, 0.05, -0.5), hold: 0.45, a: [from(1, 0.62, limp ? 0.16 : 0.5, -0.11), from(1, 0.58, limp ? 0.2 : 0.56, 0.11)], k: FW }],
+    [fd, { p: H(1, 0.145), phi: 82, psi: roll, curl: 28, tuck: limp ? 0 : 36, a: limp ? [from(1, 0.72, 0.14, -0.14), from(1, 0.64, 0.2, 0.16)] : [from(1, 0.4, 0.68, -0.1), from(1, 0.36, 0.74, 0.1)], k: FW, hand: limp ? null : from(1, -0.2, 0.05, -0.5) }],
+    ...(limp ? [] : [[fd + 0.24, { p: H(1, 0.14), phi: 85, psi: roll * 0.6, curl: 24, tuck: 32, a: [from(1, 0.6, 0.4, -0.12), from(1, 0.48, 0.42, 0.12)], k: UP, hand: from(1, -0.16, 0.05, -0.46), hold: 0.7 }]]),
+    ...lieKeys(false, limp, fd + (limp ? 0.35 : 0.6)).map(([t, k]) => [t, Object.assign({}, k, { p: H(1, k.p[1]), a: k.a.map((q) => from(1, q[0], q[1], q[2])) })])], { root: true });
+  return sd > 0.6 ? "side" : "supine";
+}
+// Down with no throw's poses for it: this. Called at the end of setDown.
+function ukemiDown(w, i, how) {
+  const f = w.f[i], d = f.down; if (!f.v34 || !d || d.over || d.back) return;
+  if (d.spin || !d.dir) return;                        // (turned round by a blow as he goes: that fall is its own; it settles as the rest do)
+  d.lie = wayFall(w, f, d.dir, { swept: /harai|kick|sweep/.test(how || ""), limp: !!f.disabled, lead: f.leadFlip ? 0 : 1 });
+  d.carry = f.disabled ? 0 : P.ukemi.carry[d.lie === "side" ? "side" : "back"];
+}
+// On his way up, or rolling: where his feet will be. As near as may be to where the way takes him; not on top of anyone standing.
+function standAt(w, f, F, x, s) {
+  let at = [F.o[0] + F.e[0] * x + F.r[0] * s, F.o[1] + F.e[1] * x + F.r[1] * s]; const R = P.ukemi.room;
+  for (const o of w.allF || w.f) { if (o === f || o.down || o.disabled) continue; const v = [at[0] - o.p[0], at[1] - o.p[1]], l = Math.hypot(v[0], v[1]); if (l >= R) continue;
+    const u = [F.o[0] - o.p[0], F.o[1] - o.p[1]], n = Math.hypot(u[0], u[1]), q = l > 0.2 && v[0] * u[0] + v[1] * u[1] > 0 ? [v[0] / l, v[1] / l] : n > 0.1 ? [u[0] / n, u[1] / n] : [-F.e[0], -F.e[1]]; at = [o.p[0] + q[0] * R, o.p[1] + q[1] * R]; }
+  return at;
+}
+// Which way up, and start it. m: the left stick (a roll that way), or null. slow: nothing was pressed.
+function wayUp(w, i, m, slow) {
+  const f = w.f[i], d = f.down, G = P.ukemi, ps = pose(f), F = layFrame(f, ps), k = d.k || 1, land = w.t - d.t - P.cq.fall.dur, legs = Math.max(limbHurt(f, "leg", 0), limbHurt(f, "leg", 1));
+  const live = clamp((d.carry === undefined ? G.carry.thrown : d.carry) * (1 - smooth(0.1, G.live, land)), 0, 1), out = -Math.min(...(w.allF || w.f).filter((o) => o !== f && !o.down && !o.disabled).map((o) => Math.hypot(o.p[0] - F.o[0], o.p[1] - F.o[1])), 9);
+  let way, at, T, dir = null, side = 1;
+  if (m) { const v = bodyToWorld2(f, m), l = Math.hypot(v[0], v[1]) || 1; dir = [v[0] / l, v[1] / l]; const a = dir[0] * F.e[0] + dir[1] * F.e[1], b = dir[0] * F.r[0] + dir[1] * F.r[1]; side = b >= 0 ? 1 : -1; way = F.prone ? "side" : a > 0.6 ? "on" : a < -0.6 ? "over" : "side"; if (F.prone && Math.abs(b) < 0.3) side = 1; }
+  else way = F.prone ? "hands" : slow || legs >= G.hurt ? "knee" : "rock";
+  const D = P.cq.recover.rollDist, nat = way === "rock" ? 0.4 : way === "knee" ? 0.22 : way === "hands" ? 0.1 : 0;
+  at = dir ? standAt(w, f, { o: [F.o[0] + dir[0] * D, F.o[1] + dir[1] * D], e: F.e, r: F.r }, 0, 0) : standAt(w, f, F, nat, 0);
+  let X = (at[0] - F.o[0]) * F.e[0] + (at[1] - F.o[1]) * F.e[1], Y = (at[0] - F.o[0]) * F.r[0] + (at[1] - F.o[1]) * F.r[1];
+  if (way === "rock" && (X < 0.2 || Math.abs(Y) > 0.35)) way = "knee";   // someone is standing where his feet would go
+  T = (way === "rock" ? G.rock.t + G.rock.dead * (1 - live) : way === "on" ? G.on + 0.2 * (1 - live) : way === "over" ? G.over + 0.15 * (1 - live) : G[way]) * k;
+  const yaw = w.round && w.f[1 - i] ? yawToward(at, w.f[1 - i].p) : f.yaw, tn = wrap(yaw - F.yaw), lead = f.leadFlip ? 0 : 1, rear = 1 - lead, g = rear ? 1 : -1;
+  // Where each foot stands at the end, seen from here.
+  const st = (j) => { const x = j === lead ? 0.17 : -0.2, s = j ? 0.1 : -0.1, c = Math.cos(yaw), n = Math.sin(yaw), q = [at[0] + s * c - x * n, at[1] - s * n - x * c]; return [(q[0] - F.o[0]) * F.e[0] + (q[1] - F.o[1]) * F.e[1], j === lead ? 0.06 : 0.09, (q[0] - F.o[0]) * F.r[0] + (q[1] - F.o[1]) * F.r[1]]; };
+  const s0 = st(0), s1 = st(1), feet = [s0, s1], L = (u, h) => [X * u, h, Y * u], toes = [lead === 0 ? 0 : 1, lead === 1 ? 0 : 1], two = (a, b) => (rear === 0 ? [a, b] : [b, a]), K = [];
+  const rockUp = (t0, x0, y0, n) => {                  // from sitting back with the legs coming down, over the feet, and up
+    const B = (u, h) => [lerp(x0, X, u), h, lerp(y0, Y, u)], mid = [(s0[0] + s1[0]) / 2, (s0[2] + s1[2]) / 2], q = (h, x, s) => [mid[0] + x, h, mid[1] + s];
+    K.push([t0, { p: B(0.06, 0.15), phi: 56, curl: 36, tuck: 30, a: [q(0.52, 0.1, -0.11), q(0.5, 0.14, 0.11)], k: FW }]);
+    K.push([t0 + 0.2 * n, { p: B(0.22, 0.17), phi: 16, curl: 40, tuck: 24, a: [lerp3(s0, q(0.2, 0.02, -0.1), 0.5), lerp3(s1, q(0.2, 0.04, 0.1), 0.5)], k: FW }]);
+    K.push([t0 + 0.4 * n, { p: B(0.6, 0.3), phi: -24, curl: 34, tuck: 0, a: feet, k: FW, toes: [1, 1] }]);
+    K.push([t0 + 0.62 * n, { p: B(0.88, 0.5), phi: -38, curl: 24, tuck: -14, a: feet, k: FW, toes }]);
+    K.push([t0 + 0.8 * n, { p: B(0.98, 0.72), phi: -24, curl: 12, tuck: -10, a: feet, k: FW, toes }]); };
+  if (way === "rock") {
+    const n = G.rock.t * k * 0.94, t0 = T - n; if (t0 > 0.12) K.push([t0 * 0.68, { p: [-0.03, 0.17, 0], phi: 90, curl: 42, tuck: 36, a: [[0.2, 0.68, -0.1], [0.26, 0.7, 0.1]], k: FW }]); rockUp(Math.max(0.09, t0), 0, 0, n);
+  } else if (way === "on") {
+    const n = G.rock.t * k; const t0 = T - n; K.push([Math.max(0.12, t0 * 0.7), { p: [0, 0.17, 0], phi: 88, curl: 42, tuck: 36, a: [[0.24, 0.68, -0.1], [0.3, 0.7, 0.1]], k: FW }]); rockUp(Math.max(0.22, t0), X * 0.35, Y * 0.35, n);
+  } else if (way === "knee" || way === "hands") {
+    const kn = two([-0.42, 0.09], null), sg = g * 0.12, fold = (u) => { const m = L(u, 0.09); return [m[0] - 0.36, 0.09, m[2] + sg]; }, up = feet[lead], kd = [[0, 0, 0], [0, 0, 0]]; kd[rear] = [0.8, -0.7, 0]; kd[lead] = [1, 0.6, 0];
+    if (way === "knee") {
+      K.push([0.2 * T, { p: [0, 0.145, g * 0.03], phi: 54, psi: -g * 26, curl: 34, tuck: 22, a: two([0.36, 0.085, g * 0.16], [0.52, 0.065, -g * 0.12]), k: two([0.7, 0.35, g * 0.8], [0.4, 1, -g * 0.1]), hand: [-0.24, 0.05, -0.36] }]);
+      K.push([0.4 * T, { p: [0.03, 0.17, g * 0.05], phi: 12, psi: -g * 22, curl: 26, tuck: 12, a: two([0.26, 0.085, -g * 0.04], [lerp(0.48, up[0], 0.5), 0.062, lerp(-g * 0.12, up[2], 0.5)]), k: two([0.6, 0.15, g], [0.4, 1, -g * 0.1]), hand: [-0.06, 0.05, -0.42] }]);
+    } else {
+      K.push([0.22 * T, { p: [0, 0.18, 0], phi: -60, curl: -14, tuck: -24, a: [[-0.72, 0.09, -0.12], [-0.7, 0.09, 0.14]], k: [[0.3, -1, 0], [0.3, -1, 0]], toes: [1, 1], hand: [0.4, 0.05, -0.26] }]);
+      K.push([0.42 * T, { p: [-0.12, 0.42, 0], phi: -70, curl: 14, tuck: -20, a: [[-0.5, 0.09, -0.12], [-0.5, 0.09, 0.12]], k: [[1, -0.7, 0], [1, -0.7, 0]], toes: [1, 1], hand: [0.36, 0.05, -0.26] }]);
+    }
+    K.push([0.6 * T, { p: L(0.45, 0.4), phi: way === "hands" ? -40 : -30, psi: 0, curl: 22, tuck: -8, a: two(fold(0.7), up), k: kd, toes: two(1, 0), hand: [X * 0.5 + 0.14, 0.05, Y * 0.5 - 0.3], hold: 0.75 }]);
+    K.push([0.76 * T, { p: L(0.72, 0.52), phi: -24, curl: 14, tuck: -10, a: two(lerp3(fold(0.8), feet[rear], 0.35), up), k: kd, toes: two(1, 0) }]);
+    K.push([0.88 * T, { p: L(0.94, 0.72), phi: -20, curl: 10, tuck: -8, a: feet, k: FW, toes }]);
+  } else if (way === "over") {                          // back over a shoulder: the knees come to his face, the toes reach the floor behind his head, the hands push
+    const A = (x, h, s) => [X * x, h, Y * x + s];
+    K.push([0.14 * T, { p: A(0.04, 0.22, 0), phi: 112, curl: 46, tuck: 42, a: [[0.02, 0.66, -0.1], [0.06, 0.7, 0.1]], k: [[-0.6, 0.6, 0], [-0.6, 0.6, 0]] }]);
+    K.push([0.29 * T, { p: A(0.34, 0.45, 0), phi: 154, curl: 50, tuck: 46, a: [A(0.85, 0.62, -0.1), A(0.8, 0.68, 0.1)], k: [[-1, -0.2, 0], [-1, -0.2, 0]] }]);
+    K.push([0.43 * T, { p: A(0.66, 0.5, 0), phi: 216, curl: 52, tuck: 36, a: [A(1.22, 0.3, -0.12), A(1.18, 0.36, 0.12)], k: [[-0.2, -1, 0], [-0.2, -1, 0]] }]);
+    K.push([0.57 * T, { p: A(0.94, 0.4, 0), phi: 284, curl: 40, tuck: 6, a: [A(1.36, 0.09, -0.12), A(1.3, 0.09, 0.12)], k: [[1, -0.5, 0], [1, -0.5, 0]], toes: [1, 1], hand: A(0.45, 0.05, -0.26) }]);
+    K.push([0.72 * T, { p: A(0.99, 0.42, 0), phi: 318, curl: 28, tuck: -10, a: feet, k: FW, toes: [1, 1], hand: A(0.6, 0.05, -0.28), hold: 0.5 }]);
+    K.push([0.86 * T, { p: A(1, 0.68, 0), phi: 336, curl: 14, tuck: -10, a: feet, k: FW, toes }]);
+  } else {                                             // across: tucked, over onto hands and knees, and up turning to them
+    const b = F.prone, A = (y, h, x) => [X * y + x, h, Y * y], q = side, s = F.prone ? -1 : 1, on = [[-s, -0.6, 0], [-s, -0.6, 0]], qA = (y, x, h) => [[X * y + x, h, Y * y - 0.11], [X * y + x, h, Y * y + 0.11]];
+    if (!b) {
+      K.push([0.15 * T, { p: A(0.1, 0.18, 0), phi: 84, psi: -q * 48, curl: 40, tuck: 34, a: qA(0.14, 0.34, 0.26), k: [[0.6, 1, q * 0.5], [0.6, 1, q * 0.5]] }]);
+      K.push([0.3 * T, { p: A(0.42, 0.21, 0), phi: 84, psi: -q * 118, curl: 40, tuck: 30, a: qA(0.46, 0.36, 0.2), k: [[0.5, -0.1, q], [0.5, -0.1, q]] }]);
+    } else {
+      K.push([0.15 * T, { p: A(0.12, 0.19, 0), phi: -84, psi: q * 70, curl: 30, tuck: 24, a: qA(0.1, -0.42, 0.2), k: [[0.6, 0.2, q], [0.6, 0.2, q]] }]);
+      K.push([0.3 * T, { p: A(0.44, 0.2, 0), phi: -86, psi: q * 200, curl: 40, tuck: 30, a: qA(0.46, -0.34, 0.3), k: [[0.6, 1, -q * 0.4], [0.6, 1, -q * 0.4]] }]);
+    }
+    const to = wrap(yaw - (F.yaw + (b ? 0 : Math.PI))), H2 = Object.assign({}, F, { yaw: F.yaw + (b ? 0 : Math.PI) + 0.25 * to }), H3 = Object.assign({}, F, { yaw: F.yaw + (b ? 0 : Math.PI) + 0.75 * to });
+    K.push([0.48 * T, { F: Object.assign({}, F, { yaw: F.yaw + (b ? 0 : Math.PI) }), p: A(0.76, 0.33, 0.1 * s), phi: -76, curl: 26, tuck: -4, a: qA(0.78, 0.4 * s, 0.1), k: on, toes: [1, 1], hand: [X * 0.8 - 0.4 * s, 0.05, Y * 0.8 + (b ? -0.26 : 0.26)] }]);
+    K.push([0.66 * T, { F: H2, p: A(0.94, 0.42, 0.04 * s), phi: -46, curl: 26, tuck: -10, a: [lerp3(qA(0.9, 0.3 * s, 0.1)[0], s0, 0.6), lerp3(qA(0.9, 0.3 * s, 0.1)[1], s1, 0.6)], k: [[Math.cos(H2.yaw - F.yaw), 0.3, -Math.sin(H2.yaw - F.yaw)], [Math.cos(H2.yaw - F.yaw), 0.3, -Math.sin(H2.yaw - F.yaw)]], toes: [1, 1], hand: [X * 0.85 - 0.3 * s, 0.05, Y * 0.85 + (b ? -0.26 : 0.26)], hold: 0.5 }]);
+    K.push([0.83 * T, { F: H3, p: A(1, 0.66, 0), phi: -26, curl: 14, tuck: -10, a: feet, k: [[Math.cos(H3.yaw - F.yaw), 0.4, -Math.sin(H3.yaw - F.yaw)], [Math.cos(H3.yaw - F.yaw), 0.4, -Math.sin(H3.yaw - F.yaw)]], toes }]);
+  }
+  K.push([T, null]);
+  // Turning to them as he comes up: the last shapes already face part of the way.
+  const keys = K.map(([t, q]) => [t, q]);
+  if (way !== "side") for (const [t, q] of keys) if (q && t > 0.5 * T) { const u = smooth(0.45, 1, t / T); q.F = Object.assign({}, F, { yaw: F.yaw + tn * u }); const c = Math.cos(tn * u), n = Math.sin(tn * u); q.k = q.k.map((h) => [h[0] * c + h[2] * n, h[1], h[2] * c - h[0] * n]); }
+  const flat = keys.map(([t, q]) => [t, q]);
+  wayStartF(w, f, way, F, flat, { ends: true, roll: dir ? [0, 0.85 * T, way === "side" ? [F.prone ? F.e[0] : -F.e[0], 0.06, F.prone ? F.e[1] : -F.e[1]] : [F.r[0], 0.06, F.r[1]], ps.sword.dropped ? [1, 0, 0] : ps.sword.blade.slice()] : null });
+  d.rising = true; d.riseDur = T; d.until = w.t + T; d.lift = { from: f.p.slice(), at, yaw0: f.yaw, yaw, t0: w.t, T }; d.upBy = way; d.want = null;
+  if (dir) { d.roll = w.t; d.rollEnd = w.t + T; d.comeUp = true; d.rolled = true; d.rollDir = dir.slice(); const n = towardOther(w, i); cqEvent(w, "roll", i, { dir: [+dir[0].toFixed(2), +dir[1].toFixed(2)], toward: dir[0] * n[0] + dir[1] * n[1] > 0.3, way }); }
+  else cqEvent(w, "rise", i, { k: +(k).toFixed(2), way, live: +live.toFixed(2) });
+}
+const lerp3 = (a, b, u) => V.lerp(a, b, u);
+// (Each shape may face its own way: a man turning as he rises.)
+function wayStartF(w, f, name, F, keys, o) { const made = keys.map(([t, q]) => [t, q ? wayKey(q.F || F, Object.assign({}, q, q.F ? { F: null } : {})) : null]); wayStart(w, f, name, F, keys.map(([t]) => [t, null]), o); const W = f.down.way, r5 = (x) => Math.round(x * 1e5) / 1e5;
+  for (let i = 0; i < made.length; i++) if (made[i][1]) W.keys[i + 1] = made[i][1].map(r5);
+  const K = W.keys, hand = (a, b) => { a[43] = b[43]; a[44] = b[44]; a[45] = b[45]; };
+  if (K[0][46] > 0.05) for (let i = 1; i < K.length; i++) if (K[i] && !(K[i][46] > 0) && W.at[i] < 0.26) { hand(K[i], K[0]); K[i][46] = K[0][46] * (1 - W.at[i] / 0.26); }   // a hand on the floor takes a quarter of a second to leave it
+  for (let i = 1; i < K.length; i++) if (K[i] && !(K[i][46] > 0) && K[i - 1] && K[i - 1][44] > 0) hand(K[i], K[i - 1]);
+  for (let i = K.length - 2; i >= 0; i--) if (K[i] && !(K[i][46] > 0) && !(K[i][44] > 0) && K[i + 1] && K[i + 1][44] > 0) hand(K[i], K[i + 1]);
+}
+// Cross on the ground (groundPress). Too soon (still falling, held, or stunned by the blow) it is kept, and he goes when he can: pressed as he lands, the fall still carries him.
+function ukemiPress(w, i, m) { const f = w.f[i], d = f.down; if (d.rising || d.roll || f.disabled || f.slain) return; d.want = { m: Math.hypot(m[0], m[1]) > P.ground.up.simple.stick ? m.slice() : null, t: w.t }; }
+const heldDown = (w, f, o) => !!(o && o.toss && o.toss.done === null && o.toss.k > 0.5 && !o.down && (w.allIds ? w.allIds(f) : w.f.indexOf(f)) === o.toss.who);
+// Each step, for one who is down.
+function ukemiStep(w, f, o, dt) {
+  const d = f.down, G = P.ukemi, i = w.f.indexOf(f); if (!d || !d.dir) return;
+  const t = w.t - d.t, fd = P.cq.fall.dur;
+  if (!d.way && t >= fd) { const ps = pose(f), F = layFrame(f, ps); if (d.carry === undefined) d.carry = d.spin ? G.carry.blow : d.back ? G.carry.back : G.carry.thrown; d.lie = F.prone ? "prone" : d.lie === "side" ? "side" : "supine"; const limp = !!f.disabled;
+    wayStart(w, f, "lie", F, [...(F.prone || limp ? [] : [[0.24, { p: [0, 0.15, 0], phi: 84, curl: 24, tuck: 30, a: [[0.62, 0.36, -0.12], [0.5, 0.4, 0.12]], k: UP }]]), ...lieKeys(F.prone, limp, G.lie + (F.prone || limp ? 0 : 0.1))], { root: true }); }
+  if (d.rising && d.lift) {                            // his feet are where he will stand on them; he goes there, turning to them
+    const L = d.lift, u = clamp((w.t - L.t0) / L.T, 0, 1), k = smooth(0.05, 0.85, u), y = smooth(0.35, 1, u); f.p = V2lerp(L.from, L.at, k); f.v = [0, 0]; f.yaw = wrap(L.yaw0 + wrap(L.yaw - L.yaw0) * y); f.yawRate = 0;
+    const tg = stanceTargets(f, blendPose(f.s)); f.feet.forEach((ft, j) => { ft.p = tg[j].p.slice(); ft.yaw = tg[j].yaw; ft.heel = tg[j].heel; ft.swing = null; }); return;
+  }
+  if (!d.rising && d.until < w.t + 1e5) d.until = Math.max(d.until, w.t + (d.riseDur || G.knee) + 0.05);   // he is up when the way up is done, not before
+  if (f.disabled || f.slain || d.noRise || d.until > w.t + 1e5 || t < fd || w.t < (d.noRollUntil || 0)) return;
+  if (heldDown(w, f, o)) { if (d.want) d.want.t = w.t; return; }
+  if (d.want && w.t - d.want.t <= G.keep) wayUp(w, i, d.want.m, false);
+  else if (t >= G.auto * (d.k || 1) + (f.groundGuard ? G.wait : 0)) wayUp(w, i, null, true);   // by himself, in the end, whatever is over him (behind L1 he waits a little longer)
+}
+// Killed on the way up, or on the floor: he goes down from where he is.
+function ukemiDead(w, f) { const d = f.down, ps = pose(f), F = layFrame(f, ps); d.rising = false; d.comeUp = false; d.roll = null; d.lift = null; d.until = w.t + 1e6; if (d.t > w.t - P.cq.fall.dur - 0.01 && d.way && !d.way.ends) { return; }
+  const h = ps.pelvis[1]; wayStart(w, f, "lie", F, [...(h > 0.3 ? [[0.22, { p: [0, 0.3, 0], phi: F.prone ? -50 : 36, curl: 26, tuck: 8, a: ps.leg.map((l, j) => [(l.ankle[0] - F.o[0]) * F.e[0] + (l.ankle[2] - F.o[1]) * F.e[1], 0.08, (l.ankle[0] - F.o[0]) * F.r[0] + (l.ankle[2] - F.o[1]) * F.r[1]]), k: F.prone ? [[1, -0.4, 0], [1, -0.4, 0]] : FW }]] : []), ...lieKeys(F.prone, true, h > 0.3 ? 0.55 : 0.4)], { root: true }); }
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -10039,7 +10358,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "33.1";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "34";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -10259,41 +10578,71 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     }).join("") + `</div>`;
   }
   const WAZA_EN = { "de-ashi-harai": "De-ashi-harai (the foot taking weight, swept)", "ko-uchi-gari": "Ko-uchi-gari (inside reap, to the heel)", "o-soto-gari": "O-soto-gari (outside reap)", "sasae-tsurikomi-ashi": "Sasae-tsurikomi-ashi (ankle blocked, drawn over)", "okuri-ashi-harai": "Okuri-ashi-harai (both feet swept together)", "o-uchi-gari": "O-uchi-gari (great inside reap)", "ko-soto-gari": "Ko-soto-gari (small outside reap)", "tai-otoshi": "Tai-otoshi (body drop, over the leg)" };
-  function drawPrompt() {
-    const DW = duelWorld(), [A, B] = DW.f;
-    if (A.edgeOn && A.edgeOn.region === "neck" && !B.disabled) promptEl.innerHTML = `Your edge is at their neck<small>${A.edgeOn.t < P.draw.settle ? "hold it there" : "draw it along its length: step back"} (${Math.round((100 * A.edgeOn.acc) / A.edgeOn.need)}%)</small>`;
-    else if (B.edgeOn && B.edgeOn.region === "neck" && !A.disabled) promptEl.innerHTML = `Their edge is at your neck<small>L1 to fend it off, or press in under it</small>`;
-    else if (A.stuck && A.stuck.o) { const sep = Math.hypot(A.stuck.o.p[0] - A.p[0], A.stuck.o.p[1] - A.p[1]);   // bench 15.4; bench 17
-      promptEl.innerHTML = `Your sword is through them, stuck<small>left stick back to draw it out &middot; you keep hold of it as they go down: hold L2 to let go &middot; ${A.stuck.plant ? "your foot is on them: D-pad up again kicks off" : sep > P.stuck.kickMax ? "too far for a kick to reach them" : sep >= P.stuck.kickMin ? "D-pad up: kick them off it" : "D-pad up: put your foot on them"} &middot; L3: shove them off</small>`; }
-    else if (A.disabled || B.disabled) promptEl.innerHTML = "";
-    else if (B.down && A.noSword) promptEl.innerHTML = `They are down, ${LIE_TEXT[B.down.lie] || "on the ground"}<small>empty-handed: go to them, D-pad up stamps on their head or body (it hits harder on the ground) &middot; or pick up a sword: Circle held by it</small>`;   // bench 17.3
-    else if (B.down && !A.down) promptEl.innerHTML = `They are down, ${LIE_TEXT[B.down.lie] || "on the ground"}<small>${A.todome ? (A.todome.grip === "reverse" ? "reverse grip, kneeling: keep R1 held" : "the point turns down over them: keep R1 held") : "go to them and hold R1: the finishing thrust &middot; with &#9651; held too, close: the reverse grip, kneeling"} &middot; a cut that lands cuts deep</small>`;   // bench 17
-    else if (A.down) {
-      const dn = A.down;
-      const controls = "&#10005;: get up &middot; &#10005; with the left stick: roll that way and up";
-      promptEl.innerHTML = dn.roll ? "Rolling, and up"
-        : dn.rising ? "Getting up"
-        : `You are down, ${LIE_TEXT[dn.lie] || "on the ground"}<small>${controls} &middot; ${dn.lie === "prone" ? "face down: no guard" : "L1 to guard"} &middot; D-pad up to kick</small>`;
+  // ---- words on the screen (bench 34). Nathan, of the big line over the fighters: it "hides pieces of (impairs visibility) and distracts from the battle", and the
+  // grappling ones "appear, change, and disappear too fast". So: nothing is written over the fighters. What you can do now is a small bar under their
+  // feet (a hint), what just happened is a short list at the left edge (notes), and each has its row in Settings, View.
+  // A hint shows once it has been true for a third of a second, stays long enough to read, and changes its words only when what they say has settled.
+  const HINT = { wait: 0.35, min: 2.2, urgent: 1.1, words: 0.4, gap: 0.3, long: 7, few: 3, cur: null, want: null, wantT: 0, seen: {}, off: {}, done: null, outT: 9, said: 0 };
+  try { HINT.seen = JSON.parse(localStorage.getItem("kd.hintSeen") || "{}") || {}; HINT.off = JSON.parse(localStorage.getItem("kd.hintOff") || "{}") || {}; } catch (e) {}
+  const hintKeep = () => { try { localStorage.setItem("kd.hintSeen", JSON.stringify(HINT.seen)); localStorage.setItem("kd.hintOff", JSON.stringify(HINT.off)); } catch (e) {} };
+  // What there is to say now: k which hint it is, t its few words, s what to do, now: it is gone in half a second.
+  function hintNow() {
+    const DW = duelWorld(), [A, B] = DW.f; if (!A || !B || REC.play || ui.menu || ui.title || !ui.hinted) return null;   // (not while the first line, "Options: menu", is up there)
+    if (A.edgeOn && A.edgeOn.region === "neck" && !B.disabled) return { k: "neck", t: "Your edge is at their neck", s: "hold it there, then step back to draw it" };
+    if (B.edgeOn && B.edgeOn.region === "neck" && !A.disabled) return { k: "neckMe", t: "Their edge is at your neck", s: "L1 fends it off, or press in under it", now: true };
+    if (A.stuck && A.stuck.o) return { k: "stuck", t: "Your sword is stuck in them", s: "left stick back draws it out &middot; D-pad up: a foot on them &middot; L3 shoves &middot; L2 lets go" };
+    if (A.disabled || B.disabled) return null;
+    if (B.down && A.noSword) return { k: "stomp", t: "They are down", s: "go to them: D-pad up stamps &middot; hold &#9675; by a sword to pick it up" };
+    if (B.down && !A.down) return A.todome ? { k: "finishing", t: "The finishing thrust", s: "keep R1 held" } : { k: "finish", t: "They are down", s: "go to them and hold R1: the finishing thrust &middot; with &#9651; too, kneeling" };
+    if (A.down) return { k: "down", t: "You are down", s: `&#10005;: get up &middot; &#10005; with the left stick: roll that way and up${A.down.lie === "prone" ? "" : " &middot; L1: guard"} &middot; D-pad up: kick` };
+    if (A.noSword) return { k: "noSword", t: A.noSword.taken !== undefined ? "Your sword was taken" : "Your sword is on the ground", s: `${world.many ? "get to any sword" : "get to it"} and hold &#9675;` };
+    if (A.iai && A.iai.st === "in") return { k: "saya", t: "Sword in its scabbard", s: "flick the right stick: draw and cut in one &middot; L1: draw into a block &middot; D-pad down: just draw" };
+    if (B.noSword) return { k: "theyNoSword", t: "They have lost their sword", s: "cut before they reach it" };
+    if (B.ashi && !B.ashi.done) return { k: "foot", t: "Their foot comes for yours", s: "<b>&#10005; now</b> takes it back", now: true };
+    if (B.koshi) return { k: "hip", t: "They turn in to throw you", s: "<b>&#9633; now</b> drops your hips", now: true };
+    if (A.grab) {
+      const elbow = A.grab.on === "elbow", way = brokenWay(B), open = way && [0, 1].map((j) => ashiFor(DW, 0, j)).find((x) => x && !/harai/.test(x.waza));   // bench 26: which way their balance is, and what is there for it
+      return { k: "hold", t: `You hold their ${elbow ? "elbow" : "wrist"}`, s: open ? `they tip ${way}: <b class="ok">&#10005; ${open.waza}</b>` : B.cq.breakT > 0.6 ? "your grip is slipping" : `left stick moves them &middot; &#10005; as their foot lands sweeps it${elbow ? " &middot; &#10005; with the stick back: hip throw" : ""}` };
     }
-    else if (A.noSword) promptEl.innerHTML = `${A.noSword.taken !== undefined ? "Your sword was taken" : "Your sword is on the ground"}<small>${world.many ? "get to any sword on the ground" : "get to it"} and hold Circle to pick it up &middot; Circle held on them grips, even empty-handed &middot; Circle tap still kicks</small>`;   // bench 17.2
-    else if (A.iai && A.iai.st === "in") promptEl.innerHTML = `Your sword is in its scabbard<small>flick the right stick: across, up or down, to draw and cut in one &middot; L1: draw into the roof &middot; ${world.rules && world.rules.sword ? "" : "R1: the hilt in the face (&#9633; held: the belly) &middot; "}D-pad down, or push the stick slowly: just draw</small>`;
-    else if (B.noSword) promptEl.innerHTML = `They have lost their sword<small>cut now, before they reach it</small>`;
-    else if (B.ashi && !B.ashi.done) promptEl.innerHTML = `Their foot comes for yours<small><b>&#10005; now</b>: take the foot back (tsubame-gaeshi)</small>`;
-    else if (B.koshi) promptEl.innerHTML = `They turn in for the hip<small><b>&#9633; now</b>: drop your hips</small>`;
-    else if (A.grab) {
-      // Bench 14: what the hold lets me do, and what their feet are doing (the moment for a foot).
-      const c = B.cq, how = c.pullHow, brace = (B.low || 0) > 0.3 && !how, on = A.grab.on === "elbow" ? "elbow" : "wrist";
-      const doing = brace ? "they brace (hips drop)" : how === "thumb" ? "<b>they work against your thumb</b>" : how === "back" ? "<b>they pull back</b>: go with it" : how === "fingers" ? "they pull toward your fingers" : "";
-      const way = brokenWay(B), open = [0, 1].map((j) => ashiFor(DW, 0, j)).find((x) => x && !/harai/.test(x.waza));   // bench 26: which way their balance is, and what is there for it
-      const moving = [0, 1].some((j) => { const q = B.feet[j].swing; return q && !q.cq && q.t + P.held.contact.sweep > 0.65 * q.dur && q.t + P.held.contact.sweep < q.dur + P.held.landed; });   // bench 26: pressed now, my foot meets it as it lands
-      promptEl.innerHTML = `You hold their ${on}${doing ? ": " + doing : ""}${moving ? ' &middot; <b class="ok">a foot is up: &#10005;</b>' : ""}${way ? ` &middot; balance broken to their <b>${way}</b>${open ? `: <b class="ok">&#10005; ${open.waza}</b>` : ""}` : ""}${c.breakT > 0.6 ? ' &middot; <b class="warn">your grip is slipping</b>' : ""}<small>left stick moves them &middot; &#10005;: take a foot${on === "elbow" ? " &middot; &#10005; with the stick back: hip throw" : ""} &middot; let go of &#9675; to release</small>`;
-    }
-    else if (B.grab) promptEl.innerHTML = `They hold your ${B.grab.on === "elbow" ? "elbow" : "wrist"}${A.cq.breakT > 0.5 ? ': <b class="ok">working free</b>' : ""}<small>pull steadily: toward their thumb (your left) is quickest &middot; &#10005; tap with the stick to a side: tenkan &middot; &#9675;: kick &middot; their foot coming: &#10005; takes yours back</small>`;
-    else if ((A.low || 0) > 0.6 && separation(DW) < P.shot.range) promptEl.innerHTML = `Low (orimi)<small>Circle: shoot for the legs (morote-gari) &middot; into a cut coming down, or a sprawl, it fails</small>`;
-    else if (B.kick && B.kick.caught && B.kick.caught.by === 0) promptEl.innerHTML = `Their kick is inside its arc<small><b>&#9675; now</b>: take the leg (o-soto-guruma)</small>`;
-    else if (DW.bind) promptEl.innerHTML = `Tsubazeriai: bound at the guards<small>left stick: push (their weight goes back), or give way and they fall in &middot; right stick held to a side: over the guards onto their neck &middot; R1 hilt &middot; &#10005; / &#9675; elbow, twice knee, together roundhouse &middot; let go of L3: body check${world.rules && world.rules.grapple ? " &middot; hold &#9675;: grip their arm" : ""}</small>`;
-    else if (world.many && world.rules && world.rules.v >= 25 && !A.iai && (() => { const r = rearFoe(world, world.f[0], [0, -1]); return r && r.l < 2.1; })()) promptEl.innerHTML = `Someone is close behind you<small>left stick toward them and R1: thrust behind, without turning</small>`;   // bench 25: the camera doesn't show them
-    else promptEl.innerHTML = "";
+    if (B.grab) return { k: "held", t: `They hold your ${B.grab.on === "elbow" ? "elbow" : "wrist"}`, s: "pull steadily to your left to break it &middot; &#10005; with the stick to a side: turn away &middot; &#9675;: kick" };
+    if ((A.low || 0) > 0.6 && separation(DW) < P.shot.range) return { k: "low", t: "Low", s: "&#9675; goes for their legs" };
+    if (B.kick && B.kick.caught && B.kick.caught.by === 0) return { k: "kick", t: "You are inside their kick", s: "<b>&#9675; now</b> takes the leg", now: true };
+    if (DW.bind) return { k: "bind", t: "Locked at the guards", s: `left stick: push, or give way &middot; right stick held to a side: onto their neck &middot; R1: the hilt &middot; &#10005; or &#9675;: elbow${world.rules && world.rules.grapple ? " &middot; hold &#9675;: grip" : ""}` };
+    if (world.many && world.rules && world.rules.v >= 25 && !A.iai) { const r = rearFoe(world, world.f[0], [0, -1]); if (r && r.l < 2.1) return { k: "rear", t: "Someone is close behind you", s: "left stick toward them and R1: thrust behind" }; }   // bench 25: the camera doesn't show them
+    return null;
+  }
+  // The next state of the bar for what is true now (kept apart from the page, so a check can run it).
+  function hintStep(H, now, dt, mode) {
+    if (now && (mode === "off" || H.off[now.k] || (mode === "few" && (H.seen[now.k] || 0) >= H.few && !(H.cur && H.cur.k === now.k)))) now = null;
+    if (!now || (H.done && H.done !== now.k)) H.done = null;                      // read it once, a while: not again until something else has been true
+    if (now && now.k === H.done) now = null;
+    if ((now ? now.k : null) === (H.want ? H.want.k : null)) H.wantT += dt; else { H.wantT = 0; }
+    H.want = now; const c = H.cur;
+    if (!c) { H.outT += dt; if (now && H.outT >= (now.now ? 0 : H.gap) && H.wantT >= (now.now ? 0 : H.wait)) { H.cur = Object.assign({ t0: 0, wordsT: 0, next: null }, now); H.seen[now.k] = (H.seen[now.k] || 0) + 1; return "new"; } return null; }
+    c.t0 += dt;
+    if (c.told) { if (c.t0 >= 1.6) { H.cur = null; H.outT = 0; return "gone"; } return null; }
+    if (now && now.k === c.k) {
+      if (c.t0 > H.long && mode === "few") { H.done = c.k; H.cur = null; H.outT = 0; return "gone"; }
+      if (now.s === c.s && now.t === c.t) { c.next = null; c.wordsT = 0; return null; }
+      if (c.next === now.t + now.s) c.wordsT += dt; else { c.next = now.t + now.s; c.wordsT = 0; }
+      if (c.wordsT >= H.words) { c.t = now.t; c.s = now.s; c.next = null; return "words"; } return null; }
+    if (mode === "off" || H.off[c.k] || c.t0 >= (c.now ? H.urgent : H.min) || (now && now.now)) { H.cur = null; H.outT = now && now.now ? 9 : 0; return "gone"; }
+    return null;
+  }
+  function drawPrompt(dtF) {
+    const how = hintStep(HINT, hintNow(), Math.min(0.1, dtF || 0), ui.menu || ui.title ? "off" : ui.hints), c = HINT.cur; if (how === "new") hintKeep();
+    if (how === "gone" || (!c && promptEl.className)) promptEl.className = "";
+    if (c && (how === "new" || how === "words")) { promptEl.innerHTML = `<b>${c.t}</b> <span>${c.s}</span><small>Create${pads().length ? "" : " (X)"}: don't show this again</small>`; promptEl.className = "on"; }
+  }
+  // Create (X) with a hint up: that one never again. True if there was one.
+  function hintDismiss() { const c = HINT.cur; if (!c || c.told) return false; HINT.off[c.k] = 1; hintKeep(); promptEl.innerHTML = "<span>Gone for good. All of them: Settings, View</span>"; c.told = true; c.t0 = 0; return true; }
+  // What just happened: up to three at the left edge, each for four seconds, the newest under the others. None pushes another out before it can be read.
+  const NOTES = { list: [], stay: 4, most: 3, el: document.getElementById("notes") };
+  function note(text) { if (!ui.notes) return; const l = NOTES.list, last = l[l.length - 1]; if (last && last.text === text) { last.n++; last.t = 0; } else l.push({ text, t: 0, n: 1 }); NOTES.dirty = true; }
+  function drawNotes(dtF) {
+    const l = NOTES.list; if (!l.length && !NOTES.dirty) return; for (const x of l) x.t += dtF;
+    const n0 = l.length; for (let i = 0; i < l.length;) if (l[i].t > NOTES.stay || (l.length > NOTES.most && l[i].t > 1.2) || l.length > 6 || !ui.notes) l.splice(i, 1); else i++;
+    if (l.length !== n0 || NOTES.dirty) { NOTES.el.innerHTML = l.slice(0, NOTES.most).map((x) => `<div>${esc(x.text)}${x.n > 1 ? ` &times;${x.n}` : ""}</div>`).join(""); NOTES.dirty = false; }
   }
   let toastT = 0;
   function cqText(e) {
@@ -10432,9 +10781,9 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     return { pos: V.add(V.madd(V.madd(a, u, -2.4), right, 0.75), [0, 0.85, 0]), look: V.add(V.madd(a, u, d * 0.6), [0, 0.25, 0]) };
   }
   // Bench 13.3: how close they are, eased, for the dynamic camera (1 within 1.1 m of each other, 0 past 2.2 m).
-  ui.dynCam = true;
+  ui.dynCam = true; ui.hints = "few"; ui.notes = true; ui.strokeNames = true;   // bench 34: the words on the screen
   ui.dashTiers = false;   // bench 13.4: dash strength (13.31) and the double step (13.3) are out, kept in the code for later
-  try { const v = localStorage.getItem("kd.dyncam"); if (v === "0") ui.dynCam = false; } catch (e) { /* storage unavailable */ }
+  try { const v = localStorage.getItem("kd.dyncam"); if (v === "0") ui.dynCam = false; const h = localStorage.getItem("kd.hints"); if (h === "off" || h === "always") ui.hints = h; if (localStorage.getItem("kd.notes") === "0") ui.notes = false; if (localStorage.getItem("kd.strokeNames") === "0") ui.strokeNames = false; } catch (e) { /* storage unavailable */ }
   ui.camClose = 0;
   function camCloseStep(dt) {
     const a = world.f[0].p, b = duelWorld().f[1].p, want = 1 - smooth(1.1, 2.2, Math.hypot(a[0] - b[0], a[1] - b[1]));
@@ -10779,7 +11128,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     const pressed = (n) => now[n] && !prev[n] && !ui.title;   // bench 11.9: on the title a press only starts the game
     if (!sndOk() && p.buttons.some((bt) => bt && bt.pressed)) soundResume();   // bench 11.91: works once the page has had a click or key
     // Bench 15.1: the soft right stick is off the pad (its code stays: toggleSoft); D-pad up and down are the kicks.
-    if (i === 0) { if (pressed(17)) toggleSound(); if (pressed(9)) toggleMenu(); if (pressed(11)) cycleCam(); if (pressed(8)) cyclePanel();   // bench 11.6: Options is the menu, Create the right panel
+    if (i === 0) { if (pressed(17)) toggleSound(); if (pressed(9)) toggleMenu(); if (pressed(11)) cycleCam(); if (pressed(8) && !hintDismiss()) cyclePanel();   // bench 11.6: Options is the menu, Create the right panel
       // Bench 15 (Nathan): the D-pad is for the fight, not for slow motion or the opponent's level (those are in the
       // menu, and Z and the level keys on the keyboard). Bench 15.1: with several to fight, left and right go through
       // them in a fixed order (the order they came into reach); up and down are the kicks.
@@ -10980,7 +11329,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -11096,7 +11445,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   function gather(dt) {
     padDt = dt || 1 / 60;
     for (const c of edge) {
-      if (c === "Escape") toggleMenu(); if (c === "KeyB") toggleMenu("online"); if (c === "KeyH") toggleMenu("controls"); if (c === "KeyX") cyclePanel();
+      if (c === "Escape") toggleMenu(); if (c === "KeyB") toggleMenu("online"); if (c === "KeyH") toggleMenu("controls"); if (c === "KeyX" && !hintDismiss()) cyclePanel();
       if (ui.menu) continue;   // the rest are for the fight
       if (c === "KeyR") askReset();
       if (c === "KeyP" && world.round.state === "over" && !REC.play) recSave();
@@ -11166,7 +11515,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   // Bench 15.1: two banners, yours and the one you face; in a fight of several the others' strokes get none.
   const bannerSlot = (i) => (!world.many ? i : i === 0 ? 0 : i === world.many.focus[0] ? 1 : -1);
-  function showBanner(i, cls, text, sub, hold) { const sl = bannerSlot(i); if (sl < 0 || !banners[sl]) return; i = sl; const b = banners[i]; b.className = "banner " + cls; b.innerHTML = text + (sub ? `<small>${sub}</small>` : ""); b.style.opacity = 1; bannerT[i] = hold; }
+  function showBanner(i, cls, text, sub, hold) { if (!ui.strokeNames) return; const sl = bannerSlot(i); if (sl < 0 || !banners[sl]) return; i = sl; const b = banners[i]; b.className = "banner " + cls; b.innerHTML = text + (sub ? `<small>${sub}</small>` : ""); b.style.opacity = 1; bannerT[i] = hold; }
   function updateBanners(dtF) {
     for (let sl = 0; sl < 2; sl++) {
       const i = sl === 0 || !world.many ? sl : world.many.focus[0], f = world.f[i];
@@ -11216,23 +11565,23 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
       if (e.id <= lastEvents) continue;
       soundEvent(e); musEvent(e); try { hapticEvent(e); } catch (er) { /* presentation only */ }
       if (e.type === "receive") lastRecv = { e, t: e.t };
-      if (e.type === "waza") { lastWaza = e; say(`${e.by === 0 ? "You" : "They"}: ${e.label}`); }
+      if (e.type === "waza") { lastWaza = e; note(`${e.by === 0 ? "You" : "They"}: ${e.label}`); }
       if (e.type === "stroke") bannerHold[e.by] = e.raise ? null : { name: strokeName(e) };
       if (e.type === "stroke" && !e.raise && world.f[e.by].cut && world.f[e.by].cut.feint) bannerHold[e.by] = null;   // bench 13.1: the R2 feint says FEINT when it checks
       if (e.type === "strokeEnd" && e.why === "done" && bannerHold[e.by]) bannerHold[e.by].ended = true;
       if (e.type === "strokeEnd" && (e.why === "feint" || e.why === "morph")) { bannerHold[e.by] = null; showBanner(e.by, "feint", e.why === "feint" ? "FEINT" : "MORPH", e.why === "feint" ? (e.feintTap ? "R2 tapped: the start of a cut, checked" : "pulled back") : "turned into another cut", 0.9); }
-      if (e.type === "step") say(`${e.by === 0 ? "You" : "They"}: ${e.kind}`);
-      if (e.type === "dashTier" && e.by === 0) say(`dash strength ${e.tier + 1}: hold, then let go`);   // bench 13.31
+      if (e.type === "step") note(`${e.by === 0 ? "You" : "They"}: ${e.kind}`);
+      if (e.type === "dashTier" && e.by === 0) note(`dash strength ${e.tier + 1}: hold, then let go`);   // bench 13.31
       if (e.type === "stroke" && e.by === 0) { lastStroke = e; strokePeak = 0; marks.push(lastMark = { t: e.t, raise: e.raise, k: e.raise ? "raise" : feel(e.h) }); }
       if (e.type === "strokeEnd" && e.by === 0) { lastStrokeEnd = Object.assign({ tipPeak: strokePeak, raise: !!(lastStroke && lastStroke.raise) }, e); if (lastMark && !lastMark.raise) lastMark.k = e.feintTap ? "feint" : feel(e.h);   // hardness settles over the first 60 ms
         if (e.why !== "done") marks.push({ t: e.t, k: e.why }); }
       if (e.type === "cut" && e.decisive && personIn(e)) slowMo = 0.5;   // bench 17.3: not for the computer killing the computer
-      if (e.type === "fend") say(`${e.by === 0 ? "You" : "They"} fended the edge off the neck`);
-      if (e.type === "cq") { const t = cqText(e); if (t) say(t); }
-      if (e.type === "beaten") say(e.on === 0 ? "You are beaten to death" : e.by === 0 ? "You beat them to death" : "Beaten to death");   // bench 17.3
-      if (e.type === "great" && e.by === 0) say("The great cut goes");   // bench 14 (14.1: no warning on screen for theirs)
-      if (e.type === "great-miss") say(e.by === 0 ? "Your great cut meets air: you are over your front foot" : "Their great cut meets air: they are over their front foot");
-      if (e.type === "sever") { say(e.by === 0 ? `Cut through: their ${e.part}` : `Your ${e.part}: cut through`); try { FX.onSever(world, e, !personIn(e)); } catch (er) { /* presentation only */ } kcNote(e); }
+      if (e.type === "fend") note(`${e.by === 0 ? "You" : "They"} fended the edge off the neck`);
+      if (e.type === "cq") { const t = cqText(e); if (t) note(t); }
+      if (e.type === "beaten") note(e.on === 0 ? "You are beaten to death" : e.by === 0 ? "You beat them to death" : "Beaten to death");   // bench 17.3
+      if (e.type === "great" && e.by === 0) note("The great cut goes");   // bench 14 (14.1: no warning on screen for theirs)
+      if (e.type === "great-miss") note(e.by === 0 ? "Your great cut meets air: you are over your front foot" : "Their great cut meets air: they are over their front foot");
+      if (e.type === "sever") { note(e.by === 0 ? `Cut through: their ${e.part}` : `Your ${e.part}: cut through`); try { FX.onSever(world, e, !personIn(e)); } catch (er) { /* presentation only */ } kcNote(e); }
       if (e.type === "blade" && (e.kind === "receive" || e.kind === "kiriotoshi")) lastMeet = e;
       if (e.type === "iai" && e.kind === "clear") shake = Math.max(shake, 0.022);   // bench 25.1: a drawn cut kicks the view as the point clears
       if (e.type === "iai" && e.kind === "hilt" && personIn(e)) { hitStop = Math.max(hitStop, 0.04); shake = Math.max(shake, 0.02); }
@@ -12978,7 +13327,11 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
         SR("Right panel", SEG("panel", PANELS.map((p) => [p, p[0].toUpperCase() + p.slice(1)]), ui.panel, { cols: 3 }), "Create or X changes it in the fight.") +
         SR("Slash trails", SW("trails", ui.trails, no), "T changes it in the fight.") +
         SR("Kill replay", SW("killcam", ui.killCam, no), "&#10005; skips it; online, everyone playing must agree.") +
-        SR("Slow motion", SW("slow", ui.slow, no), "Z changes it in the fight.") + (no ? `<div class="sh">Trails, the kill replay and slow motion are the host's.</div>` : ""),
+        SR("Slow motion", SW("slow", ui.slow, no), "Z changes it in the fight.") +
+        `<div class="sec">Words on the screen</div>` +
+        SR("Hints", SEG("hints", [["off", "Off"], ["few", "First few times"], ["always", "Always"]], ui.hints, { cols: 3 }) + (Object.keys(HINT.off).length || Object.keys(HINT.seen).length ? B_("hintsback", "Show them all again") : ""), "The bar at the bottom: what you can do now. First few times: each one three times, then never. Create, while one is up, stops that one.") +
+        SR("What just happened", SW("notes", ui.notes), "The short list at the left: throws, sweeps, grips, blocks.") +
+        SR("Stroke names", SW("strokenames", ui.strokeNames), "The name of each cut, top left and right.") + (no ? `<div class="sh">Trails, the kill replay and slow motion are the host's.</div>` : ""),
       sound: () => SR("Sound", SW("sound", SND.on) + B_("sndtest", "Test"), `<span class="${sndOk() ? "ok" : "warn"}">${!SND.on ? "Off. Touchpad or N." : sndOk() ? "Playing." : "Held back by the browser: click the page, or press a key."}</span>`) +
         SR("Speakers", B_("sndpick", "Choose", { cls: "wide" }) + (sndOuts.length ? `<div class="seg g1">${sndOuts.map((d) => B_("sndsink", (d.pad ? "&#127918; " : "") + esc(d.label), { v: d.id })).join("")}</div>` : ""), `Now: ${esc(sndOutName || (SND.ctx && SND.ctx.sinkId ? "the one chosen" : "the default output"))}`) +
         `<div class="sec">Volume</div>` + VOL_KEYS.map(([k, l]) => SR(l, `<div class="step">${B_("vol", "&minus;", { v: k + ":-", disabled: VOL[k] <= 0 })}<b>${Math.round(VOL[k] * 100)}%</b>${B_("vol", "+", { v: k + ":+", disabled: VOL[k] >= 1.5 })}</div>`, k === "steel" && ui.clash === "off" ? "Steel is off, below." : "")).join("") +
@@ -13043,7 +13396,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function menuRender() {
     if (!ui.menu) return;
-    const key = JSON.stringify([ui.menuTab, STAGE.full, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.sword, ui.sheathed, ui.guardFeet, ui.kasumiBody, ui.many, ui.autoSwitch, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, ui.rumble, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().map(padKey), connectedPads.map(padKey), sndOutName, sndOuts.length,
+    const key = JSON.stringify([ui.menuTab, STAGE.full, ui.hints, ui.notes, ui.strokeNames, Object.keys(HINT.off).length, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.sword, ui.sheathed, ui.guardFeet, ui.kasumiBody, ui.many, ui.autoSwitch, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, ui.rumble, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().map(padKey), connectedPads.map(padKey), sndOutName, sndOuts.length,
       world.score, world.draws, REC.ver, !!REC.last, !!REC.play, REC.play && REC.play.done, REC.note, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
@@ -13149,6 +13502,10 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     else if (act === "gmeter" && net.role !== "guest") { ui.gmeter = !ui.gmeter; try { localStorage.setItem("kd.gmeter", ui.gmeter ? "1" : "0"); } catch (e) {} }
     else if (act === "injury" && net.role !== "guest") { ui.injury = !ui.injury; try { localStorage.setItem("kd.injury", ui.injury ? "1" : "0"); } catch (e) {} }
     else if (act === "killcam" && net.role !== "guest") { ui.killCam = !ui.killCam; try { localStorage.setItem("kd.killcam", ui.killCam ? "1" : "0"); } catch (e) {} }
+    else if (act === "hints") { ui.hints = v; try { localStorage.setItem("kd.hints", v); } catch (e) {} }
+    else if (act === "hintsback") { HINT.off = {}; HINT.seen = {}; hintKeep(); }
+    else if (act === "notes") { ui.notes = !ui.notes; NOTES.dirty = true; try { localStorage.setItem("kd.notes", ui.notes ? "1" : "0"); } catch (e) {} }
+    else if (act === "strokenames") { ui.strokeNames = !ui.strokeNames; if (!ui.strokeNames) for (const b of banners) b.style.opacity = 0; try { localStorage.setItem("kd.strokeNames", ui.strokeNames ? "1" : "0"); } catch (e) {} }
     else if (act === "dyncam") { ui.dynCam = !ui.dynCam; try { localStorage.setItem("kd.dyncam", ui.dynCam ? "1" : "0"); } catch (e) {} }
     else if (act === "clash" && (CLASH[v] || v === "off")) { ui.clash = v; try { localStorage.setItem("kd.clash", v); } catch (e) {} if (SND.ctx && SND.on) { SND.cur = SND.cat.steel; clash(SND.ctx.currentTime + 0.01, 0.8, 0, 1); } }
     net.menuKey = "";
@@ -13786,7 +14143,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     if (hudT <= 0) { hud.className = "panel " + ui.panel; if (ui.panel !== "hidden") hud.innerHTML = hudHtml(info); hudT = 0.1;
       const hw = ui.panel === "hidden" ? 14 : hud.offsetWidth + 28;
       stageEl.style.setProperty("--hudw", hw + "px"); stageEl.style.setProperty("--stagem", Math.round(Math.max(14, Math.min(Math.max(330, hw), (innerWidth - 600) / 2))) + "px"); }   // bench 15.31: centred on the window, never under 600 px wide
-    drawBodies(); drawPrompt(); updateBanners(dtF);
+    drawBodies(); drawPrompt(dtF); drawNotes(dtF); updateBanners(dtF);
     const r = world.round;
     if (r.state === "over") {
       banner.style.display = "block";
