@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 37.1</title>
+<title>Katana duel, bench 37.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -776,7 +776,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 37.1;   // (bench 37.1 changes no rule: recorded steel, only heard; bench 37 none either: where the belly cut is drawn, and the feet following the guard and the grappling start on)
+const RULES_V = 37.2;   // (bench 37.2: the left arm at the end of a cut, core-zr.js; bench 37.1 changes no rule: recorded steel, only heard; bench 37 none either: where the belly cut is drawn, and the feet following the guard and the grappling start on)
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -1105,7 +1105,7 @@ function plainPose(f, s) {
     // The arms reach out through the middle of every cut: a cut lands at full extension.
     const cp = c.path || cutPath(c), sw = Math.sin(Math.PI * clamp(u, 0, 1)), bulge = cp.bulge * sw;
     const lw = cp.low * sw;                         // a low line: hands forward and down toward their legs
-    const fr = cutFrame(c, u);
+    const fr = f.v372 ? longEnd(f, c, u, cutFrame(c, u)) : cutFrame(c, u);   // bench 37.2 (core-zr.js)
     return Object.assign({}, bp, { q: fr.q, roll: fr.roll, hands: V.add(V.add(V.lerp(c.h0, c.h1, uh), windUp(f, c, u) || [0, 0, 0]), [0, 0.06 * bulge - P.low.hands[1] * lw, -0.1 * bulge - (P.cutDyn.reach + (c.great ? P.great.reach : 0)) * sw - P.low.hands[2] * lw]), u });
   }
   if (f.poseOff) return Object.assign({}, bp, { q: f.poseOff.roll ? Q.mul(Q.mul(f.poseOff.q, bp.q), Q.axis([0, 1, 0], f.poseOff.roll)) : Q.mul(f.poseOff.q, bp.q), roll: f.poseOff.roll || 0, hands: V.add(bp.hands, f.chK ? [f.poseOff.h[0], f.poseOff.h[1], f.poseOff.h[2] - FAR351.out * f.chK] : f.poseOff.h) });
@@ -1156,6 +1156,7 @@ function swordPoseAt(f, s) {
     if (f.v22) {
       const own = swingReach(b, (isGreat(f) ? P.swing.great : 0) + P.swing.level.rise * (f.levelK || 0), f.v23 ? P.form.out : 0);
       own[1] = Math.min(own[1], hands[1] + P.swing.lift + P.swing.across * (f.acrossK || 0) + (isGreat(f) ? P.swing.great : 0));   // the arms reach out; they don't lift the sword on its way down
+      if (f.lowK > 1e-3) own[1] -= P.longEnd.low * f.lowK;   // bench 37.2 (core-zr.js)
       reach = V.lerp(own, reach, f.rightK || 0);
       if (f.riseK > 1e-3) reach = V.lerp(reach, riseReach(b), f.riseK);
     }
@@ -2508,6 +2509,7 @@ function swordStep(f, w, inp, dt) {
   if (f.fp && !limp) extT = Math.max(extT, armsOut(f));   // bench 36 (core-zr.js)
   f.ext += (extT - f.ext) * Math.min(1, dt / (extT > f.ext ? (f.aw ? P.film.out : P.ext.tauOut) : f.v22 ? P.swing.tauBack : P.ext.tauBack));
   if (f.v22) rightHand(f, dt);
+  if (f.v372) lowHands(f, dt);                         // bench 37.2 (core-zr.js)
   // Bench 11.9: a committed tsuki (R1 pressed with R2 held, no cut under way): the body steps in, the point goes
   // further, and it stays out to the end.
   const TC = P.thrust.committed, thrPress = !!inp.thrust && !f.thrPrev;
@@ -7348,7 +7350,7 @@ function tossStep(w, f, o, dt) {
   const x = f.toss;
   if (x) {
     const t = w.t - x.t0, mine = (w.allIds ? w.allIds(o) : 1 - w.f.indexOf(f)) === x.who, fall = P.cq.fall.dur;
-    if (x.done === null && (f.down || f.disabled || f.flinch > 0 || (mine && !o.down) || t > fall + T.hold || (t > 0.15 && (f.cut || f.receive || f.thrust > 0.1 || f.lunge || Math.hypot(f.v[0] - x.v[0], f.v[1] - x.v[1]) > 0.7)))) x.done = w.t;
+    if (x.done === null && (f.down || f.disabled || f.flinch > 0 || (mine && !o.down) || t > fall + T.hold || (t > 0.15 && (f.cut || f.receive || f.thrust > 0.1 || f.lunge || (Math.hypot(f.v[0] - x.v[0], f.v[1] - x.v[1]) > 0.7 && (!f.v372 || Math.hypot(f.v[0], f.v[1]) > Math.hypot(x.v[0], x.v[1]))))))) x.done = w.t;   // bench 37.2: going after him he bumped into him, and being slowed by that let go of him a sixth of a second into most throws from the wrist
     x.v = [0, 0];
     if (x.lunge && x.done === null && t < fall + 0.2) lungeStep(f, x);   // bench 31
     else if (mine && o.down && x.done === null && !o.down.over && t < fall) {   // one falling away from him, he goes with him
@@ -8372,8 +8374,9 @@ const riseTiming = (w, f) => (f.rise ? w.t - f.rise.t0 < P.suriStick.fresh : f.c
 //   filmHips     his hips turn his chest to the hands, so the arms don't fold across him; he doesn't sink into a cut
 P.body36 = true;                                      // what a round that does not say has (the checks from before 36 turn it off)
 const v36 = (w) => !!w.rules && w.rules.v >= 36;
+const v372 = (w) => !!w.rules && w.rules.v >= 37.2;      // the left arm at the end of a cut (below)
 const SW36 = [["armWeight", "aw"], ["filmPosture", "fp"], ["filmArms", "fa"], ["filmHips", "fh"]];
-function stamp36(w, f) { const on = v36(w); for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
+function stamp36(w, f) { const on = v36(w); if (v372(w)) f.v372 = true; else if (f.v372) f.v372 = false; for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
 
 // ---- arms with weight
 // The fastest in the clips, smoothed over a sixth of a second as they are read: hands 4.1 m/s from the hips, pushed 41 m/s/s, an upper arm 555 degrees a second, a forearm 640.
@@ -8439,6 +8442,20 @@ function filmBody(f, t, bp, dt) {
 }
 // The arms go out with the cut, however fast it is, and are long from its first third to its end: 48 cm from the shoulders half way, 53 at the end. (They went out with the point's speed.)
 const armsOut = (f) => { const c = f.cut; return !c || c.kind !== "cut" || c.h === undefined || c.great || c.feint || !(c.dir && (c.back || 0) > 0.3) ? 0 : lerp(P.readable.softExt, 1, c.h) * smooth(P.film.from[0], P.film.from[1], cutU({ s0: c.sStart, s1: c.s1b }, f.s)); };
+// Bench 37.2: the left arm. At the end of a cut the men's left arm is as good as long, ours was folded (41 to 45 cm from the shoulder, of 52): the hilt lay along his arms, so
+// the left hand sat a hand's width behind the right with nowhere to go, and the right arm was out already. Three things of theirs give it room:
+//   the chest goes on round until the hands are right of its middle (8 to 13 cm in their kesa, 12 to 16 rising; P.hips36.aim), not in a cut to his right (aimOff);
+//   a falling cut ends with its hilt nearer level (up, rad at most) and the hands lower (low, m).
+// The last two only from late in the stroke (late), when it has been through them: from its start they took the edge off L1 against a kesa (68 of 100 taken, then 47).
+P.longEnd = { up: 0.3, down: [0.3, 0.75], back: [0.3, 0.6], low: 0.12, late: [0.6, 1] };   // down, back: how far down, and from how far back, a cut has to go for it
+const longCut = (f, st) => (f.fp && st.dir && !st.great && !st.feint && !st.drawn ? smooth(P.longEnd.down[0], P.longEnd.down[1], -st.dir[1]) * smooth(P.longEnd.back[0], P.longEnd.back[1], st.back || 0) : 0);
+function lowHands(f, dt) { const c = f.cut && f.cut.kind === "cut" ? f.cut : null, k = c ? longCut(f, c) * smooth(P.longEnd.late[0], P.longEnd.late[1], cutU({ s0: c.sStart, s1: c.s1b }, f.s)) : 0; if (c && c.dir) f.wentX = c.dir[0]; f.lowK = (f.lowK || 0) + (k - (f.lowK || 0)) * Math.min(1, dt / (k > (f.lowK || 0) ? 0.04 : 0.25)); }
+function longEnd(f, c, u, fr) {
+  const L = P.longEnd, k = longCut(f, c) * smooth(L.late[0], L.late[1], u), b = Q.rot(fr.q, [0, 1, 0]), n = Math.hypot(b[0], b[2]);
+  if (k < 1e-3 || n < 0.2 || b[1] >= 0) return fr;
+  const p = Math.atan2(-b[1], n), a = Math.min(p, L.up) * k;                     // turned up about the level line across the blade
+  return { q: Q.mul(Q.axis(V.norm(V.cross(b, [0, 1, 0])), a), fr.q), roll: fr.roll };
+}
 function windUp(f, c, u) {                             // m up and back, laid on a cut's hands
   if (!f.fp || !c.dir || c.great || c.drawn) return null;
   const w = smooth(0.2, 0.7, c.dir[1]) * smooth(0, 0.1, c.h0[2]) * smooth(0.02, 0.22, u) * (1 - smooth(0.36, 0.62, u)); if (w > 1e-3) return [0, -P.film.low * w, 0];   // rising out of waki they pass his hip low, on long arms, not up against his belly
@@ -8448,10 +8465,10 @@ function windUp(f, c, u) {                             // m up and back, laid on
 // ---- the hips and the legs
 // In the clips the hands stay in front of the chest, within 8 cm of its middle, through every cut: in a level cut the hips turn 75 degrees and take it with them.
 // Ours crossed the arms over a chest that stayed behind: up to 28 cm across. The hips also stay up: 2 cm lower as a cut ends, ours 8.
-P.hips36 = { across: 0.05, share: 0.9, hips: 0.65, most: 75 * DEG, drop: 0.3, near: [0.16, 0.34], pace: 350 * DEG };
+P.hips36 = { aim: 0.1, share2: 1, aimOff: [0.2, 0.8], near2: 0.02, across: 0.05, share: 0.9, hips: 0.65, most: 75 * DEG, drop: 0.3, near: [0.16, 0.34], pace: 350 * DEG };
 function hipsDrive(f, t, bp, k) {
-  const H = P.hips36, h = V.lerp(swordPoseAt(f, f.s).hands, bp.hands, 0.35), r = Math.hypot(h[0], h[2]), at = -Math.atan2(h[0], -h[2]), is = t.hanmi + t.twist, e = wrap(at - is);
-  const free = Math.asin(Math.min(1, H.across / Math.max(0.1, r))), over = Math.sign(e) * Math.max(0, Math.abs(e) - free) * H.share * smooth(H.near[0], H.near[1], r) * k, to = clamp(is + over, -H.most, H.most) - is;
+  const H = P.hips36, h = V.lerp(swordPoseAt(f, f.s).hands, bp.hands, 0.35), r = Math.hypot(h[0], h[2]), aim = f.v372 ? Math.asin(Math.min(1, H.aim * (1 - smooth(H.aimOff[0], H.aimOff[1], f.wentX || 0)) / Math.max(0.1, r))) : 0;
+  const at = -Math.atan2(h[0], -h[2]) + aim, is = t.hanmi + t.twist, e = wrap(at - is), free = Math.asin(Math.min(1, (f.v372 ? H.near2 : H.across) / Math.max(0.1, r))), over = Math.sign(e) * Math.max(0, Math.abs(e) - free) * (f.v372 ? H.share2 : H.share) * smooth(H.near[0], H.near[1], r) * k, to = clamp(is + over, -H.most, H.most) - is;
   if (over * to > 0) { t.hanmi += to * H.hips; t.twist += to * (1 - H.hips); }
   const x = t.drop - bp.drop; if (x > 0) t.drop -= k * (1 - H.drop) * x;
 }
@@ -11054,7 +11071,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "37.1";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "37.2";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -12025,7 +12042,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "37" || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "37.1" || file.bench === "37" || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
