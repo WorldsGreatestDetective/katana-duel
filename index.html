@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 35.2</title>
+<title>Katana duel, bench 36</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -768,7 +768,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 35.2;
+const RULES_V = 36;
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -787,7 +787,7 @@ const v262 = (w) => !!w.rules && (w.rules.v >= 27.1 || (w.rules.v >= 26.2 && w.r
 const v28 = (w) => !!w.rules && w.rules.v >= 28;
 // Bench 29: a sword that comes home (core-z.js), and the grappling from poses (Bench/Docs/BENCH_29_DESIGN.md).
 const v29 = (w) => !!w.rules && w.rules.v >= 29;
-const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w), on33 = v33(w), kas = on33 && (v331(w) ? w.rules.kasumiBody !== false && (v35(w) ? 3 : 2) : !!w.rules.kasumiBody); guardsFor(on, on2, on8, 0, kas); for (const f of w.f) { f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; if (v331(w)) f.v331 = true; else if (f.v331) f.v331 = false; if (v34(w)) f.v34 = true; else if (f.v34) f.v34 = false; if (v35(w)) f.v35 = true; else if (f.v35) f.v35 = false; if (v351(w)) f.v351 = true; else if (f.v351) f.v351 = false; if (v352(w)) f.v352 = true; else if (f.v352) f.v352 = false; if (on33) { f.v33 = true; f.kasu = kas; f.alive = !!w.rules.alive && !v331(w); } else if (f.v33) f.v33 = f.kasu = f.alive = false; } };
+const stampRules = (w) => { const on5 = w.rules && w.rules.v >= 25, on4 = v24(w), on = v22(w), on1 = v221(w), on2 = v23(w), on8 = v28(w), on33 = v33(w), kas = on33 && (v331(w) ? w.rules.kasumiBody !== false && (v35(w) ? 3 : 2) : !!w.rules.kasumiBody); guardsFor(on, on2, on8, 0, kas); for (const f of w.f) { stamp36(w, f); f.v22 = on; f.v221 = on1; f.v23 = on2; f.v24 = on4; if (on5) f.v25 = true; else if (f.v25) f.v25 = false; if (w.rules && w.rules.v >= 26) f.v26 = true; else if (f.v26) f.v26 = false; if (w.rules && w.rules.v >= 27) f.v27 = true; else if (f.v27) f.v27 = false; if (on8) f.v28 = true; else if (f.v28) f.v28 = false; if (v29(w)) f.v29 = true; else if (f.v29) f.v29 = false; if (v30(w)) { f.v30 = true; if (f.two && !twoOn(w)) f.two = null; } else if (f.v30) f.v30 = false; if (v31(w)) f.v31 = true; else if (f.v31) f.v31 = false; if (v32(w)) f.v32 = true; else if (f.v32) f.v32 = false; if (v331(w)) f.v331 = true; else if (f.v331) f.v331 = false; if (v34(w)) f.v34 = true; else if (f.v34) f.v34 = false; if (v35(w)) f.v35 = true; else if (f.v35) f.v35 = false; if (v351(w)) f.v351 = true; else if (f.v351) f.v351 = false; if (v352(w)) f.v352 = true; else if (f.v352) f.v352 = false; if (on33) { f.v33 = true; f.kasu = kas; f.alive = !!w.rules.alive && !v331(w); } else if (f.v33) f.v33 = f.kasu = f.alive = false; } };
 
 // Every move in progress, once. end(f): how it stops when something else stops it. body: it takes the whole body, so
 // only one of these at a time.
@@ -1098,7 +1098,7 @@ function plainPose(f, s) {
     const cp = c.path || cutPath(c), sw = Math.sin(Math.PI * clamp(u, 0, 1)), bulge = cp.bulge * sw;
     const lw = cp.low * sw;                         // a low line: hands forward and down toward their legs
     const fr = cutFrame(c, u);
-    return Object.assign({}, bp, { q: fr.q, roll: fr.roll, hands: V.add(V.lerp(c.h0, c.h1, uh), [0, 0.06 * bulge - P.low.hands[1] * lw, -0.1 * bulge - (P.cutDyn.reach + (c.great ? P.great.reach : 0)) * sw - P.low.hands[2] * lw]), u });
+    return Object.assign({}, bp, { q: fr.q, roll: fr.roll, hands: V.add(V.add(V.lerp(c.h0, c.h1, uh), windUp(f, c, u) || [0, 0, 0]), [0, 0.06 * bulge - P.low.hands[1] * lw, -0.1 * bulge - (P.cutDyn.reach + (c.great ? P.great.reach : 0)) * sw - P.low.hands[2] * lw]), u });
   }
   if (f.poseOff) return Object.assign({}, bp, { q: f.poseOff.roll ? Q.mul(Q.mul(f.poseOff.q, bp.q), Q.axis([0, 1, 0], f.poseOff.roll)) : Q.mul(f.poseOff.q, bp.q), roll: f.poseOff.roll || 0, hands: V.add(bp.hands, f.chK ? [f.poseOff.h[0], f.poseOff.h[1], f.poseOff.h[2] - FAR351.out * f.chK] : f.poseOff.h) });
   if (f.chK) return Object.assign({}, bp, { hands: [bp.hands[0], bp.hands[1], bp.hands[2] - FAR351.out * f.chK] });   // bench 35.1
@@ -1357,6 +1357,7 @@ function pose(f) {                                   // world positions and fram
   const arm = [0, 1].map((i) => {
     const side = i ? 1 : -1, up = smooth(-0.1, 0.25, hand[i][1] - shoulder[i][1]);
     let hint = Q.rot(qChest, V.lerp([side * 0.6, -1, 0.3], [side * 0.9, -0.1, -0.5], up));
+    if (f.fa && !f.down && !f.grab && !f.noSword) hint = filmElbow(i, shoulder[i], hand[i], neckBase, qChest, hint);   // bench 36 (core-zr.js)
     if (i === 0 && f.elbow && f.elbow.free) hint = V.norm(V.lerp(hint, Q.rot(qChest, [-1, P.cq.elbow.riseFree, -0.15]), 0.9));   // bench 15.1: the free elbow out and up, level with the shoulder
     // Bench 18: the head is 4 cm higher over the same shoulders: the striking elbow, both hands on, rises as it comes round.
     else if (f.elbow && i === f.elbow.side && P.cq.elbow.rise) hint = V.norm(V.lerp(hint, Q.rot(qChest, [side * 0.9, P.cq.elbow.rise, -0.5]), Math.sin(Math.PI * Math.min(1, f.elbow.t / f.elbow.v.dur))));
@@ -2187,6 +2188,7 @@ function swordStep(f, w, inp, dt) {
   f.stickPrev = stick.slice(); f.stickTravel = travel;   // (bench 16: jitter goes nowhere; detentTarget's hold)
   if (f.rise && w.t - f.rise.t0 > P.suriStick.aside[1]) f.rise = null;   // bench 35.2
   if (f.v30) restOn(f, w, inp, travel, limp, dt);      // bench 30 (core-zh.js)
+  if (f.aw) { const g = flickReady(f, w, stick); if (g) { svl = g; f.stickHist = [f.s.slice(), stick.slice()]; const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; sv[0] = d[0] / l * g; sv[1] = d[1] / l * g; } }   // bench 36 (core-zr.js)
   if (svl > P.stroke.start) { f.flickDir = [sv[0] / svl, sv[1] / svl]; f.flickT = w.t; }
   // Commit is R2 alone: a flick starts a cut, R2 puts the body into it.
   const C = P.commit, G = P.grip;
@@ -2217,7 +2219,7 @@ function swordStep(f, w, inp, dt) {
   let recv = f.cut && f.cut.kind === "receive";
   if (recv) {
     f.cut.t += dt;
-    if (!recvIn && f.cut.t > P.receive.dur) {
+    if (!recvIn && f.cut.t > recvTime(f, f.cut)) {
       const left = poseLeft(f);
       f.cut = null; recv = false;
       f.poseOff = left;
@@ -2287,7 +2289,8 @@ function swordStep(f, w, inp, dt) {
   };
   if (f.cut && f.cut.stopped) { endCut("blocked"); f.vs = [0, 0]; tgt = detentTarget(f, stick, svl); f.target = tgt; }   // bench 23: caught on their guard (guardMeets)
   // From a receive, the counter (kaeshi) is a flick away from where the receive sits, once the stroke is made.
-  const startFlick = !limp && !locked && svl > S9.start && Math.hypot(stick[0] - f.s[0], stick[1] - f.s[1]) > (recv ? 0.6 : 0.45) && (!recv || f.cut.t > 0.06);
+  let startFlick = !limp && !locked && svl > S9.start && Math.hypot(stick[0] - f.s[0], stick[1] - f.s[1]) > (recv ? 0.6 : 0.45) && (!recv || f.cut.t > 0.06);
+  if (f.aw && startFlick && !recv && !(f.iai || f.iaiFast) && flickBack(f, w, svl, stick)) startFlick = false;   // bench 36: the arms brake first
   if (f.cut && f.cut.kind === "cut" && f.cut.h !== undefined && !limp && !(startFlick && far > 0.45 && !locked && (() => {
       // A new flick in about the same direction re-aims this stroke; a flick elsewhere is a new stroke.
       const c = f.cut, d1 = [stick[0] - f.s[0], stick[1] - f.s[1]], dl = Math.hypot(d1[0], d1[1]) || 1;
@@ -2404,7 +2407,7 @@ function swordStep(f, w, inp, dt) {
   let want, lim;
   if (recv) {
     // The receiving stroke: quick and even, then held.
-    const c = f.cut, k = smooth(0, 1, c.t / P.receive.dur), sNew = V.lerp([c.s0[0], c.s0[1], 0], [c.s1[0], c.s1[1], 0], k);
+    const c = f.cut, k = smooth(0, 1, c.t / recvTime(f, c)), sNew = V.lerp([c.s0[0], c.s0[1], 0], [c.s1[0], c.s1[1], 0], k);
     want = [(sNew[0] - f.s[0]) / dt, (sNew[1] - f.s[1]) / dt]; lim = 1e9;
   } else if (f.cut && !limp) {
     // A cut drives on with growing acceleration until it is close enough that the grip could stop it at
@@ -2447,6 +2450,7 @@ function swordStep(f, w, inp, dt) {
     // let 9 of the 30 scripted attacks through instead of 1. Fixing it here means retuning the AI.)
     lim = (limp ? 6 : braking ? (toward ? astop : f.v29 && ownWay(f, w) ? amax : amax * 0.1 * hold) : amax) * dt;   // bench 29: driven back
   }
+  if (f.aw && !recv && !limp && !(f.iaiFast && f.cut)) [want, lim] = armHold(f, want, lim, el, dir, dt);   // bench 36 (core-zr.js)
   const dv = [want[0] - f.vs[0], want[1] - f.vs[1]], dl = Math.hypot(dv[0], dv[1]);
   f.drive = vsl > 1e-6 ? (want[0] * f.vs[0] + want[1] * f.vs[1]) / vsl : 0;
   f.vs[0] += dl > lim ? (dv[0] * lim) / dl : dv[0];
@@ -2493,7 +2497,8 @@ function swordStep(f, w, inp, dt) {
   // Bench 23: a cut that has gone home (or past) finishes with the arms still out, while the sword is being won back; they folded in
   // at once, the hands drawn back to the belly as if it were a pull (Docs/frames/JodAttSkill_frames, 148 to 200).
   if (f.v23 && !f.cut && f.recover && !recv && !limp) extT = Math.max(extT, P.form.stay * smooth(0.02, 0.25, f.recover.dur - (w.t - f.recover.t)));
-  f.ext += (extT - f.ext) * Math.min(1, dt / (extT > f.ext ? P.ext.tauOut : f.v22 ? P.swing.tauBack : P.ext.tauBack));
+  if (f.fp && !limp) extT = Math.max(extT, armsOut(f));   // bench 36 (core-zr.js)
+  f.ext += (extT - f.ext) * Math.min(1, dt / (extT > f.ext ? (f.aw ? P.film.out : P.ext.tauOut) : f.v22 ? P.swing.tauBack : P.ext.tauBack));
   if (f.v22) rightHand(f, dt);
   // Bench 11.9: a committed tsuki (R1 pressed with R2 held, no cut under way): the body steps in, the point goes
   // further, and it stays out to the end.
@@ -2602,6 +2607,7 @@ function bodyStep(f, dt) {
   if (f.tossD) t.drop += f.tossD;                      // bench 29: the hips under theirs (core-zg.js)
   if (f.v28) cutStands(f, t, cb, sp, dt);              // bench 28: he cuts standing up (core-y.js)
   if (f.v33) settles(f, t, cb, sp, st, load, dt);      // bench 33 (core-zl.js)
+  if (f.fp || f.fh) filmBody(f, t, bp, dt);            // bench 36 (core-zr.js)
   // Second-order: the body moves into a stance with a little follow, not in a straight snap.
   const w0 = TAU * 3.2, z = 0.8;
   // Bench 21: the hips go first and the chest follows them: it heads for where the hips and the turn over them will have it,
@@ -2613,6 +2619,7 @@ function bodyStep(f, dt) {
   const wh = TAU * T.hips, wc = TAU * (f.v33 ? P.settle.chest : T.chest), aH = wh * wh * (t.hanmi - bd.hanmi) - 2 * z * wh * f.bdV.hanmi;
   const aC = wc * wc * (f.chestTo - bd.hanmi - bd.twist) - 2 * z * wc * (f.bdV.hanmi + f.bdV.twist);
   f.bdV.hanmi += aH * dt; f.bdV.twist += (aC - aH) * dt;
+  if (f.fh) hipsPace(f);                               // bench 36 (core-zr.js)
   bd.hanmi += f.bdV.hanmi * dt; bd.twist += f.bdV.twist * dt;
   if (Math.abs(bd.twist) > T.most[1]) { bd.twist = Math.sign(bd.twist) * T.most[1]; if (f.bdV.twist * bd.twist > 0) f.bdV.twist = 0; }
   const was = f.v33 ? { drop: bd.drop, lean: bd.lean } : null;
@@ -6789,7 +6796,7 @@ function trunkIn(A, E, W) {
 // short, an elbow swung back past the shoulder's range or lifted over it, and a little for leaving the rest.
 function gripCost(A, i, sw, ro) {
   const W = P.wrist, C = W.cost, H = holdArm(A, i, sw, ro), r = H.r;
-  let c = C.roll * (ro / W.roll) ** 2 + C.swing * (sw / W.swing) ** 2 + C.open * H.open;
+  let c = C.roll * (ro / W.roll) ** 2 + C.swing * (A.film || 1) * (sw / W.swing) ** 2 + C.open * H.open;
   for (const x of H.use) { const x2 = x * x; c += x2 * x2; }
   c += C.reach * r.short + C.head * headIn(A.head, r.joint, r.end, A.grip)[0];
   c += C.trunk * Math.max(0, trunkIn(A, r.joint, r.end));
@@ -6820,7 +6827,7 @@ function wristStep(f, dt) {
   f.wrN = ((f.wrN || 0) + 1) % W.every;
   const fast = !first && !f.down && !f.stuck && Math.hypot(f.vs[0], f.vs[1]) > W.fast, every = fast ? W.everyFast : W.every;
   const still = 1 - smooth(0.3, 1.5, Math.hypot(f.vs[0], f.vs[1]));
-  A[0].still = A[1].still = still;
+  A[0].still = A[1].still = still; A[0].film = A[1].film = f.fa ? P.arms.keep : 1;
   if (fast) {
     const sp = swordPoseAt(f, [f.s[0] + f.vs[0] * W.lead, f.s[1] + f.vs[1] * W.lead]), b = dirToWorld(f, sp.b), e = dirToWorld(f, Q.rot(sp.q, [1, 0, 0])), ts = toWorld(f, sp.tsuba);
     for (const i of [0, 1]) if (A[i].on > 0.02) { A[i].b = b; A[i].e = e; A[i].grip = V.madd(ts, b, -(i ? P.sword.rightHand : P.sword.leftHand)); }
@@ -6849,7 +6856,7 @@ function wristStep(f, dt) {
         go("tsw", W.swing); go("tro", W.roll);
       }
     }
-    const k = first ? 1 : 1 - Math.exp(-dt / W.tau), m = first ? 9 : lerp(W.rate, W.rateStill, still) * dt;   // bench 20: at ease when the sword is (an elbow changed sides at 5 m/s as he crept round to waki)
+    const k = first ? 1 : 1 - Math.exp(-dt / W.tau), m = first ? 9 : (f.aw ? Math.min(P.arms.swing, lerp(W.rate, W.rateStill, still)) : lerp(W.rate, W.rateStill, still)) * dt;   // bench 20: at ease when the sword is (an elbow changed sides at 5 m/s as he crept round to waki)
     g.sw += clamp((g.tsw - g.sw) * k, -m, m); g.ro += clamp((g.tro - g.ro) * k, -m, m);
     // The wrist's place off the hilt, in the sword's own frame (so it goes with the sword), moves there no faster than hands
     // shift: whatever a hold asks, a wrist can't flip from one step to the next.
@@ -7195,7 +7202,7 @@ function roundFront(pts, c) {
 //    to where they are asked for, with a person's push. A movement without a jump in it is left exactly as it was.
 P.carry = { jump: 4, k: 95, acc: 420, turn: 24, turnAcc: 900, gain: 45 };   // m/s in a step that is a jump; 1/s, m/s/s: the hands; rad/s, rad/s/s, 1/s: the elbow round the arm's line
 function finStep(f, dt) {
-  const C = P.carry, kn = kickNow(f);
+  const C = f.aw ? P.arms.carry : P.carry, kn = kickNow(f);
   f.finOff = true; const raw = V.sub(swordPoseAt(f, f.s).hands, f.give.h); f.finOff = false;
   const n = f.fin;
   if (!n || f.stuck || f.iai || f.thrust > 1e-3 || f.tsukiC || (f.down && f.down.dir) || (kn && kn.kk.kind === "roundhouse")) { f.fin = { h: [0, 0, 0], x: raw, v: [0, 0, 0], raw, on: false }; return; }
@@ -7203,13 +7210,13 @@ function finStep(f, dt) {
   // (A thrust is that sudden, and is left alone too.) Moving as arms do, the hands are exactly where they are asked for: a few mm of lag tipped which of two swords had the line.
   if (!n.on && V.len(V.sub(vr, n.v)) < C.jump) { f.fin = { h: [0, 0, 0], x: raw, v: vr, raw, on: false }; return; }
   // Thrown: drawn there as by a stiff, fully damped spring (worked out for the end of the step, so it can't ring), as hard as arms can push, until they are there.
-  const l = V.len(vr), vt = l > P.rateLimit.hands ? V.scale(vr, P.rateLimit.hands / l) : vr, kd = C.k * dt, g = 1 / (1 + 2 * kd + kd * kd);
+  const l = V.len(vr), vt = l > (f.aw ? P.arms.hand * 1.1 : P.rateLimit.hands) ? V.scale(vr, (f.aw ? P.arms.hand * 1.1 : P.rateLimit.hands) / l) : vr, kd = C.k * dt, g = 1 / (1 + 2 * kd + kd * kd);
   let dv = V.sub(V.scale(V.add(V.add(n.v, V.scale(V.sub(raw, n.x), C.k * kd)), V.scale(vt, 2 * kd)), g), n.v); const al = V.len(dv); if (al > C.acc * dt) dv = V.scale(dv, C.acc * dt / al);
   const v = V.add(n.v, dv), x = V.madd(n.x, v, dt), h = V.sub(x, raw);
   f.fin = V.len(h) < 0.002 && V.len(V.sub(v, vr)) < 1 ? { h: [0, 0, 0], x: raw, v: vr, raw, on: false } : { h, x, v, raw, on: true };
 }
 function armSwing(f, dt) {
-  const C = P.carry; f.finOff = true; const arm = pose(f).arm; f.finOff = false; const now = pose(f).arm;
+  const C = f.aw ? P.arms.carry : P.carry; f.finOff = true; const arm = pose(f).arm; f.finOff = false; const now = pose(f).arm;
   const out = (a, d) => { const u = V.norm(V.sub(a.wrist, a.shoulder)), e = d || V.sub(a.elbow, a.shoulder); return V.sub(e, V.scale(u, V.dot(e, u))); };
   const el = [0, 1].map((i) => {
     const o = out(arm[i]), l = V.len(o), n = f.el && f.el[i];
@@ -8348,6 +8355,110 @@ const riseOn = (f) => !!f.rise && riseK(f) > 0.3;
 const downMiddle = (c) => { const a = c.sStart || c.s0, dx = c.s1[0] - a[0], dl = Math.hypot(dx, c.s1[1] - a[1]); return dl > 0.1 && Math.abs(dx) / dl < 0.35; };
 const slidesOff = (f, att, va) => isCutting(att) && !isGreat(att) && (riseOn(f) ? downMiddle(att.cut) : va[1] > 1.5);
 const riseTiming = (w, f) => (f.rise ? w.t - f.rise.t0 < P.suriStick.fresh : f.cut && w.t - f.cut.t0 < 0.2) ? 1 : 0.55;
+// ---------------------------------------------------------------- bench 36: a body with weight
+// Nathan (30 December, of the game's body): "the arms look like rubber and move in completely inhuman ways". Measured against the men in his clips by the same rules
+// (Tools/Motion/pose_arms.py: fifteen cuts, five men): the point's speed was limited, the arms' was not. Four parts, each a switch (Settings, Rules, Experimental), on:
+//   armWeight    arms go no faster, and are pushed no harder, than a man's; they brake before they go back
+//   filmPosture  he leans half as far into a cut, lifts his hands before he cuts down, and ends it with long arms
+//   filmArms     which way each elbow stands out, by how high the hands are, from the clips
+//   filmHips     his hips turn his chest to the hands, so the arms don't fold across him; he doesn't sink into a cut
+P.body36 = true;                                      // what a round that does not say has (the checks from before 36 turn it off)
+const v36 = (w) => !!w.rules && w.rules.v >= 36;
+const SW36 = [["armWeight", "aw"], ["filmPosture", "fp"], ["filmArms", "fa"], ["filmHips", "fh"]];
+function stamp36(w, f) { const on = v36(w); for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
+
+// ---- arms with weight
+// The fastest in the clips, smoothed over a sixth of a second as they are read: hands 4.1 m/s from the hips, pushed 41 m/s/s, an upper arm 555 degrees a second, a forearm 640.
+// They are men showing a cut, not fighting for their lives, so ours may do about a fifth more. stop: they brake a little harder than they speed up.
+P.arms = {
+  hand: 4.7, upper: 640 * DEG, fore: 700 * DEG,        // the most
+  push: 54, turn: 95, stop: 1.2,                       // m/s/s for the hands, rad/s/s for an upper arm
+  guard: [0.65, 0.5],                                  // of the speed and of the push, for a change of guard: nobody throws the sword from guard to guard
+  least: 2.5, leastA: 28,                              // of the path a second (and a second again): where a pose turns an arm round on the spot it still gets by
+  wait: 0.32, still: 1.2,                              // s a flick back is remembered while the arms brake; how slow they are by then
+  swing: 9, keep: 3,                                   // rad/s, how fast an elbow swings round the line from shoulder to hand (it was 20); how much dearer it is to swing it off the filmed way
+  carry: { jump: 0.9, k: 42, acc: 130, turn: 11.5, turnAcc: 260, gain: 26 }
+};
+// How far the hands, an upper arm and a forearm go for each unit of the path, just here and going that way.
+function armRates(f, d) {
+  const B = P.body, bd = f.bd, S = P.sword, { qChest, neckBase } = trunkFrom([0, B.pelvisY - bd.drop, 0.05 * bd.lean - bd.shift], bd.hanmi, bd.hanmi + bd.twist, bd.lean, 0, 0), h = 0.05;
+  const at = (s) => { const q = swordPoseAt(f, s), o = { h: q.hands, u: [], l: [] };
+    for (const i of [0, 1]) { const g = V.madd(q.tsuba, q.b, -(i ? S.rightHand : S.leftHand)), sh = shoulderAt(i, neckBase, qChest, g), r = ik(sh, g, B.upperArm, B.forearm + 0.04, Q.rot(qChest, [(i ? 1 : -1) * 0.6, -1, 0.3])); o.u.push(V.norm(V.sub(r.joint, sh))); o.l.push(V.norm(V.sub(r.end, r.joint))); }
+    return o; };
+  const r = f.rise; if (r) f.rise = null; const a = at([f.s[0] - d[0] * h * 0.5, f.s[1] - d[1] * h * 0.5]), b = at([f.s[0] + d[0] * h * 0.5, f.s[1] + d[1] * h * 0.5]); if (r) f.rise = r;
+  const apart = (x, y) => Math.max(...[0, 1].filter((i) => i || (f.katate || 0) < 0.5).map((i) => V.len(V.sub(x[i], y[i])))) / h;
+  return { h: V.len(V.sub(a.h, b.h)) / h, u: apart(a.u, b.u), l: apart(a.l, b.l) };
+}
+// What the stroke asked for (want: path velocity; lim: how much it may change by in this step), held to what arms can do. left: how much of the way there is to go.
+function armHold(f, want, lim, left, dir, dt) {
+  const A = P.arms, sp = Math.hypot(f.vs[0], f.vs[1]), d = sp > 0.5 ? [f.vs[0] / sp, f.vs[1] / sp] : dir[0] || dir[1] ? dir : [0, 1], r = armRates(f, d);
+  const g = f.cut ? [1, 1] : A.guard, ch = Math.min(0.45 * A.upper, Math.abs(f.bdV.hanmi + f.bdV.twist));   // (the chest turning under them is part of how fast they go)
+  const top = g[0] * Math.max(A.least, Math.min(A.hand / (r.h + 1e-6), (A.upper - ch) / (r.u + 1e-6), (A.fore - ch) / (r.l + 1e-6))), a = g[1] * Math.max(A.leastA, Math.min(A.push / (r.h + 1e-6), A.turn / (r.u + 1e-6))), stop = a * A.stop;
+  const wl = Math.hypot(want[0], want[1]), m = Math.min(top, Math.sqrt(2 * stop * Math.max(0, left)) + stop * dt); if (wl > m) want = [want[0] * m / wl, want[1] * m / wl];
+  const slowing = want[0] * d[0] + want[1] * d[1] < sp - 1e-6;
+  return [want, Math.min(lim, (slowing ? stop : a) * dt)];
+}
+// A flick that sends the sword back the way it is coming from: the arms stop first, then it goes. (It turned on the spot.)
+function flickBack(f, w, svl, stick) {
+  const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; if ((f.vs[0] * d[0] + f.vs[1] * d[1]) / l > -P.arms.still) return false;
+  f.flickW = { t: w.t, svl, stick: stick.slice() }; return true;
+}
+function flickReady(f, w, stick) {                     // the remembered flick's speed, once they have
+  const k = f.flickW; if (!k) return 0;
+  if (w.t - k.t > P.arms.wait || f.flinch > 0 || Math.hypot(stick[0] - k.stick[0], stick[1] - k.stick[1]) > 0.5) { f.flickW = null; return 0; }
+  const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; if ((f.vs[0] * d[0] + f.vs[1] * d[1]) / l < -P.arms.still) return 0;
+  f.flickW = null; return k.svl;
+}
+// L1's stroke takes as long as the hands need to get there (its ease is half as fast again in the middle).
+const recvTime = (f, c) => (f.aw ? Math.max(P.receive.dur, 1.5 * V.len(V.sub(c.h1, c.h0)) / P.arms.hand, 1.5 * V.len(Q.toRotVec(Q.mul(c.q1, Q.conj(c.q0)))) / 16) : P.receive.dur);
+
+// ---- the posture
+// Leaning: 8 degrees as a cut ends (0 to 12), ours 15. So the hands, which stay where they were, are further from him: 53 cm from the shoulders (49 to 55), ours 45.
+// up: before a cut down from over his head the hands go up and back first, to 65 or 70 degrees over the shoulders (ours stood at 48): the start of a cut can be seen.
+P.film = { lean: 0.42, up: 0.07, over: 0.05, low: 0.12, high: [1.5, 1.66], in: 0.06, away: 0.9, from: [0.06, 0.32], out: 0.07 };
+function filmBody(f, t, bp, dt) {
+  const F = P.film, c = f.cut && f.cut.kind === "cut" ? f.cut : null, own = 1 - Math.max(isGreat(f) || f.wind ? 1 : 0, f.lowBody || 0), on = c && c.h !== undefined && !c.great ? 1 : 0;
+  const off = f.down || f.disabled || f.flinch > 0 || f.grab || f.heldBy || f.two || f.kick || f.iai || (f.katate || 0) > 0.5;
+  f.cutK = off ? 0 : (f.cutK || 0) + (on - (f.cutK || 0)) * Math.min(1, dt / (on ? F.in : F.away));
+  const k = f.cutK * own; if (k < 1e-3) return;
+  if (f.fp) { const x = t.lean - bp.lean; if (x > 0) t.lean -= k * (1 - F.lean) * x; }
+  if (f.fh) hipsDrive(f, t, bp, k);
+}
+// The arms go out with the cut, however fast it is, and are long from its first third to its end: 48 cm from the shoulders half way, 53 at the end. (They went out with the point's speed.)
+const armsOut = (f) => { const c = f.cut; return !c || c.kind !== "cut" || c.h === undefined || c.great || c.feint || !(c.dir && (c.back || 0) > 0.3) ? 0 : lerp(P.readable.softExt, 1, c.h) * smooth(P.film.from[0], P.film.from[1], cutU({ s0: c.sStart, s1: c.s1b }, f.s)); };
+function windUp(f, c, u) {                             // m up and back, laid on a cut's hands
+  if (!f.fp || !c.dir || c.great || c.drawn) return null;
+  const w = smooth(0.2, 0.7, c.dir[1]) * smooth(0, 0.1, c.h0[2]) * smooth(0.02, 0.22, u) * (1 - smooth(0.36, 0.62, u)); if (w > 1e-3) return [0, -P.film.low * w, 0];   // rising out of waki they pass his hip low, on long arms, not up against his belly
+  const k = smooth(P.film.high[0], P.film.high[1], c.h0[1]) * smooth(0.2, 0.7, -c.dir[1]) * smooth(0, 0.07, u) * (1 - smooth(0.12, 0.4, u)); return k > 1e-3 ? [0, P.film.up * k, P.film.over * k] : null;
+}
+
+// ---- the hips and the legs
+// In the clips the hands stay in front of the chest, within 8 cm of its middle, through every cut: in a level cut the hips turn 75 degrees and take it with them.
+// Ours crossed the arms over a chest that stayed behind: up to 28 cm across. The hips also stay up: 2 cm lower as a cut ends, ours 8.
+P.hips36 = { across: 0.05, share: 0.9, hips: 0.65, most: 75 * DEG, drop: 0.3, near: [0.16, 0.34], pace: 350 * DEG };
+function hipsDrive(f, t, bp, k) {
+  const H = P.hips36, h = V.lerp(swordPoseAt(f, f.s).hands, bp.hands, 0.35), r = Math.hypot(h[0], h[2]), at = -Math.atan2(h[0], -h[2]), is = t.hanmi + t.twist, e = wrap(at - is);
+  const free = Math.asin(Math.min(1, H.across / Math.max(0.1, r))), over = Math.sign(e) * Math.max(0, Math.abs(e) - free) * H.share * smooth(H.near[0], H.near[1], r) * k, to = clamp(is + over, -H.most, H.most) - is;
+  if (over * to > 0) { t.hanmi += to * H.hips; t.twist += to * (1 - H.hips); }
+  const x = t.drop - bp.drop; if (x > 0) t.drop -= k * (1 - H.drop) * x;
+}
+
+// Nor does he spin: in the clips a chest turns at most 330 degrees a second (the rising cut out of waki), ours went at 600.
+function hipsPace(f) {
+  const m = P.hips36.pace, h = f.bdV.hanmi, c = h + f.bdV.twist, h1 = clamp(h, -m, m), c1 = clamp(c, -m, m); f.bdV.hanmi = h1; f.bdV.twist = c1 - h1;
+}
+
+// ---- the elbows
+// Which way an elbow stands out from the line shoulder to hand, in degrees from hanging down, out to its own side, by how high the hands are over the shoulders (the
+// angle, degrees): fifteen cuts. The same whichever the cut, as with the back and the shoulders (decision 111). Ours hung straight down, or in across the belly.
+const ELBOWS36 = { at: [-75, -45, 0, 35, 70], left: [14, 39, 47, 58, 72], right: [50, 28, 43, 58, 75] };
+function filmElbow(i, sh, hand, neckBase, qChest, was) {
+  const E = ELBOWS36, side = i ? 1 : -1, u = V.norm(V.sub(hand, sh)), c = Q.rot(Q.conj(qChest), V.sub(hand, neckBase)), front = smooth(0.02, 0.18, -c[2]); if (front <= 0) return was;
+  const ph = Math.atan2(c[1] + P.body.shoulderDown, -c[2]) / DEG, a = alongAt(E.at, i ? E.right : E.left, clamp(ph, E.at[0], E.at[4])) * DEG;
+  let dn = V.sub([0, -1, 0], V.scale(u, -u[1])), l = V.len(dn); if (l < 0.08) return was; dn = V.scale(dn, 1 / l);
+  let out = V.cross(u, dn); if (V.dot(out, Q.rot(qChest, [side, 0, 0])) < 0) out = V.scale(out, -1);
+  return V.norm(V.lerp(V.norm(was), V.add(V.scale(dn, Math.cos(a)), V.scale(out, Math.sin(a))), front * smooth(0.08, 0.25, l)));
+}
 
 // ---------------------------------------------------------------- scripted opponent
 // Holds a kamae at a rhythmic distance, presses in with the point on line, attacks with a varied set of
@@ -9578,6 +9689,7 @@ const R3 = (() => {
     G.saya = lathe([[0.012, 0], [0.019, 0.02], [0.019, 0.70], [0.014, 0.76], [0.004, 0.77]], 12, 1, 0.55);
     G.wound = ellipsoid(0.03, 0.012, 0.05, 6);
     G.spark = ellipsoid(0.005, 0.03, 0.005, 4);
+    Object.assign(G, AbdomenFX.meshes(mesh));   // bench 36: the belly cut
     G.ball = ellipsoid(0.5, 0.5, 0.5, 10);   // bench 13: wounds and marks (scaled to their full size)
     G.disc = ellipsoid(0.5, 0.5, 0.5, 12);   // flattened: blood and prints on the ground
     G.puff = ellipsoid(0.5, 0.5, 0.5, 5);    // blood drops and dust
@@ -9945,7 +10057,13 @@ const FX = (() => {
     }
   }
 
-  function reset() { wounds = []; bodyMarks = []; ground = []; prints = []; parts = []; bladeBlood = bloodSlots(); emitters = []; pieces = []; feetSeen.forEach((x) => (x[0] = x[1] = null)); fallSeen.fill(false); slideAcc.forEach((x) => (x[0] = x[1] = 0)); STAGE.rip = []; ringAcc = []; }
+  // Bench 36: the belly cut (gut.js). on: a setting. heard: told where, once, as the first loop shows; stop: whatever is still sounding.
+  const GUTS = { on: true, at: 0.12, heard: null, stop: null }, gutsQuiet = () => { if (GUTS.stop) try { GUTS.stop(); } catch (e) { /* sound only */ } };
+  function gutsShow(world, poses, w) {
+    const r = resolve(poses, world, w.at); let out = false;
+    AbdomenFX.draw(world, poses[w.at.fi], w, r, time - w.born, (m) => { if (m === "abdLoop0" || m === "abdLoop1") out = true; }); return out ? r.p : null;
+  }
+  function reset() { gutsQuiet(); wounds = []; bodyMarks = []; ground = []; prints = []; parts = []; bladeBlood = bloodSlots(); emitters = []; pieces = []; feetSeen.forEach((x) => (x[0] = x[1] = null)); fallSeen.fill(false); slideAcc.forEach((x) => (x[0] = x[1] = 0)); STAGE.rip = []; ringAcc = []; }
 
   function spray(p, dir, n, speed, spread, size) {
     for (let k = 0; k < n && parts.length < CAP.parts; k++) {
@@ -10004,6 +10122,7 @@ const FX = (() => {
     const w = { at, line: lineC, region: at.region, grade: e.grade, kind, obliq, across, born: time, by: e.by,
       depth: kind === "graze" ? 0.002 : kind === "stab" ? (deep ? 0.05 : 0.018) : deep ? 0.03 : 0.01, bone: false, decisive: e.decisive, speed: e.speed || 0 };
     if (noFeel) w.noFeel = true;                         // bench 26.1: nor does reaching their bone
+    if (abdominalFxMatches(e, w, r, po) && !wounds.some((x) => x.abdominal && x.at.fi === at.fi)) w.abdominal = true;   // bench 36: one to a man
     wounds.push(w);
     if (wounds.length > CAP.wounds) wounds.shift();
     // The blood.
@@ -10075,8 +10194,9 @@ const FX = (() => {
   function update(world, dt) {
     capsFor(world && world.f ? world.f.length : 2);
     piecesStep(dt);
-    time += dt;
+    const was = time; time += dt;
     const poses = world.f.map((f) => pose(f));
+    if (GUTS.on && GUTS.heard && dt > 0 && dt <= 0.16) for (const w of wounds) if (w.abdominal && was < w.born + GUTS.at && time >= w.born + GUTS.at) { try { const p = gutsShow(world, poses, w); if (p) GUTS.heard(p); } catch (e) { /* sound only */ } }
     // Wounds deepen with the blade still in them; bone when reached (once).
     for (const w of wounds) {
       const f = world.f[w.by];
@@ -10204,6 +10324,7 @@ const FX = (() => {
     for (const w of wounds) {
       const r = resolve(poses, world, w.at), line = Q.rot(r.q, w.line);
       const q = alignY(r.n, line), dep = Math.max(0.002, w.depth), age = time - w.born;
+      if (w.abdominal && GUTS.on) { AbdomenFX.draw(world, poses[w.at.fi], w, r, age, put); continue; }
       if (w.kind === "graze") { put("ball", q, V.madd(r.p, r.n, 0.001), "cloth", [0.006, 0.004, 0.05 + 0.006 * w.speed], CLOTH); continue; }
       if (w.kind === "stab") {   // a puncture: round, a dark hole in a raw rim
         const sz = 0.012 + 0.25 * dep;
@@ -10259,17 +10380,259 @@ const FX = (() => {
   // blades, go).
   function save() { const S = { wounds, bodyMarks, ground, prints, parts, bladeBlood, emitters, pieces, feel, seed, time, feetSeen, fallSeen, slideAcc }; return typeof structuredClone === "function" ? structuredClone(S) : JSON.parse(JSON.stringify(S)); }
   function restore(S) {
+    gutsQuiet();
     ({ wounds, bodyMarks, ground, prints, parts, bladeBlood, emitters, feel, seed, time } = S); pieces = S.pieces || [];
     for (let i = 0; i < Math.min(NFX, S.feetSeen.length); i++) { feetSeen[i][0] = S.feetSeen[i][0]; feetSeen[i][1] = S.feetSeen[i][1]; fallSeen[i] = S.fallSeen[i]; slideAcc[i][0] = S.slideAcc[i][0]; slideAcc[i][1] = S.slideAcc[i][1]; }
   }
   function rewind(t) {
+    gutsQuiet();
     wounds = wounds.filter((w) => w.born <= t); emitters = emitters.filter((e) => e.w.born <= t); pieces = pieces.filter((pc) => pc.born <= t);
     bodyMarks = bodyMarks.filter((m) => !(m.born > t)); prints = prints.filter((m) => !(m.born > t));
     parts = []; bladeBlood = bloodSlots(); feel = { slow: 0, slowMin: 1, stop: 0, shake: 0, dir: null, bones: [], flesh: [] };
     feetSeen.forEach((x) => (x[0] = x[1] = null));
   }
-  return { reset, onCut, onSever, piecesNow, partFrame, update, draw, takeFeel, attach, save, restore, rewind, get now() { return time; }, get counts() { return { wounds: wounds.length, parts: parts.length, ground: ground.length, prints: prints.length, body: bodyMarks.length }; } };
+  return { GUTS, reset, onCut, onSever, piecesNow, partFrame, update, draw, takeFeel, attach, save, restore, rewind, get now() { return time; }, get counts() { return { wounds: wounds.length, parts: parts.length, ground: ground.length, prints: prints.length, body: bodyMarks.length }; } };
 })();
+// ---------------------------------------------------------------- the belly cut (bench 36, an experiment, on the bench only)
+// From Nathan's branch dot/bench-abdominal-vfx (16d0f34f9, Bench/Experiments/abdominal-vfx). Drawing and one sound: the fight never reads it, and a recording plays the same.
+// Whether a cut opens the belly: a deep cut, not a stab, across the front or a side of him, from the belt to the lowest ribs. It looks at a wound already made; it never decides one.
+// (The branch asked for the lower of the trunk's two shapes, short of its ends, and nearly from the front: in 400 rounds of computers and 230 cuts by hand it never fired. Deep cuts to the
+// body land 22 to 38 cm over the hips. What is drawn stays on the belly, at most 26 cm up.)
+const GUT_AT = { low: -0.04, high: 0.34, front: 0, along: 0.85 };
+function abdominalFxMatches(e, w, r, po) {
+  if (!e || e.type !== "cut" || e.region !== "torso" || e.grade !== "deep" || (e.kind !== "cut" && e.kind !== "draw") || e.sever) return false;
+  if (!w || !w.at || w.at.region !== "torso" || !r || !r.p || !po || !po.qWaist || !po.pelvis) return false;
+  const up = Q.rot(po.qWaist, [0, 1, 0]), y = V.dot(V.sub(r.p, po.pelvis), up), line = Q.rot(r.q, w.line), l = V.len(line);   // his own up, not the world's: he may be falling
+  return l > 1e-5 && y > GUT_AT.low && y < GUT_AT.high && V.dot(r.n, Q.rot(po.qWaist, [0, 0, -1])) > GUT_AT.front && Math.abs(V.dot(line, up)) < GUT_AT.along * l;
+}
+// The opening in the clothes and the folded loops, modelled here.
+// The meshes are baked once; draw() only poses them. No simulation state, clock or random calls. A rewind at the same FX age draws the same pose.
+const AbdomenFX = (() => {
+  const sat = x => Math.min(1, Math.max(0, x));
+  const ease = x => (x = sat(x), x * x * (3 - 2 * x));
+  const unit = (v, fallback) => { const h = Math.hypot(...v); return h > 1e-8 ? V.scale(v, 1 / h) : fallback.slice(); };
+  const reject = (v, n) => V.madd(v, n, -V.dot(v, n));
+
+  // Local x runs from one corner of the seam to the other. y spans the opening;
+  // z is proud of the garment. The common parabola carries the opening around the torso.
+  const bulge = x => Math.sqrt(Math.max(0, 1 - x*x)) * (1 - 0.18*x*x);
+  const skew = x => (1-x*x) * (0.055*Math.sin(4*x + 0.3) + 0.055*x);
+  const arch = x => -x*x*(0.94 + 0.1*x*x);
+  function ribbon(mesh, rows) {
+    const pos=[], idx=[], uv=[], span=26, n=rows.length;
+    for (let i=0; i<=span; i++) {
+      const x=2*i/span-1, b=bulge(x), k=skew(x);
+      for (let j=0; j<n; j++) {
+        const [y,z] = rows[j], fray = (0.014*Math.sin(i*1.83+j*.7) + 0.008*Math.sin(i*4.3))*b;
+        pos.push(x, k+b*y + fray*Math.abs(y), arch(x) + z*b);
+        uv.push(i/span,j/(n-1));
+      }
+    }
+    for(let i=0;i<span;i++) for(let j=0;j<n-1;j++) {
+      const a=i*n+j; idx.push(a,a+n,a+1, a+1,a+n,a+n+1);
+    }
+    return mesh(pos,idx,uv);
+  }
+  // A compact Catmull-Rom sweep with a parallel-transport radial frame; no beads,
+  // cracks at joins, or ribbon facing the camera. The ends tuck back into the opening.
+  function tube(mesh, path, rad, phase) {
+    const pos=[], normals=[], idx=[], uv=[], n=(path.length-1)*4, sides=8;
+    const point = (s) => {
+      s=Math.max(0,Math.min(path.length-1,s)); const i=Math.min(path.length-2,Math.floor(s)), t=s-i;
+      const p=path[Math.max(0,i-1)],a=path[i],b=path[i+1],q=path[Math.min(i+2,path.length-1)];
+      return a.map((v,k) => 0.5*((2*v)+(-p[k]+b[k])*t+(2*p[k]-5*v+4*b[k]-q[k])*t*t+(-p[k]+3*v-3*b[k]+q[k])*t*t*t));
+    };
+    let last=[1,0,0];
+    for(let i=0;i<=n;i++) {
+      const s=i/4,c=point(s),d=unit(V.sub(point(s+.025),point(s-.025)),[0,-1,0]);
+      let h=reject(last,d); if(V.dot(h,h)<1e-8) h=reject([0,0,1],d);
+      h=unit(h,[1,0,0]); const k=V.cross(d,h);last=h;
+      const u=i/n, t=Math.PI*u;
+      const r=rad * (.72+.28*Math.pow(Math.max(0,Math.sin(t)),.37)) * (1+.055*Math.sin(8*t+phase)+.035*Math.sin(22*t+phase*.3));
+      for(let j=0;j<sides;j++) {
+        const a=j*2*Math.PI/sides, nn=V.add(V.scale(h,Math.cos(a)),V.scale(k,Math.sin(a)));
+        const p=V.madd(c,nn,r); pos.push(...p); normals.push(...nn); uv.push(j/sides,u);
+      }
+    }
+    for(let i=0;i<n;i++)for(let j=0;j<sides;j++) {
+      const a=i*sides+j,b=i*sides+(j+1)%sides; idx.push(a,b,a+sides,b,b+sides,a+sides);
+    }
+    // Ends are intentionally hidden under the lining.
+    return mesh(pos,idx,uv,normals);
+  }
+  // Two distinct folded bights, not two scaled copies: one stays near the opening while
+  // the other slips lower, returning under the first. Each entire sweep is one draw.
+  const loop0 = [
+    [-.044,.005,-.012],[-.046,-.014,.011],[-.062,-.052,.044],[-.048,-.096,.058],
+    [-.009,-.121,.078],[.008,-.164,.083],[-.010,-.194,.072],[-.041,-.192,.062],
+    [-.064,-.153,.052],[-.055,-.105,.030],[-.023,-.064,.020],[.000,-.033,.014],[.008,.003,-.012]
+  ];
+  const loop1 = [
+    [-.004,.003,-.013],[.012,-.024,.022],[.042,-.069,.052],[.064,-.122,.052],
+    [.056,-.176,.058],[.052,-.221,.073],[.032,-.250,.069],[.003,-.242,.060],
+    [-.012,-.206,.046],[.009,-.173,.045],[.038,-.151,.054],[.041,-.124,.080],
+    [.016,-.105,.087],[-.001,-.075,.063],[.022,-.037,.026],[.036,.003,-.011]
+  ];
+  const gather = [
+    [-.065,.002,-.009],[-.049,-.006,.010],[-.033,-.024,.038],[-.008,-.025,.059],
+    [.010,-.014,.060],[.001,.004,.041],[.020,.009,.027],[.043,-.005,.037],
+    [.056,-.022,.026],[.063,-.014,.012],[.061,.002,-.013]
+  ];
+  function meshes(mesh) {
+    return {
+      abdPocket:ribbon(mesh,[[-.95,.13],[-.71,.10],[-.24,.066],[.29,.06],[.69,.095],[.95,.13]]),
+      abdWallLo:ribbon(mesh,[[-1,.23],[-.93,.55],[-.68,.34],[-.53,.105]]),
+      abdWallHi:ribbon(mesh,[[.52,.105],[.73,.40],[.92,.56],[1,.23]]),
+      abdHemLo:ribbon(mesh,[[-1.22,-.06],[-1.05,.20],[-.97,.59],[-.88,.53]]),
+      abdHemHi:ribbon(mesh,[[.88,.53],[.97,.59],[1.05,.18],[1.19,-.09]]),
+      abdLoop0:tube(mesh,loop0,.0145,.8), abdLoop1:tube(mesh,loop1,.0134,2.5),
+      abdGather:tube(mesh,gather,.012,1.65)
+    };
+  }
+  const DARK=[.066,.004,.010], LOWER=[.30,.042,.047], UPPER=[.43,.086,.083];
+  const LOOP0=[.43,.125,.123], LOOP1=[.55,.177,.151], GATHER=[.32,.076,.092];
+  // Reconstruct the outer surface from render.js's garment, NOT the spherical hit
+  // volume. Otherwise a front-facing tear floats visibly ahead of the model in side view.
+  function frame(ps,w,r) {
+    const qb=slerp(ps.qWaist,ps.qChest,.35), inv=Q.conj(qb);
+    const origin=V.add(ps.pelvis,Q.rot(ps.qWaist,[0,.02,0]));
+    const p=Q.rot(inv,V.sub(r.p,origin)), nn=Q.rot(inv,r.n);
+    let x=p[0],z=p[2]; if(Math.hypot(x,z)<1e-5) {x=nn[0];z=nn[2];}
+    if(Math.hypot(x,z)<1e-5) {x=0;z=-1;}
+    const y=Math.max(-.005,Math.min(.244,p[1])), band=(1-ease((y-.08)/.036));
+    const rad=.135+.021*sat(y/.25), rx=Math.max(rad,rad+(Math.max(rad,.155)-rad)*band), ratio=.68+.04*band, rz=rx*ratio;
+    const invlen=1/Math.max(1e-6,Math.hypot(x/rx,z/rz)); x*=invlen;z*=invlen;
+    const n=unit(Q.rot(qb,[x/(rx*rx),0,z/(rz*rz)]),r.n);
+    const center=V.madd(V.add(origin,Q.rot(qb,[x,y,z])),n,.001);
+    const bodyUp=unit(Q.rot(qb,[0,1,0]),[0,1,0]), raw=Q.rot(r.q,w.line);
+    let xw=unit(reject(raw,n),unit(V.cross(bodyUp,n),[1,0,0]));
+    let yw=unit(V.cross(n,xw),bodyUp);
+    if(V.dot(yw,bodyUp)<0) {xw=V.scale(xw,-1);yw=V.scale(yw,-1);}
+    const wid=.087+.009*sat(((w.depth||.03)-.02)/.035), horiz=1-Math.min(.96,V.dot(xw,bodyUp)**2);
+    const c=x/rx,s=z/rz, curv=rx*rz/(Math.pow(rx*rx*s*s+rz*rz*c*c,1.5)||1);
+    const bend=Math.max(.012,Math.min(.05,.56*curv*wid*wid*horiz));
+    return {center,n,x:xw,y:yw,q:Q.fromBasis(xw,yw,n),wid,bend,band,bodyUp};
+  }
+  // Smooth analytic payout followed by a damped overshoot. All axes use the same FX
+  // clock as the existing cut so freeze, playback rate, and rewind stay in step.
+  const payout=(t,d)=>{if(t<=0)return 0;const u=t/d;return ease(u)+(u>1?.11*Math.exp(-5*(u-1))*Math.sin((u-1)*11):0);};
+  const clothTint=c=>[.07+.58*c[0],.010+.42*c[1],.014+.40*c[2]];
+  function draw(world,ps,w,r,age,put) {
+    if(!ps||!w||!r||!Number.isFinite(age)) return;
+    age=Math.max(0,age);
+    const F=frame(ps,w,r), fi=w.at.fi, out=outfitFor(world,fi);
+    const k=ease(age/.22), open=.013+.012*k, root=F.center;
+    const s=[F.wid*(.86+.14*ease(age/.10)),open*(.12+.88*k),F.bend];
+    const col=clothTint(F.band>.6?out.obi:out.kimono);
+    put("abdPocket",F.q,root,"cloth",s,DARK);
+    put("abdWallHi",F.q,root,"wound",s,UPPER); put("abdWallLo",F.q,root,"wound",s,LOWER);
+    put("abdHemHi",F.q,root,"cloth",s,col); put("abdHemLo",F.q,root,"cloth",s,col);
+    if(age<.07) return;
+    // Form an axis that follows world gravity while staying outside the cloth. If
+    // the fighter is lying on his back, directing it toward his feet lets it drape
+    // along his side rather than disappear into his body.
+    let drop=[0,-1,0], into=V.dot(drop,F.n); if(into<0) drop=V.madd(drop,F.n,-into);
+    drop=V.madd(drop,F.bodyUp,-.09-.75*Math.pow(Math.max(0,F.n[1]),4));
+    const vel=world.f[fi]?.v;
+    if(Array.isArray(vel)&&vel.length>=2) {
+      const v=reject([vel[0]||0,0,vel.length>2?vel[2]||0:vel[1]||0],F.n);
+      drop=V.madd(drop,v,-.060);
+    }
+    // Small, quickly dying swing after release; no perpetual twitch on a still body.
+    drop=V.madd(drop,F.x,.087*Math.sin(13*age)*Math.exp(-3.4*age));
+    let gy=unit(V.scale(drop,-1),F.y);
+    let gx=unit(V.cross(gy,F.n),F.x),gz=unit(V.cross(gx,gy),F.n);
+    // Preserve the cut-line roll where possible at the roots; the bights hang in gravity.
+    const q=Q.fromBasis(gx,gy,gz), anchor=V.madd(root,F.n,.003);
+    const floor = typeof ROCK !== "undefined" && typeof STAGE !== "undefined" && STAGE.id === "field" ? ROCK.h(anchor[0],anchor[2]) : 0;
+    // Keep the source attached; compress the hanging shape on floor contact instead of
+    // letting the low end pass through the terrain. max fall uses the swept mesh bounds.
+    const loop=(name,col,d,side) => {
+      if(d<=.001)return;
+      const sy=.11+.89*d, sx=.45+.55*ease(d*1.2), sz=.27+.73*ease(d);
+      const p=V.madd(anchor,F.x,side); const yLo=name==="abdLoop0"?.215:.272;
+      const room=Math.max(0,p[1]-floor-.006);
+      const sideDrop=.084*Math.abs(gx[1])*sx+(.105*Math.max(0,-gz[1])+.017*Math.abs(gz[1]))*sz;
+      const yDrop=yLo*Math.max(0,gy[1])*sy+.019*Math.abs(gy[1])*sy;
+      const floorK=Math.min(1,room/Math.max(.0001,sideDrop+yDrop));
+      if(floorK<.035)return;
+      put(name,q,p,"wound",[sx*floorK,sy*floorK,sz*floorK],col);
+    };
+    const gatherK=ease((age-.07)/.18);
+    if(gatherK>.001) put("abdGather",F.q,anchor,"wound",[.80+.20*gatherK,.28+.72*gatherK,.14+.86*gatherK],GATHER);
+    loop("abdLoop0",LOOP0,payout(age-.11,.32),-.007);
+    loop("abdLoop1",LOOP1,payout(age-.24,.43),.007);
+  }
+  return Object.freeze({meshes,draw});
+})();
+// Its sound, "Wet fold": a recording of ordinary mud, mud_17.ogg from "25 CC0 mud sfx" by rubberduck (https://opengameart.org/content/25-cc0-mud-sfx), CC0 1.0.
+const makeWetFold = (SND) => {
+  "use strict";
+  const sample={"author":"rubberduck","page":"https://opengameart.org/content/25-cc0-mud-sfx","download":"https://opengameart.org/sites/default/files/25-CC0-mud-sfx.zip","license":"CC0 1.0","filename":"mud_17.ogg","source_sha256":"b88b7f23f274fe2478fd498e5aa743d2395be3dda203f1aba4784b5def839c53","kind":"slush","trim_start":2048,"trim_end":21760,"frames":19712,"rms":0.061417,"data":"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gYKFiIeGiIqMjImHiIqJiIiJiYiIh4aIh4SAAQECAgQFBgUFBQYGBgYFBQUFBQQEBAQDAwMCAQEBgoSIiYuJiIqFhYKEg4OHhIeJiIaGiYmJhoSDhIMDBQKDhoaEAgQEBQcGAYGCgAMFBQICAgEBAwMEBAIAgIGCgYGBAICCgoGDhIWDggACAwQFBAMCAwMCAwMDAgQFBAMDAYGCgYGBgYKCgQEBAgMCAYGBgoKCgoGAgIGBgIOCg4SDgQECBQMBgQAAAgIDAYODhIWDAQMEBQQDgISFhAEFBgKCh4mGhYIEBQUHA4SGhQAFBgYHBgMCg4IDBwkJBwQEBQYEAgQGBgcGBAMDBAQEAwIFBAMCgIKEhIEBAYCChoqNjYuIgwUICQcDAgUGA4KHiIaEhIMABwoKCAcFAYSEg4EAgICCg4GAgYGBgoGAgIEBAwQEAoKFiIeGhIIBAQICAgGAgoKCgQIEBgYFBAUEAwMEAwICAwQFBwgHBQQCAQCChIOAAgMDAwMCAQCCg4ODgoEBAgMDAgGBgoODgoKCAAEBAgEBAAEBgYKDhISDgQABgIGDhISFhIOCgYKDg4ODgoOCgYGBgYGBgQAAgYKEhISEhIOBgIAAgIODg4ODg4KDg4KBgAAAgICBgICBgYGAAICBgYGBgYKCgoKCgYGAgACAgYGCgoODg4ODg4KCgoKCgoGAAQECAwIBAQCAgYGAAQEAAAEBAIABgIGBgYGBgIGBAAEBAACBgQEBAAEBgIGBgoKBgQAAgIGBgYGBgAEBAQCBgACAgAEBAQEAAAAAgIEBAgEAgYGCgoGBgIGBAQEAgICAgIGBgIGCgoGAgYKAgIKCgYOEgQEBgYGAAQCBgoKCggABgIGAAgMDAwMDAQAAgYGBAQICAQAAAAABAQEBAICAgACBgYGBgYGBgYGBAAEBAQEBAQEBAAEBAQEBAQABAQEBAQIDBQYHBgQDAoGEhYaFhIOCAAMGBgYGBQQCgYSFhYSEgoABAwQDAwMEAwICAQCBgoKCgoKCgAIDAwMEBQQEAwGBg4SEhIOCAAIDAwMCAgGAgYGDhIOCgYGAAQEBAQEAgIAAAQEAAIGBgYKBgYGAAAEBAgIBAQCBgoODg4KBAAABAgIBAQGAgYGCgoKCgYABAQEBAQEBAQEBAAAAgIGBgYCAAAABAQEAAAAAAYCBgYGCgoGAAQEBAAAAAICAgYCAAICAAAEAAAEAAICBgYAAgIAAAAAAAICAAIGBgICAgYGBgICAgIGAgAAAAACAAAAAAAAAAQEBAQEAAAAAAQEBAQEBAQEBAAAAAIGBgYGBgYAAgAAAgICAgICBgYGCgoKBgYCAgICAAACBgYEAAQEBAAAAAQABAgIBAgICAQECAgEBAQEBAQEBAYAAgACAgICBgYGBgYGBgYGBgoKCgoKCgoGBgYGBgYGBgYGAgIGBgAAAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAgICAgIGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAAAABAQEAAAEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAACAgICBgYGBgYGBgYGBgYGBgYGBgYGBgICAgICAgAAAAACAgIAAAAAAAQEBAQEBAQAAAQEBAAAAAAAAAAAAAAAAAAAAAACAgICBgYGBgYGBgYCAgICAgICBgIGAgICAgICAAAAAAACAgAAAAAAAAAAAAAAAAAAAAAAAAICAAACAgICAgACAgAAAAICAgICAgICAgICAgAAAAICAgIGBgIGAgIAAAAAAAAAAAAAAAAAAAAAAAQEAAAAAAAAAAAAAAAAAAAAAAAAAAICAgACAgICAgIGBgYGBgYCAgYGAgICBgYGAgYGAgICAgICAgICAgICAgAAAAAAAAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAABAQEBAAAAAICAgICAgICAgIAAAAAAAICAgICAgYGBgYCAgIAAAAAAAAAAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAACAAAAAAAAAAICAAICAgICAgICAgICAgICAgACAgIAAAICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgIAAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAA="};
+  const SR=32000, RELEASE=.12, K=.92;
+  let ctx=null, buffer=null, bus=null, guard=null, played=0, lastPan=0;
+  const voices=new Set();
+  function pcm(){
+    const b=atob(sample.data),a=new Float32Array(b.length);
+    for(let i=0;i<a.length;i++){const c=b.charCodeAt(i),m=c&127;a[i]=(c&128?-1:1)*Math.expm1(m/127*Math.log(256))/255;}
+    return a;
+  }
+  function disconnect(v){
+    voices.delete(v);
+    for(const n of [v.s,v.lp,v.g,v.pan])try{n.disconnect();}catch(_){}
+  }
+  function kill(v,t,fade=.024){
+    const end=t+fade;if(v.stopAt!==null&&v.stopAt<=end)return;
+    v.stopAt=end;
+    try{const a=v.g.gain;if(a.cancelAndHoldAtTime)a.cancelAndHoldAtTime(t);else{const x=a.value;a.cancelScheduledValues(t);a.setValueAtTime(x,t);}
+      a.setTargetAtTime(0,t,fade/3);v.s.stop(end);
+    }catch(_){disconnect(v);}
+  }
+  function stop(){
+    if(!ctx)return;
+    for(const v of [...voices])kill(v,ctx.currentTime);
+  }
+  function dispose(){
+    stop();
+    for(const v of [...voices])disconnect(v);
+    if(bus)try{bus.disconnect();}catch(_){}
+    if(guard)try{guard.disconnect();}catch(_){}
+    ctx=buffer=bus=guard=null;
+  }
+  function prepare(){
+    const C=SND.ctx;
+    if(ctx===C&&buffer&&bus)return true;
+    dispose();ctx=C;
+    const a=pcm();buffer=C.createBuffer(1,a.length,SR);buffer.getChannelData(0).set(a);
+    bus=C.createGain();bus.gain.value=1;
+    guard=C.createWaveShaper();const curve=new Float32Array(2049);
+    for(let i=0;i<curve.length;i++){const x=i/1024-1,abs=Math.abs(x);curve[i]=Math.sign(x)*(abs<=.64?abs:.64+.24*Math.tanh((abs-.64)/.24));}
+    guard.curve=curve;bus.connect(guard);guard.connect(SND.cat.hits);
+    return true;
+  }
+  function play(p=0){
+    if(!SND.on||!SND.ctx||SND.ctx.state!=="running"||!SND.cat||!SND.cat.hits||document.hidden)return false;
+    try{
+      if(!prepare())return false;
+      const C=ctx,t=C.currentTime;
+      p=Math.max(-.92,Math.min(.92,Number.isFinite(p)?p:0));
+      while(voices.size>=4){
+        const old=voices.values().next().value;kill(old,t,.006);disconnect(old);
+      }
+      const s=C.createBufferSource(),g=C.createGain(),lp=C.createBiquadFilter(),pn=C.createStereoPanner();
+      // Same parameters as the audio lab's hard Wet fold (variant 0 / seed 7).
+      s.buffer=buffer;s.playbackRate.value=.92+.13*K;
+      lp.type="lowpass";lp.frequency.value=7800+2500*K;lp.Q.value=.707;
+      g.gain.value=.43+.40*K;pn.pan.value=p;
+      s.connect(lp);lp.connect(g);g.connect(pn);pn.connect(bus);
+      const v={s,g,lp,pan:pn,stopAt:null};voices.add(v);
+      s.onended=()=>disconnect(v);s.start(t);played++;lastPan=p;return true;
+    }catch(_){return false;}
+  }
+  const metadata=()=>{const {data,...m}=sample;return m;};
+  return {play,stop,dispose,pcm,metadata,releaseAge:RELEASE,
+    diagnostics:()=>({played,voices:voices.size,cached:buffer?1:0,lastPan})};
+};
 // ---------------------------------------------------------------- net (bench 11.5): two browsers, one fight
 // The host's page runs the fight. A guest's page sends its pad and draws what the host sends; it never steps
 // the sim, so two browsers never have to compute the same maths the same way. Everything travels as room
@@ -10561,7 +10924,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "35.2";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "36";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -11436,7 +11799,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     if (net.role === "guest" || REC.play) { REC.cur = null; return; }
     if (world.many) { applyRules(); REC.cur = { id: rsName(), kept: "", n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MANY_TEXT[ui.many] || "several", when: new Date().toISOString(), many: true }; return; }   // bench 16: fights of several are recorded too (before, their rounds were kept empty: a 0 s replay)
     const aiSide = !net.role && MODES[ui.mode] !== "pad2", aiSee = (AI_LEVELS[ui.level] || AI_LEVELS.skilled).react;
-    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, chudanOut: !!ui.chudanOut, land: STAGE.id, sword: !!ui.sword, see: [P.facing.see, aiSide ? aiSee : P.facing.see] });   // bench 13.4: how late each side's facing answers   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
+    world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, chudanOut: !!ui.chudanOut, armWeight: !!ui.armWeight, filmPosture: !!ui.filmPosture, filmArms: !!ui.filmArms, filmHips: !!ui.filmHips, land: STAGE.id, sword: !!ui.sword, see: [P.facing.see, aiSide ? aiSee : P.facing.see] });   // bench 13.4: how late each side's facing answers   // bench 13.3: a rule switched in Settings starts with a round (and is in its replay); 13.31: dash tiers in the double step's place
     REC.cur = { id: rsName(), kept: "", n: world.round.n, snap: recJSON(world), runs: [], last: "", steps: 0, level: ui.level, mode: MODES[ui.mode], when: new Date().toISOString() };
   }
   function recStep(inputs) {   // before the step: inputs[] already canonical
@@ -11532,7 +11895,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -11695,7 +12058,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   // one you face (duelWorld: a pair view of the two).
   const MANY_SIDES = { "1v2": [1, 2], "1v3": [1, 3], "2v1": [2, 1], "2v2": [2, 2], "3v3": [3, 3] }, MANY_TEXT = { off: "off (a duel)", "1v2": "you against 2", "1v3": "you against 3", "2v1": "you and an ally against 1", "2v2": "you and an ally against 2", "3v3": "you and 2 allies against 3" };   // bench 17.1: 2 v 2 and 3 v 3 against the computer too
   // The rules a fight of several runs by (a duel takes them as each round is recorded: recStart).
-  function applyRules() { world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, chudanOut: !!ui.chudanOut, land: STAGE.id, sword: !!ui.sword }); }
+  function applyRules() { world.rules = Object.assign(world.rules || {}, { lDash: false, dashTiers: !!ui.dashTiers, injury: ui.injury !== false, grapple: !!ui.grapple, taps: true, comboKicks: !!ui.comboKicks, punish: !!ui.punish, sheathed: !!ui.sheathed, guardFeet: !!ui.guardFeet, kasumiBody: !!ui.kasumiBody, chudanOut: !!ui.chudanOut, armWeight: !!ui.armWeight, filmPosture: !!ui.filmPosture, filmArms: !!ui.filmArms, filmHips: !!ui.filmHips, land: STAGE.id, sword: !!ui.sword }); }
   function manyNow() { return !!MANY_SIDES[ui.many] && !net.role && MODES[ui.mode] === "attack"; }
   function duelWorld() { return world.many ? pairView(world, 0, foeOf(world, 0)) : world; }
   let lastMark = null, strokePeak = 0, lastStroke = null, lastStrokeEnd = null, slowMo = 0;
@@ -12128,6 +12491,10 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   //    a short low body and a fizz of sparks, all through a soft saturator for punch. Sliding blades ring the same
   //    steel by friction: noise through narrow resonances, swelling and dying away (no buzz). Blades in a bind hum.
   const SND = { ctx: null, on: true, wind: [], master: null, grind: null, lastScrape: -1, bus: null, cat: null, cur: null };
+  // Bench 36: the belly cut's sound (gut.js), on the Cuts and wounds volume.
+  const WETFOLD = makeWetFold(SND);
+  FX.GUTS.stop = WETFOLD.stop;
+  FX.GUTS.heard = (p) => { if (!ui.paused && !ui.title && !ui.menu && !document.hidden) WETFOLD.play(panFor(p)); };
   // Bench 13.1: volume by kind of sound (Settings, Sound volume), kept on this computer. 0..1.5 of 13's level.
   const VOL_KEYS = [["master", "All sound"], ["swing", "Sword through the air"], ["hits", "Cuts and wounds"], ["body", "Feet, kicks, falls, breath"], ["steel", "Steel on steel"]];
   const VOL = { master: 1, music: 1, swing: 1, hits: 1, body: 1, steel: 1 };
@@ -12286,6 +12653,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     sndOuts = []; net.menuKey = null;
   }
   function soundMute() {
+    WETFOLD.stop();
     if (!SND.ctx) return;
     const t = SND.ctx.currentTime;
     for (const w of SND.wind) { w.g.gain.setTargetAtTime(0, t, 0.02); w.wg.gain.setTargetAtTime(0, t, 0.02); }
@@ -12773,7 +13141,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   // in (the guest's own are put back on leaving, and never overwritten in storage). Sound, camera, the soft stick,
   // steel sound and volumes stay each person's own. The rules (hurt limbs, grappling) already ran on the host's
   // world; sending them keeps the guest's menu true to the fight. Slow motion, opponent and level are the host's sim.
-  const SHARED = [["trails", "tr"], ["killCam", "kc"], ["gmeter", "gm"], ["injury", "in"], ["grapple", "gr"], ["slow", "sl"], ["comboKicks", "ck"], ["punish", "pu"], ["sword", "sw"], ["sheathed", "sh"], ["guardFeet", "gf"], ["kasumiBody", "kb"], ["chudanOut", "co"]];
+  const SHARED = [["trails", "tr"], ["killCam", "kc"], ["gmeter", "gm"], ["injury", "in"], ["grapple", "gr"], ["slow", "sl"], ["comboKicks", "ck"], ["punish", "pu"], ["sword", "sw"], ["sheathed", "sh"], ["guardFeet", "gf"], ["kasumiBody", "kb"], ["chudanOut", "co"], ["armWeight", "aw"], ["filmPosture", "fp"], ["filmArms", "fa"], ["filmHips", "fh"]];
   function hostCfg() { const o = {}; for (const [k, s] of SHARED) o[s] = ui[k] === false ? 0 : ui[k] ? 1 : 0; o.md = ui.mode; o.lv = LEVELS.indexOf(ui.level); o.st = STAGES.findIndex((s) => s.id === STAGE.id); return o; }   // bench 23: and the stage
   function takeHostCfg(c) {
     if (!net.ownCfg) { net.ownCfg = {}; for (const [k] of SHARED) net.ownCfg[k] = ui[k]; net.ownCfg.mode = ui.mode; net.ownCfg.level = ui.level; net.ownCfg.stage = STAGE.id; }
@@ -13524,8 +13892,12 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
         SR("Feet follow the guard", SW("guardFeet", ui.guardFeet, no), "Hold a guard and he steps into it: left foot forward in jodan, hasso, waki and kasumi, right in chudan and gedan. L3 twice still changes feet.") +
         SR("Kasumi side on", SW("kasumiBody", ui.kasumiBody, no), "An experiment, on. Right stick up-left, held: he turns side on with his left foot forward, low, the hands back by his cheek, like the man in the clip.") +
         SR("Chudan further out", SW("chudanOut", ui.chudanOut, no), "On. Right stick let go: he holds the sword 9 cm further out in front, as all five men in the clips do. Off, he holds it where he did before 35.2, to compare.") +
+        SR("Arms with weight", SW("armWeight", ui.armWeight, no), "New in 36. His arms go no faster than a man&#39;s and have to stop before they go back. A cut takes about 0.3 s, it was 0.2. Off: the old arms.") +
+        SR("Posture from film", SW("filmPosture", ui.filmPosture, no), "New in 36. He leans half as far into a cut, lifts his hands before he cuts down, and reaches out through it.") +
+        SR("Elbows from film", SW("filmArms", ui.filmArms, no), "New in 36. His elbows stand out as the men&#39;s in the clips do, by how high his hands are.") +
+        SR("Hips from film", SW("filmHips", ui.filmHips, no), "New in 36. His hips turn his chest to the sword, so his arms don&#39;t fold across him, and he stays up as he cuts.") +
         SR("Start sheathed", SW("sheathed", ui.sheathed, no), "The first cut is the draw. D-pad down puts yours away at any time."),
-      view: () => stageRow() + SR("Stage detail", SEG("stagefull", [["auto", "Auto"], ["full", "Full"]], STAGE.full ? "full" : "auto", { cols: 2 }), "Auto draws less when your machine can&#39;t keep up. Full holds nothing back, for a strong graphics card: every rush and its reflection on Econfina, and as sharp as your screen on both stages. Only your own view.") +
+      view: () => stageRow() + SR("Belly cuts", SW("guts", ui.guts), "An experiment, on. A deep cut across the front of the belly opens it, and what is inside hangs out. Only looks and one sound; only your own view.") + SR("Stage detail", SEG("stagefull", [["auto", "Auto"], ["full", "Full"]], STAGE.full ? "full" : "auto", { cols: 2 }), "Auto draws less when your machine can&#39;t keep up. Full holds nothing back, for a strong graphics card: every rush and its reflection on Econfina, and as sharp as your screen on both stages. Only your own view.") +
         SR("Camera", SEG("camset", [["side", "Side"], ["three-quarter", "Three-quarter"], ["shoulder", "Shoulder"], ["overhead", "Overhead"]], ui.cam, { cols: 2 }), "R3 or C changes it in the fight.") +
         SR("Camera up close", SW("dyncam", ui.dynCam), "In three-quarter view, swings round a little to keep the swords in sight.") +
         SR("Right panel", SEG("panel", PANELS.map((p) => [p, p[0].toUpperCase() + p.slice(1)]), ui.panel, { cols: 3 }), "Create or X changes it in the fight.") +
@@ -13600,7 +13972,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function menuRender() {
     if (!ui.menu) return;
-    const key = JSON.stringify([ui.menuTab, STAGE.full, ui.hints, ui.notes, ui.strokeNames, Object.keys(HINT.off).length, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.sword, ui.sheathed, ui.guardFeet, ui.kasumiBody, ui.chudanOut, ui.many, ui.autoSwitch, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, ui.rumble, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().map(padKey), connectedPads.map(padKey), sndOutName, sndOuts.length,
+    const key = JSON.stringify([ui.menuTab, STAGE.full, ui.hints, ui.notes, ui.strokeNames, Object.keys(HINT.off).length, net.avail, net.role, net.code, net.player, net.watchers, net.isPlayer, net.err, net.busy, ui.panel, ui.mode, ui.level, ui.slow, SND.on, sndOk(), ui.softRS[0], ui.trails, ui.cam, ui.clash, JSON.stringify(VOL), ui.swingVoice, ui.music, ui.killCam, ui.injury, ui.gmeter, ui.grapple, ui.sword, ui.sheathed, ui.guardFeet, ui.kasumiBody, ui.chudanOut, ui.armWeight, ui.filmPosture, ui.filmArms, ui.filmHips, ui.guts, ui.many, ui.autoSwitch, ui.allyLevel, ui.comboKicks, net.ownCfg ? 1 : 0, ui.dynCam, ui.dashTiers, ui.cineReplay, ui.punish, ui.kcTrans, ui.rumble, net.fmt, JSON.stringify(net.lob.seats), !!net.match, ui.wantWatch, ui.waitFight, net.lob.mySeat, net.lob.started, (DIR.list || []).length, DIR.serving, world.rules && world.rules.dashTiers, SW2.status, pads().map(padKey), connectedPads.map(padKey), sndOutName, sndOuts.length,
       world.score, world.draws, REC.ver, !!REC.last, !!REC.play, REC.play && REC.play.done, REC.note, Math.round((net.rtt || 0) / 20), net.kind === "room" && !net.role ? net.room.peers().map((p) => p.presence && p.presence.kd) : 0]);
     if (key === net.menuKey) return;
     net.menuKey = key;
@@ -13651,7 +14023,8 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     else if (act === "wantwatch") { ui.wantWatch = !ui.wantWatch; }
     else if (act === "waitmode") { ui.waitFight = v === "fight"; try { localStorage.setItem("kd.waitfight", ui.waitFight ? "1" : "0"); } catch (e) {} }
     else if (act === "guardFeet" && net.role !== "guest") { ui.guardFeet = !ui.guardFeet; try { localStorage.setItem("kd.guardFeet", ui.guardFeet ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 28
-    else if ((act === "kasumiBody" || act === "chudanOut") && net.role !== "guest") { ui[act] = !ui[act]; try { localStorage.setItem("kd." + (act === "chudanOut" ? "chudanFar" : act), ui[act] ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 33
+    else if (act === "guts") { ui.guts = FX.GUTS.on = !ui.guts; if (!ui.guts) WETFOLD.stop(); try { localStorage.setItem("kd.guts", ui.guts ? "1" : "0"); } catch (e) {} }
+    else if (["kasumiBody", "chudanOut", "armWeight", "filmPosture", "filmArms", "filmHips"].includes(act) && net.role !== "guest") { ui[act] = !ui[act]; try { localStorage.setItem("kd." + (act === "chudanOut" ? "chudanFar" : act), ui[act] ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 33
     else if (act === "sheathed" && net.role !== "guest") { ui.sheathed = !ui.sheathed; try { localStorage.setItem("kd.sheathed", ui.sheathed ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 25
     else if (act === "sword" && net.role !== "guest") { ui.sword = !ui.sword; try { localStorage.setItem("kd.sword", ui.sword ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 21.3
     else if (act === "punish" && net.role !== "guest") { ui.punish = !ui.punish; try { localStorage.setItem("kd.punish", ui.punish ? "1" : "0"); } catch (e) {} if (world.many) applyRules(); }   // bench 16
@@ -13802,9 +14175,9 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   ui.killCam = true;
   ui.injury = true;
   for (const e of document.querySelectorAll(".benchv")) e.textContent = "bench " + BENCH_V;   // bench 35.2: the title screen's foot and the menu's top (typed by hand, they fell behind)
-  ui.punish = false; ui.sword = false; ui.sheathed = false; ui.guardFeet = false; ui.kasumiBody = true; ui.chudanOut = true; ui.kcTrans = "black";   // bench 16: experimental
+  ui.punish = false; ui.sword = false; ui.sheathed = false; ui.guardFeet = false; ui.kasumiBody = true; ui.chudanOut = true; ui.armWeight = ui.filmPosture = ui.filmArms = ui.filmHips = true; ui.guts = true; ui.kcTrans = "black";   // bench 16: experimental
   ui.rumble = 1; try { const rv = localStorage.getItem("kd.rumble"); if (rv !== null && !isNaN(+rv)) ui.rumble = +rv; } catch (e) { /* storage unavailable */ }   // bench 17
-  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; if (localStorage.getItem("kd.sword") === "1") ui.sword = true; if (localStorage.getItem("kd.sheathed") === "1") ui.sheathed = true; if (localStorage.getItem("kd.guardFeet") === "1") ui.guardFeet = true; if (localStorage.getItem("kd.kasumiBody") === "0") ui.kasumiBody = false; if (localStorage.getItem("kd.chudanFar") === "0") ui.chudanOut = false; const kt = localStorage.getItem("kd.kctrans"); if (["black", "white", "off", "dissolve"].includes(kt)) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
+  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; if (localStorage.getItem("kd.sword") === "1") ui.sword = true; if (localStorage.getItem("kd.sheathed") === "1") ui.sheathed = true; if (localStorage.getItem("kd.guardFeet") === "1") ui.guardFeet = true; if (localStorage.getItem("kd.kasumiBody") === "0") ui.kasumiBody = false; if (localStorage.getItem("kd.chudanFar") === "0") ui.chudanOut = false; if (localStorage.getItem("kd.guts") === "0") ui.guts = FX.GUTS.on = false; for (const k of ["armWeight", "filmPosture", "filmArms", "filmHips"]) if (localStorage.getItem("kd." + k) === "0") ui[k] = false; const kt = localStorage.getItem("kd.kctrans"); if (["black", "white", "off", "dissolve"].includes(kt)) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
   // (Chudan further out is kept as kd.chudanFar: 35.1 kept kd.chudanOut, "0" for anyone who tried it there and turned it off again.)
   // Bench 15: grappling (the grips) off unless switched on; a duel unless a fight of several is chosen.
   ui.grapple = false; ui.many = "off"; ui.allyLevel = "skilled";
@@ -14364,7 +14737,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   requestAnimationFrame(frame);
   sw2Init();
   soundStart();   // bench 11.91: made now; it plays at once where the browser allows, otherwise at the first click or key
-  window.__bench = { get stage() { return STAGE.id; }, get world() { return world; }, get lob() { return net.lob; }, get dir() { return DIR; }, kc: KC, get sparks() { return sparks; }, slideNow, clashSparks, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
+  window.__bench = { get stage() { return STAGE.id; }, get world() { return world; }, get lob() { return net.lob; }, get dir() { return DIR; }, kc: KC, get sparks() { return sparks; }, slideNow, clashSparks, mus: { MUS, musInit, musStep, orchStep, orchBus, phrase, taiko, flute }, ui, reset, cam, net, online: { host: netHost, join: netJoin, leave: netLeave }, menu: { open: openMenu, close: closeMenu, act: menuAct }, sound: { SND, start: soundStart, windSet, clash, slide, slideSound, soundWind, windS, wetFold: WETFOLD }, sw2: { SW2, wake: sw2Wake, pad: sw2Pad, pads, report: sw2Report, hidOpen: sw2HidOpen, connect: sw2Connect },
     titleStart, get title() { return ui.title; }, netCfg: { host: hostCfg, take: takeHostCfg, restore: restoreOwnCfg }, notice,
     rec: { REC, save: recSave, watch: recWatch, back: recBackToFight, netPause, netPauseText, kcHuman, keep: recKeepCurrent, index: recIndex, put: recPut, take: recTakeFiles, store: RSTORE, get: rsGet, del: recDelete, file: recFile, json: recJSON, parse: recParse, canon: canonInput }, fx: FX,
     log: { LOG, tick: logTick, end: logEnd, read: logRead, summary: logSummary, fromHost: logFromHost, act: menuAct },
