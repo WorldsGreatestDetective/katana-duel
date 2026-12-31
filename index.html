@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 36</title>
+<title>Katana duel, bench 37</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -776,7 +776,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 36;
+const RULES_V = 37;   // (bench 37 changes no rule: where the belly cut is drawn, and the feet following the guard and the grappling start on)
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -7157,7 +7157,7 @@ function cutStands(f, t, cb, sp, dt) {
 // How long (s) the body still goes at its speed v in a cut's step: what is left of the step, then its stop. The rear foot comes down under
 // where that leaves him. (It aimed as if he walked on, and landed 20 cm too near the front one.)
 const cutStops = (f, v) => (f.lunge ? Math.max(0, (f.lunge.dur || P.lunge.dur) - f.lunge.t) : 0) + v / (2 * P.moveBrake);
-// The feet that go with a guard (Settings, "Feet follow the guard", off: w.rules.guardFeet). In the clips every man in hasso, waki and kasumi, and four of five in
+// The feet that go with a guard (Settings, "Feet follow the guard", on from bench 37: w.rules.guardFeet). In the clips every man in hasso, waki and kasumi, and four of five in
 // jodan, has his left foot forward; in chudan and gedan the right. Held a moment, a guard brings its own foot forward with a passing step, the same as
 // L3 twice. Once for each guard taken: L3 twice after that is his to choose.
 P.guardFeet = { held: 0.2, still: 0.6, turn: 0.35 };   // s the guard is held first; how still the sword is by then; s the hands take to go with a change of feet
@@ -10135,7 +10135,7 @@ const FX = (() => {
     const w = { at, line: lineC, region: at.region, grade: e.grade, kind, obliq, across, born: time, by: e.by,
       depth: kind === "graze" ? 0.002 : kind === "stab" ? (deep ? 0.05 : 0.018) : deep ? 0.03 : 0.01, bone: false, decisive: e.decisive, speed: e.speed || 0 };
     if (noFeel) w.noFeel = true;                         // bench 26.1: nor does reaching their bone
-    if (abdominalFxMatches(e, w, r, po) && !wounds.some((x) => x.abdominal && x.at.fi === at.fi)) w.abdominal = true;   // bench 36: one to a man
+    if (abdominalFxMatches(e, w, r, po) && !wounds.some((x) => x.abdominal && x.at.fi === at.fi)) { w.abdominal = true; w.gut = AbdomenFX.place(po, w, r); }   // bench 36: one to a man; bench 37: where on the belly, settled now
     wounds.push(w);
     if (wounds.length > CAP.wounds) wounds.shift();
     // The blood.
@@ -10411,7 +10411,10 @@ const FX = (() => {
 // Whether a cut opens the belly: a deep cut, not a stab, across the front or a side of him, from the belt to the lowest ribs. It looks at a wound already made; it never decides one.
 // (The branch asked for the lower of the trunk's two shapes, short of its ends, and nearly from the front: in 400 rounds of computers and 230 cuts by hand it never fired. Deep cuts to the
 // body land 22 to 38 cm over the hips. What is drawn stays on the belly, at most 26 cm up.)
-const GUT_AT = { low: -0.04, high: 0.34, front: 0, along: 0.85 };
+// Bench 37 (Nathan: "Guts are appearing out of the side and near back of opp. tighten that up some more near stomach; dont overcorrect"). The edge meets him at his side first, then goes on across the
+// belly: 19 of 22 openings were drawn where it first touched, over 60 degrees round from the front. Which cuts open him is as before; the opening is now where the cut crosses the belly, on the side it
+// came from: side is the furthest round it goes (degrees from the navel), top the highest its middle goes (m over the hips' middle), and it stays there as he twists.
+const GUT_AT = { low: -0.04, high: 0.34, front: 0, along: 0.85, side: 30, top: 0.19 };
 function abdominalFxMatches(e, w, r, po) {
   if (!e || e.type !== "cut" || e.region !== "torso" || e.grade !== "deep" || (e.kind !== "cut" && e.kind !== "draw") || e.sever) return false;
   if (!w || !w.at || w.at.region !== "torso" || !r || !r.p || !po || !po.qWaist || !po.pelvis) return false;
@@ -10506,18 +10509,23 @@ const AbdomenFX = (() => {
   const LOOP0=[.43,.125,.123], LOOP1=[.55,.177,.151], GATHER=[.32,.076,.092];
   // Reconstruct the outer surface from render.js's garment, NOT the spherical hit
   // volume. Otherwise a front-facing tear floats visibly ahead of the model in side view.
+  const trunk=(ps)=>slerp(ps.qWaist,ps.qChest,.35), foot=(ps)=>V.add(ps.pelvis,Q.rot(ps.qWaist,[0,.02,0]));
+  // Bench 37: where on the belly, once, as the cut lands: a, how far round from the navel (0 straight out of it); y, how high; line, the cut's run there (round him, up him).
+  function place(ps,w,r) {
+    const inv=Q.conj(trunk(ps)), p=Q.rot(inv,V.sub(r.p,foot(ps))), nn=Q.rot(inv,r.n), l=Q.rot(inv,Q.rot(r.q,w.line));
+    const far=Math.hypot(p[0],p[2])<1e-5?nn:p, at=Math.atan2(far[0],-far[2]), a=Math.sign(at)*GUT_AT.side*Math.PI/180*Math.sin(Math.min(Math.abs(at),Math.PI/2));
+    return {a, y:Math.max(-.005,Math.min(GUT_AT.top,p[1])), line:[l[0]*Math.cos(at)+l[2]*Math.sin(at), l[1]]};
+  }
   function frame(ps,w,r) {
-    const qb=slerp(ps.qWaist,ps.qChest,.35), inv=Q.conj(qb);
-    const origin=V.add(ps.pelvis,Q.rot(ps.qWaist,[0,.02,0]));
-    const p=Q.rot(inv,V.sub(r.p,origin)), nn=Q.rot(inv,r.n);
-    let x=p[0],z=p[2]; if(Math.hypot(x,z)<1e-5) {x=nn[0];z=nn[2];}
-    if(Math.hypot(x,z)<1e-5) {x=0;z=-1;}
-    const y=Math.max(-.005,Math.min(.244,p[1])), band=(1-ease((y-.08)/.036));
+    const qb=trunk(ps);
+    const origin=foot(ps), g=w.gut||place(ps,w,r);
+    let x=Math.sin(g.a),z=-Math.cos(g.a);
+    const y=g.y, band=(1-ease((y-.08)/.036));
     const rad=.135+.021*sat(y/.25), rx=Math.max(rad,rad+(Math.max(rad,.155)-rad)*band), ratio=.68+.04*band, rz=rx*ratio;
     const invlen=1/Math.max(1e-6,Math.hypot(x/rx,z/rz)); x*=invlen;z*=invlen;
     const n=unit(Q.rot(qb,[x/(rx*rx),0,z/(rz*rz)]),r.n);
     const center=V.madd(V.add(origin,Q.rot(qb,[x,y,z])),n,.001);
-    const bodyUp=unit(Q.rot(qb,[0,1,0]),[0,1,0]), raw=Q.rot(r.q,w.line);
+    const bodyUp=unit(Q.rot(qb,[0,1,0]),[0,1,0]), raw=Q.rot(qb,[g.line[0]*Math.cos(g.a),g.line[1],g.line[0]*Math.sin(g.a)]);
     let xw=unit(reject(raw,n),unit(V.cross(bodyUp,n),[1,0,0]));
     let yw=unit(V.cross(n,xw),bodyUp);
     if(V.dot(yw,bodyUp)<0) {xw=V.scale(xw,-1);yw=V.scale(yw,-1);}
@@ -10576,7 +10584,7 @@ const AbdomenFX = (() => {
     loop("abdLoop0",LOOP0,payout(age-.11,.32),-.007);
     loop("abdLoop1",LOOP1,payout(age-.24,.43),.007);
   }
-  return Object.freeze({meshes,draw});
+  return Object.freeze({meshes,draw,place});
 })();
 // Its sound, "Wet fold": a recording of ordinary mud, mud_17.ogg from "25 CC0 mud sfx" by rubberduck (https://opengameart.org/content/25-cc0-mud-sfx), CC0 1.0.
 const makeWetFold = (SND) => {
@@ -10937,7 +10945,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "36";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "37";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -11908,7 +11916,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
@@ -14217,15 +14225,15 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   ui.killCam = true;
   ui.injury = true;
   for (const e of document.querySelectorAll(".benchv")) e.textContent = "bench " + BENCH_V;   // bench 35.2: the title screen's foot and the menu's top (typed by hand, they fell behind)
-  ui.punish = false; ui.sword = false; ui.sheathed = false; ui.guardFeet = false; ui.kasumiBody = true; ui.chudanOut = true; ui.armWeight = ui.filmPosture = ui.filmArms = ui.filmHips = true; ui.guts = true; ui.kcTrans = "black";   // bench 16: experimental
+  ui.punish = false; ui.sword = false; ui.sheathed = false; ui.guardFeet = true; ui.kasumiBody = true; ui.chudanOut = true; ui.armWeight = ui.filmPosture = ui.filmArms = ui.filmHips = true; ui.guts = true; ui.kcTrans = "black";   // bench 16: experimental
   ui.rumble = 1; try { const rv = localStorage.getItem("kd.rumble"); if (rv !== null && !isNaN(+rv)) ui.rumble = +rv; } catch (e) { /* storage unavailable */ }   // bench 17
-  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; if (localStorage.getItem("kd.sword") === "1") ui.sword = true; if (localStorage.getItem("kd.sheathed") === "1") ui.sheathed = true; if (localStorage.getItem("kd.guardFeet") === "1") ui.guardFeet = true; if (localStorage.getItem("kd.kasumiBody") === "0") ui.kasumiBody = false; if (localStorage.getItem("kd.chudanFar") === "0") ui.chudanOut = false; if (localStorage.getItem("kd.guts") === "0") ui.guts = FX.GUTS.on = false; for (const k of ["armWeight", "filmPosture", "filmArms", "filmHips"]) if (localStorage.getItem("kd." + k) === "0") ui[k] = false; const kt = localStorage.getItem("kd.kctrans"); if (["black", "white", "off", "dissolve"].includes(kt)) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
+  try { if (localStorage.getItem("kd.punish") === "1") ui.punish = true; if (localStorage.getItem("kd.sword") === "1") ui.sword = true; if (localStorage.getItem("kd.sheathed") === "1") ui.sheathed = true; if (localStorage.getItem("kd.guardFeet") === "0") ui.guardFeet = false; if (localStorage.getItem("kd.kasumiBody") === "0") ui.kasumiBody = false; if (localStorage.getItem("kd.chudanFar") === "0") ui.chudanOut = false; if (localStorage.getItem("kd.guts") === "0") ui.guts = FX.GUTS.on = false; for (const k of ["armWeight", "filmPosture", "filmArms", "filmHips"]) if (localStorage.getItem("kd." + k) === "0") ui[k] = false; const kt = localStorage.getItem("kd.kctrans"); if (["black", "white", "off", "dissolve"].includes(kt)) ui.kcTrans = kt; } catch (e) { /* storage unavailable */ }
   // (Chudan further out is kept as kd.chudanFar: 35.1 kept kd.chudanOut, "0" for anyone who tried it there and turned it off again.)
   // Bench 15: grappling (the grips) off unless switched on; a duel unless a fight of several is chosen.
-  ui.grapple = false; ui.many = "off"; ui.allyLevel = "skilled";
+  ui.grapple = true; ui.many = "off"; ui.allyLevel = "skilled";
   ui.comboKicks = false;   // bench 15.1, experimental: the kicks as Cross Cross Circle and Circle Circle Cross instead of the D-pad
   try { if (localStorage.getItem("kd.combo") === "1") ui.comboKicks = true; } catch (e) { /* storage unavailable */ }
-  try { if (localStorage.getItem("kd.grapple") === "1") ui.grapple = true; const mn = localStorage.getItem("kd.many"); if (MANY_SIDES[mn] || mn === "off") ui.many = mn; const al = localStorage.getItem("kd.ally"); if (LEVELS.includes(al)) ui.allyLevel = al; else if (al === "master2") ui.allyLevel = "master"; } catch (e) { /* storage unavailable */ }
+  try { if (localStorage.getItem("kd.grapple") === "0") ui.grapple = false; const mn = localStorage.getItem("kd.many"); if (MANY_SIDES[mn] || mn === "off") ui.many = mn; const al = localStorage.getItem("kd.ally"); if (LEVELS.includes(al)) ui.allyLevel = al; else if (al === "master2") ui.allyLevel = "master"; } catch (e) { /* storage unavailable */ }
   ui.autoSwitch = false;
   try { ui.autoSwitch = localStorage.getItem("kd.autoSwitch") === "1"; } catch (e) {}
   ui.gmeter = false;
