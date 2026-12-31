@@ -197,6 +197,14 @@
   #title .spr button b { display: block; font-weight: 500; font-size: clamp(16px, 1.6vw, 20px); letter-spacing: 0.04em; }
   #title .spr button span { display: block; margin-top: 3px; font-size: 13px; color: rgba(239,231,218,0.74); }
   #title .spr button.on { background: rgba(38,30,23,0.92); border-color: #f0d9b8; box-shadow: 0 0 0 1px #f0d9b8; }
+  #title .spv { display: flex; gap: 9px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 13px; }
+  #title .spv[hidden] { display: none; }
+  #title .spv span { font-size: 13.5px; letter-spacing: 0.06em; color: rgba(239,231,218,0.86); text-shadow: 0 1px 8px rgba(0,0,0,0.95); }
+  #title .spv button { font: inherit; font-size: 14px; padding: 7px 13px; color: #efe4d2; background: rgba(16,14,12,0.70); border: 1px solid rgba(239,231,218,0.24); border-radius: 5px; cursor: pointer; }
+  #title .spv button.on { border-color: rgba(240,217,184,0.65); }
+  #title .spv.at button.on { background: rgba(38,30,23,0.92); border-color: #f0d9b8; box-shadow: 0 0 0 1px #f0d9b8; }
+  #title.atver .spr button.on { box-shadow: none; border-color: rgba(240,217,184,0.5); }
+  #verb { position: fixed; right: 10px; bottom: 8px; z-index: 60; font: 600 12px/1.2 system-ui, sans-serif; color: #f1e6da; background: rgba(26,23,20,0.85); border: 1px solid #8d745f; border-radius: 12px; padding: 4px 11px; pointer-events: none; }
   #title .spk { margin-top: 13px; font-size: 13.5px; color: rgba(239,231,218,0.86); text-shadow: 0 1px 8px rgba(0,0,0,0.95); }
   #title .tfoot { margin-top: 26px; font-size: 12px; color: rgba(239,231,218,0.42); letter-spacing: 0.04em; }
   #menu.open { display: flex; align-items: center; justify-content: center; }
@@ -297,7 +305,7 @@
   <div class="treplays" id="treplays"></div>
   <div class="tfoot"><span class="benchv"></span> &middot; a PS4, PS5 or Switch 2 Pro controller, or the keyboard &middot; a second controller takes the other side</div>
 </div>
-<div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spk" id="spk"></div></div>
+<div id="spick" role="group" aria-label="Choose the stage"><div class="sph">Choose the stage</div><div class="spr" id="spr"></div><div class="spv" id="spv" hidden></div><div class="spk" id="spk"></div></div>
 </div>
 <div id="menu"><div class="box">
 <div class="top"><h2>Katana duel</h2><span class="dim"><span class="benchv"></span> &middot; <span id="mstate"></span></span></div>
@@ -2188,7 +2196,7 @@ function swordStep(f, w, inp, dt) {
   f.stickPrev = stick.slice(); f.stickTravel = travel;   // (bench 16: jitter goes nowhere; detentTarget's hold)
   if (f.rise && w.t - f.rise.t0 > P.suriStick.aside[1]) f.rise = null;   // bench 35.2
   if (f.v30) restOn(f, w, inp, travel, limp, dt);      // bench 30 (core-zh.js)
-  if (f.aw) { const g = flickReady(f, w, stick); if (g) { svl = g; f.stickHist = [f.s.slice(), stick.slice()]; const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; sv[0] = d[0] / l * g; sv[1] = d[1] / l * g; } }   // bench 36 (core-zr.js)
+  let back36 = false; if (f.aw) { const g = flickReady(f, w, stick); if (g) { back36 = true; svl = g; f.stickHist = [f.s.slice(), stick.slice()]; const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; sv[0] = d[0] / l * g; sv[1] = d[1] / l * g; } }   // bench 36 (core-zr.js)
   if (svl > P.stroke.start) { f.flickDir = [sv[0] / svl, sv[1] / svl]; f.flickT = w.t; }
   // Commit is R2 alone: a flick starts a cut, R2 puts the body into it.
   const C = P.commit, G = P.grip;
@@ -2289,7 +2297,7 @@ function swordStep(f, w, inp, dt) {
   };
   if (f.cut && f.cut.stopped) { endCut("blocked"); f.vs = [0, 0]; tgt = detentTarget(f, stick, svl); f.target = tgt; }   // bench 23: caught on their guard (guardMeets)
   // From a receive, the counter (kaeshi) is a flick away from where the receive sits, once the stroke is made.
-  let startFlick = !limp && !locked && svl > S9.start && Math.hypot(stick[0] - f.s[0], stick[1] - f.s[1]) > (recv ? 0.6 : 0.45) && (!recv || f.cut.t > 0.06);
+  let startFlick = !limp && !locked && svl > S9.start && Math.hypot(stick[0] - f.s[0], stick[1] - f.s[1]) > (recv ? 0.6 : f.aw && !recv && (back36 || goingBack(f, stick)) ? P.arms.backFar : 0.45) && (!recv || f.cut.t > 0.06);
   if (f.aw && startFlick && !recv && !(f.iai || f.iaiFast) && flickBack(f, w, svl, stick)) startFlick = false;   // bench 36: the arms brake first
   if (f.cut && f.cut.kind === "cut" && f.cut.h !== undefined && !limp && !(startFlick && far > 0.45 && !locked && (() => {
       // A new flick in about the same direction re-aims this stroke; a flick elsewhere is a new stroke.
@@ -2448,9 +2456,9 @@ function swordStep(f, w, inp, dt) {
     // (A guard change reversed is braked only weakly here and drifts on for about half a second. Minagoroshi drives
     // it back; bench 11.5 keeps bench 11's way, because the master's defence leans on it: driven back, the master
     // let 9 of the 30 scripted attacks through instead of 1. Fixing it here means retuning the AI.)
-    lim = (limp ? 6 : braking ? (toward ? astop : f.v29 && ownWay(f, w) ? amax : amax * 0.1 * hold) : amax) * dt;   // bench 29: driven back
+    lim = (limp ? 6 : braking ? (toward ? astop : (f.v29 && ownWay(f, w)) || (f.aw && f.flickW) ? amax : amax * 0.1 * hold) : amax) * dt;   // bench 29: driven back
   }
-  if (f.aw && !recv && !limp && !(f.iaiFast && f.cut)) [want, lim] = armHold(f, want, lim, el, dir, dt);   // bench 36 (core-zr.js)
+  if (f.aw && !recv && !limp && !(f.iaiFast && f.cut) && !isGreat(f)) [want, lim] = armHold(f, want, lim, el, dir, dt);   // bench 36 (core-zr.js)
   const dv = [want[0] - f.vs[0], want[1] - f.vs[1]], dl = Math.hypot(dv[0], dv[1]);
   f.drive = vsl > 1e-6 ? (want[0] * f.vs[0] + want[1] * f.vs[1]) / vsl : 0;
   f.vs[0] += dl > lim ? (dv[0] * lim) / dl : dv[0];
@@ -8375,7 +8383,9 @@ P.arms = {
   push: 54, turn: 95, stop: 1.2,                       // m/s/s for the hands, rad/s/s for an upper arm
   guard: [0.65, 0.5],                                  // of the speed and of the push, for a change of guard: nobody throws the sword from guard to guard
   least: 2.5, leastA: 28,                              // of the path a second (and a second again): where a pose turns an arm round on the spot it still gets by
+  backFar: 0.25,                                       // of the path: how far a flick back has to be from where the sword is (0.45 for any other: slower arms have not come so far when a small cut is sent back)
   wait: 0.32, still: 1.2,                              // s a flick back is remembered while the arms brake; how slow they are by then
+  recv: 1,                                             // L1 takes this much of the way over the hands' most (its middle goes half as fast again): at 1.5, no faster than in a cut, it came too late from a low guard
   swing: 9, keep: 3,                                   // rad/s, how fast an elbow swings round the line from shoulder to hand (it was 20); how much dearer it is to swing it off the filmed way
   carry: { jump: 0.9, k: 42, acc: 130, turn: 11.5, turnAcc: 260, gain: 26 }
 };
@@ -8389,6 +8399,7 @@ function armRates(f, d) {
   const apart = (x, y) => Math.max(...[0, 1].filter((i) => i || (f.katate || 0) < 0.5).map((i) => V.len(V.sub(x[i], y[i])))) / h;
   return { h: V.len(V.sub(a.h, b.h)) / h, u: apart(a.u, b.u), l: apart(a.l, b.l) };
 }
+// (Not a drawn cut, nor a great one: those are the whole body's, not the arms'. Held to arms' speed a great cut's point went 14 m/s for 27, and it hardly ever decided.)
 // What the stroke asked for (want: path velocity; lim: how much it may change by in this step), held to what arms can do. left: how much of the way there is to go.
 function armHold(f, want, lim, left, dir, dt) {
   const A = P.arms, sp = Math.hypot(f.vs[0], f.vs[1]), d = sp > 0.5 ? [f.vs[0] / sp, f.vs[1] / sp] : dir[0] || dir[1] ? dir : [0, 1], r = armRates(f, d);
@@ -8398,9 +8409,11 @@ function armHold(f, want, lim, left, dir, dt) {
   const slowing = want[0] * d[0] + want[1] * d[1] < sp - 1e-6;
   return [want, Math.min(lim, (slowing ? stop : a) * dt)];
 }
-// A flick that sends the sword back the way it is coming from: the arms stop first, then it goes. (It turned on the spot.)
+// A flick that sends the sword back the way it is coming from: the arms stop first, then it goes. (It turned on the spot.) They stop it with all they have, also with
+// the blades together (core-c.js: a tenth of it there, and the flick waited in vain: a quick cut out of crossed swords was lost).
+const goingBack = (f, stick) => { const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; return (f.vs[0] * d[0] + f.vs[1] * d[1]) / l <= -P.arms.still; };
 function flickBack(f, w, svl, stick) {
-  const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; if ((f.vs[0] * d[0] + f.vs[1] * d[1]) / l > -P.arms.still) return false;
+  if (!goingBack(f, stick)) return false;
   f.flickW = { t: w.t, svl, stick: stick.slice() }; return true;
 }
 function flickReady(f, w, stick) {                     // the remembered flick's speed, once they have
@@ -8409,8 +8422,8 @@ function flickReady(f, w, stick) {                     // the remembered flick's
   const d = [stick[0] - f.s[0], stick[1] - f.s[1]], l = Math.hypot(d[0], d[1]) || 1; if ((f.vs[0] * d[0] + f.vs[1] * d[1]) / l < -P.arms.still) return 0;
   f.flickW = null; return k.svl;
 }
-// L1's stroke takes as long as the hands need to get there (its ease is half as fast again in the middle).
-const recvTime = (f, c) => (f.aw ? Math.max(P.receive.dur, 1.5 * V.len(V.sub(c.h1, c.h0)) / P.arms.hand, 1.5 * V.len(Q.toRotVec(Q.mul(c.q1, Q.conj(c.q0)))) / 16) : P.receive.dur);
+// L1's stroke takes as long as the hands need to get there. He throws them up for his life, so they may go faster than in a cut (6.5 m/s for a moment; it was 7.7).
+const recvTime = (f, c) => (f.aw ? Math.max(P.receive.dur, P.arms.recv * V.len(V.sub(c.h1, c.h0)) / P.arms.hand, P.arms.recv * V.len(Q.toRotVec(Q.mul(c.q1, Q.conj(c.q0)))) / 16) : P.receive.dur);
 
 // ---- the posture
 // Leaning: 8 degrees as a cut ends (0 to 12), ours 15. So the hands, which stay where they were, are further from him: 53 cm from the shoulders (49 to 55), ours 45.
@@ -13738,7 +13751,9 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   function stageCards() {
     const el = document.getElementById("spr"); if (!el) return;
     el.innerHTML = STAGES.map((s) => `<button data-stage="${s.id}" class="${s.id === STAGE.id ? "on" : ""}" aria-pressed="${s.id === STAGE.id}"><b>${s.name}</b><span>${s.sub}</span></button>`).join("");
-    document.getElementById("spk").innerHTML = pads().some((p) => p) ? "Left stick or D-pad to look &middot; &#10005; to fight here &middot; &#9675; back" : "Left and right to look &middot; Enter, or a click, to fight here &middot; Esc back";
+    const vs = document.getElementById("spv"), many = VER.list.length > 1; vs.hidden = !many; titleEl.classList.toggle("atver", !!ui.verRow); vs.className = "spv" + (ui.verRow ? " at" : "");
+    if (many) vs.innerHTML = `<span>Version</span>` + VER.list.map((v, i) => `<button data-version="${v.id}" class="${i === VER.at ? "on" : ""}" aria-pressed="${i === VER.at}">${esc(v.name)}</button>`).join("");
+    document.getElementById("spk").innerHTML = many ? (pads().some((p) => p) ? "Left and right to look &middot; down for the version &middot; &#10005; to choose &middot; &#9675; back" : "Left and right to look &middot; down for the version &middot; Enter, or a click, to choose &middot; Esc back") : pads().some((p) => p) ? "Left stick or D-pad to look &middot; &#10005; to fight here &middot; &#9675; back" : "Left and right to look &middot; Enter, or a click, to fight here &middot; Esc back";
   }
   // Bench 26.2 (Nathan: the Settings and Online tabs "are very cluttered and have misaligned buttons with labels"): one shape for
   // every row. SR: a name with its few words of help on the left, its controls on the right, all starting on one line. SEG: one
@@ -13749,14 +13764,37 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   const LR = (name, meta, btns) => `<div class="lrow"><span class="ln">${name}</span><span class="lr"><span class="lm">${meta || ""}</span><span class="lb">${btns || ""}</span></span></div>`;
   const SUBS = (act, list, now) => `<div class="subs" role="tablist">${list.map(([id, l]) => B_(act, l, { v: id, cls: id === now ? "on" : "" })).join("")}</div>`;
   const stageRow = () => SR("Stage", SEG("stage", STAGES.map((s) => [s.id, s.name]), STAGE.id, { cols: 2 }), STAGE.failed ? "This browser couldn't draw the marsh." : net.role === "guest" && net.hostStage ? "The host&#39;s choice, for this match." : "Online, the host&#39;s choice is everyone&#39;s.");
+  // Bench 36 (Nathan, 30 December): the benches of his other branches, picked beside this one. The publish step puts each branch that is on the same bench next to
+  // the page and lists them in versions.json (Bench/Pages/build-versions.js); with none, nothing is shown. Each is a page of its own: picking one loads it. (kd-own-version-switch)
+  const VER = { list: [], at: 0, here: (/version-([a-z0-9-]+)\.html$/.exec(location.pathname) || [])[1] || "main" };
+  const verNow = () => Math.max(0, VER.list.findIndex((v) => v.id === VER.here));
+  function versionGo(id) {
+    const v = VER.list.find((x) => x.id === id); if (!v || v.id === VER.here || net.role || net.busy) return false;
+    if (LOG.cur) logEnd(); recKeepCurrent("reset"); location.href = v.file; return true;
+  }
+  async function versionsRead() {
+    if (!onWeb) return;
+    try {
+      const j = await (await fetch("versions.json")).json(), got = (j.versions || []).filter((v) => /^[a-z0-9-]{1,30}$/.test(v.id) && v.file === `version-${v.id}.html` && typeof v.name === "string");
+      if (!got.length) return;
+      VER.list = [{ id: "main", name: `Main (${("bench " + BENCH_V)})`, file: "./" }, ...got]; VER.at = verNow(); net.menuKey = ""; if (ui.stagePick) stageCards();
+      if (VER.here !== "main") { const b = document.createElement("div"); b.id = "verb"; b.textContent = `${VER.list[verNow()].name}, ${("bench " + BENCH_V)}`; document.body.append(b); }
+    } catch (e) { /* offline, or a page on its own */ }
+  }
+  const versionRow = () => (VER.list.length < 2 ? "" : SR("Version", SEG("version", VER.list.map((v) => [v.id, esc(v.name)]), VER.here, { cols: 2, disabled: !!net.role }), net.role ? "Not while you are online." : "Things being tried out, on this same bench. Picking one ends this fight and loads it. The game always opens on Main."));
+  function pickRow(on) { ui.verRow = on && VER.list.length > 1; if (!ui.verRow) VER.at = verNow(); stageCards(); }
+  function pickMove(d) { if (!ui.verRow) stageMove(d); else { VER.at = (VER.at + d + VER.list.length) % VER.list.length; stageCards(); } }
+  function pickGo() { if (!ui.verRow || !VER.list[VER.at] || !versionGo(VER.list[VER.at].id)) titleStart(); }
+  const pickDown = () => (VER.list.length > 1 ? pickRow(true) : stageMove(1)), pickUp = () => (VER.list.length > 1 ? pickRow(false) : stageMove(-1));
   function stageMove(d) { const i = STAGES.findIndex((s) => s.id === STAGE.id); setStage(STAGES[(i + d + STAGES.length) % STAGES.length].id); }
-  function stageOpen(on) { ui.stagePick = on; titleEl.classList.toggle("pick", on); if (on) stageCards(); }
+  function stageOpen(on) { ui.stagePick = on; ui.verRow = false; VER.at = verNow(); titleEl.classList.toggle("pick", on); if (on) stageCards(); }
   function titlePress() { if (ui.stagePick) titleStart(); else stageOpen(true); }
   function titleKey(code) {
     if (!ui.stagePick) { stageOpen(true); return; }
-    if (code === "ArrowLeft" || code === "KeyA" || code === "ArrowUp" || code === "KeyW") stageMove(-1);
-    else if (code === "ArrowRight" || code === "KeyD" || code === "ArrowDown" || code === "KeyS" || code === "Tab") stageMove(1);
-    else if (code === "Enter" || code === "Space") titleStart();
+    if (code === "ArrowLeft" || code === "KeyA") pickMove(-1);
+    else if (code === "ArrowRight" || code === "KeyD" || code === "Tab") pickMove(1);
+    else if (code === "ArrowUp" || code === "KeyW") pickUp(); else if (code === "ArrowDown" || code === "KeyS") pickDown();
+    else if (code === "Enter" || code === "Space") pickGo();
     else if (code === "Escape") stageOpen(false);
   }
   // A machine that can't keep up with the water. Bench 26.1: first it is drawn at four fifths the size (hardly seen in fog, and a third
@@ -13777,6 +13815,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     say(pads().length > 1 ? "The second controller has the other side" : "Plug in a second controller to fight a friend here; Options for the menu");
     renderAgain(); hudT = 0;
   }
+  versionsRead();
   const titleStick = {};
   function titlePads() {   // a button pressed on any controller (not one already held when the page opened)
     for (const p of pads()) {
@@ -13787,12 +13826,14 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
       if (!prev) continue;
       const hit = (k) => now[k] && !prev[k];
       if (!ui.stagePick) { if (now.some((y, k) => y && !prev[k])) { stageOpen(true); return; } continue; }
-      if (hit(14) || hit(12) || hit(4) || (x === -1 && st !== -1)) stageMove(-1); else if (hit(15) || hit(13) || hit(5) || (x === 1 && st !== 1)) stageMove(1);
-      else if (hit(0) || hit(9)) { titleStart(); return; } else if (hit(1)) { stageOpen(false); return; }
+      if (hit(14) || hit(4) || (x === -1 && st !== -1)) pickMove(-1); else if (hit(15) || hit(5) || (x === 1 && st !== 1)) pickMove(1);
+      else if (hit(12)) pickUp(); else if (hit(13)) pickDown();
+      else if (hit(0) || hit(9)) { pickGo(); return; } else if (hit(1)) { stageOpen(false); return; }
     }
   }
   titleEl.addEventListener("click", (e) => {
     if (!ui.stagePick) { titlePress(); return; }
+    const vb = e.target && e.target.closest ? e.target.closest("[data-version]") : null; if (vb) { if (!versionGo(vb.dataset.version)) pickRow(false); return; }
     const b = e.target && e.target.closest ? e.target.closest("[data-stage]") : null; if (b) { setStage(b.dataset.stage); titleStart(); }
   });
   titleEl.addEventListener("mouseover", (e) => { const b = ui.stagePick && e.target && e.target.closest ? e.target.closest("[data-stage]") : null; if (b && b.dataset.stage !== STAGE.id) setStage(b.dataset.stage); });
@@ -13897,7 +13938,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
         SR("Elbows from film", SW("filmArms", ui.filmArms, no), "New in 36. His elbows stand out as the men&#39;s in the clips do, by how high his hands are.") +
         SR("Hips from film", SW("filmHips", ui.filmHips, no), "New in 36. His hips turn his chest to the sword, so his arms don&#39;t fold across him, and he stays up as he cuts.") +
         SR("Start sheathed", SW("sheathed", ui.sheathed, no), "The first cut is the draw. D-pad down puts yours away at any time."),
-      view: () => stageRow() + SR("Belly cuts", SW("guts", ui.guts), "An experiment, on. A deep cut across the front of the belly opens it, and what is inside hangs out. Only looks and one sound; only your own view.") + SR("Stage detail", SEG("stagefull", [["auto", "Auto"], ["full", "Full"]], STAGE.full ? "full" : "auto", { cols: 2 }), "Auto draws less when your machine can&#39;t keep up. Full holds nothing back, for a strong graphics card: every rush and its reflection on Econfina, and as sharp as your screen on both stages. Only your own view.") +
+      view: () => stageRow() + versionRow() + SR("Belly cuts", SW("guts", ui.guts), "An experiment, on. A deep cut across the front of the belly opens it, and what is inside hangs out. Only looks and one sound; only your own view.") + SR("Stage detail", SEG("stagefull", [["auto", "Auto"], ["full", "Full"]], STAGE.full ? "full" : "auto", { cols: 2 }), "Auto draws less when your machine can&#39;t keep up. Full holds nothing back, for a strong graphics card: every rush and its reflection on Econfina, and as sharp as your screen on both stages. Only your own view.") +
         SR("Camera", SEG("camset", [["side", "Side"], ["three-quarter", "Three-quarter"], ["shoulder", "Shoulder"], ["overhead", "Overhead"]], ui.cam, { cols: 2 }), "R3 or C changes it in the fight.") +
         SR("Camera up close", SW("dyncam", ui.dynCam), "In three-quarter view, swings round a little to keep the swords in sight.") +
         SR("Right panel", SEG("panel", PANELS.map((p) => [p, p[0].toUpperCase() + p.slice(1)]), ui.panel, { cols: 3 }), "Create or X changes it in the fight.") +
@@ -14009,6 +14050,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
     else if (act === "camset" && CAMS.includes(v)) { ui.cam = v; try { localStorage.setItem("kd.cam", v); } catch (e) {} }
     else if (act === "cam") cycleCam();
     else if (act === "stage") setStage(v);
+    else if (act === "version") versionGo(v);
     else if (act === "stagefull") { STAGE.full = v === "full"; STAGE.lite = 0; STAGE_PACE.n = STAGE_PACE.t = 0; try { localStorage.setItem("kd.stagefull", STAGE.full ? "1" : "0"); } catch (e) { /* storage unavailable */ } resize(); renderAgain(); }   // bench 29
     else if (act === "secondpad") pickSecond(v);
     else if (act === "mode" && net.role !== "guest") { ui.mode = +v; world.ai = world.f.map(() => ({})); if (world.many || manyNow()) reset(); }
