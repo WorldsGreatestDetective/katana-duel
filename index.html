@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 37.2</title>
+<title>Katana duel, bench 38</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -776,7 +776,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 37.2;   // (bench 37.2: the left arm at the end of a cut, core-zr.js; bench 37.1 changes no rule: recorded steel, only heard; bench 37 none either: where the belly cut is drawn, and the feet following the guard and the grappling start on)
+const RULES_V = 38;   // (bench 38: steel bites steel, and the ground with a hand free, core-zs.js; bench 37.2: the left arm at the end of a cut, core-zr.js; bench 37.1 changes no rule: recorded steel, only heard; bench 37 none either: where the belly cut is drawn, and the feet following the guard and the grappling start on)
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -887,6 +887,7 @@ function afterStep(w, f, o, dt) {
   }
   if (f.v34 && f.down) ukemiStep(w, f, o, dt);           // bench 34 (core-zn.js)
   if (f.v29) tossStep(w, f, o, dt);                      // bench 29 (core-zg.js)
+  if (v38(w)) downStep(w, f, o); else if (f.dn) f.dn = null;   // bench 38 (core-zt.js)
   f.seg = bladeWorld(f);
 }
 // Out: cut decisively, a moment ago. Whatever they were doing stops (their kicks and elbows went on landing).
@@ -1414,7 +1415,7 @@ function pose(f) {                                   // world positions and fram
     reachShort: Math.max(arm[0].short, arm[1].short)
   };
   if (saya) out.saya = saya;
-  return f.down && f.down.dir ? groundKickLeg(f, toppled(f, out)) : stompLeg(f, out);   // bench 17.3: the stomp
+  return f.down && f.down.dir ? groundKickLeg(f, downArms(f, toppled(f, out))) : stompLeg(f, out);   // bench 17.3: the stomp
 }
 // Bench 14: a fighter going down goes over: the whole body turns about the foot that stayed (down.pivot), toward
 // where its balance went (down.dir), and is lifted clear of the ground. Rudimentary on purpose: it shows which way
@@ -2296,10 +2297,12 @@ function swordStep(f, w, inp, dt) {
     f.cut = null;
     f.poseOff = left;
   };
-  if (f.cut && f.cut.stopped) { endCut("blocked"); f.vs = [0, 0]; tgt = detentTarget(f, stick, svl); f.target = tgt; }   // bench 23: caught on their guard (guardMeets)
+  if (f.cut && f.cut.stopped) { const bi = f.cut.bite, go = f.cut.dir; endCut("blocked"); f.vs = [0, 0]; tgt = detentTarget(f, stick, svl); f.target = tgt; if (bi) f.bite = { t0: w.t, until: w.t + bi, at: f.s.slice(), dir: go.slice() }; }   // bench 23: caught on their guard (guardMeets)
   // From a receive, the counter (kaeshi) is a flick away from where the receive sits, once the stroke is made.
   let startFlick = !limp && !locked && svl > S9.start && Math.hypot(stick[0] - f.s[0], stick[1] - f.s[1]) > (recv ? 0.6 : f.aw && !recv && (back36 || goingBack(f, stick)) ? P.arms.backFar : 0.45) && (!recv || f.cut.t > 0.06);
   if (f.aw && startFlick && !recv && !(f.iai || f.iaiFast) && flickBack(f, w, svl, stick)) startFlick = false;   // bench 36: the arms brake first
+  if (f.bitten && (f.cut || inp.thrust || w.t > f.bitten)) f.bitten = 0;
+  if (f.bite) { const b = biteHeld(f, w, startFlick || recv || f.cut || limp); if (b) { tgt = b; f.target = tgt; } }   // bench 38 (core-zs.js)
   if (f.cut && f.cut.kind === "cut" && f.cut.h !== undefined && !limp && !(startFlick && far > 0.45 && !locked && (() => {
       // A new flick in about the same direction re-aims this stroke; a flick elsewhere is a new stroke.
       const c = f.cut, d1 = [stick[0] - f.s[0], stick[1] - f.s[1]], dl = Math.hypot(d1[0], d1[1]) || 1;
@@ -2392,7 +2395,7 @@ function swordStep(f, w, inp, dt) {
     if (u > C.lockAt) f.cut.locked = true;
   }
   if (f.cut && f.cut.kind === "cut" && f.cut.h > S9.lockH && (f.cut.back || 0) > 0.3 && !f.cut.locked && cutU({ s0: f.cut.sStart, s1: f.cut.s1b }, f.s) > S9.lockHard) f.cut.locked = true;   // a hard stroke commits itself past half way
-  if (f.poseOff) {
+  if (f.poseOff && !f.bite) {
     // Settle back onto the disc, but never turning faster than 8 rad/s or moving the hands faster than 2.5 m/s:
     // a big difference (a cut ended far from the disc's pose) is made up smoothly, not snapped.
     const ang = V.len(Q.toRotVec(f.poseOff.q)), hl = V.len(f.poseOff.h);
@@ -2917,7 +2920,8 @@ function contacts(w, prev, dt, memo) {
   // ground, their swords lying in each other, bound and ground on each other every step (75 binds in four seconds of
   // lying still). Both down: the steel lies still, nothing meets.
   const bothDown = !!(A.down && B.down);
-  for (let k = 1; k <= n && !noSteel(A) && !noSteel(B) && !A.stuck && !B.stuck && !bothDown; k++) {   // bench 15.4: nor a sword stuck in a body   // bound and quiet at the guards, the steel still keeps apart (bench 10); a dropped sword meets nothing (bench 11)
+  const stay = v38(w) && biteHolds(w, vBlade);          // bench 38 (core-zs.js)
+  for (let k = 1; k <= n && !stay && !noSteel(A) && !noSteel(B) && !A.stuck && !B.stuck && !bothDown; k++) {   // bench 15.4: nor a sword stuck in a body   // bound and quiet at the guards, the steel still keeps apart (bench 10); a dropped sword meets nothing (bench 11)
     const t = k / n, sa = segAt(0, t), sb = segAt(1, t), q = closestSegSeg(sa[0], sa[1], sb[0], sb[1]);
     if (q.dist >= 0.08) continue;                     // nothing of either blade reaches this far from its line
     // Contact normal from B's blade to A's: across both blades (their sides meet), signed by the side
@@ -2989,13 +2993,16 @@ function contacts(w, prev, dt, memo) {
     const gmA = isGreat(A) && !(recvMeet && recvBy === 1 && tf >= 1) ? P.great.mass : 1, gmB = isGreat(B) && !(recvMeet && recvBy === 0 && tf >= 1) ? P.great.mass : 1;
     const wA = invMassAt(A, q.c1, nrm, vdA, mA * gmA), wB = invMassAt(B, q.c2, nrm, vdB, mB * gmB);
     const cA = V.add(q.c1, supA.r), cB = V.add(q.c2, supB.r);   // where the steel touches
+    // Bench 38: two blades that meet square bite: both stop there, pressed (core-zs.js).
+    const bt = !v38(w) || touching || recvMeet || kiri >= 0 || w.bindQuiet ? 0 : biteOf(w, cr, vn, V.len(rel), [vA, vB], [wA, wB], nrm);
+    const fric = bt > 0 ? Math.max(mu, P.bite.mu * bt) : mu;
     let j = 0, jt = 0;
     if (vn > 0 && !w.bindQuiet) {
       // Bench 11.8: a fresh meeting bounces a little; blades already in contact do not (11.7 bounced them on every
       // small knock, so a slide was a string of clashes, each with its sparks and hit-stop: jagged).
-      j = (1 + (vn > (touching ? P.slide.bounce : 0.5) ? P.restitution * (1 - block) : 0)) * vn / (wA + wB);
+      j = (1 + (vn > (touching ? P.slide.bounce : 0.5) ? P.restitution * (1 - block) * (1 - bt) : 0)) * vn / (wA + wB);
       const vt = V.add(rel, V.scale(nrm, vn)), vtl = V.len(vt);
-      jt = vtl > 1e-6 ? Math.min(mu * j, vtl / (wA + wB)) : 0;
+      jt = vtl > 1e-6 ? Math.min(fric * j, vtl / (wA + wB)) : 0;
       const J = V.sub(V.scale(nrm, j), vtl > 1e-6 ? V.scale(vt, jt / vtl) : [0, 0, 0]);
       P.knockAdds = vn > 3;   // a real strike knocks on top of what is moving; a press does not pump
       applyBladeDv(A, q.c1, V.scale(J, wA)); applyBladeDv(B, q.c2, V.scale(J, -wB));
@@ -3012,7 +3019,7 @@ function contacts(w, prev, dt, memo) {
         const press = pressAt(A, q.c1, V.scale(nrm, -1)) + pressAt(B, q.c2, nrm);
         const jp = Math.max(BLADE.stick * pen / dt, press) / (wA + wB), vt = V.add(rel, V.scale(nrm, vn)), vtl = V.len(vt);
         if (vtl > 1e-6) {
-          const jf = Math.min(mu * jp, vtl / (wA + wB)), Jf = V.scale(vt, -jf / vtl);
+          const jf = Math.min(fric * jp, vtl / (wA + wB)), Jf = V.scale(vt, -jf / vtl);
           applyBladeDv(A, q.c1, V.scale(Jf, wA)); applyBladeDv(B, q.c2, V.scale(Jf, -wB));
           bladeRollImpulse(A, frA, supA.r, Jf); bladeRollImpulse(B, frB, supB.r, V.scale(Jf, -1));
           jt = Math.max(jt, jf);
@@ -3023,6 +3030,7 @@ function contacts(w, prev, dt, memo) {
     disarmCheck(w, waza, vn, q.c1);   // bench 11: a weak grip struck hard loses the sword
     if (!w.bladeBind) w.bladeBind = { t0: w.t, tLast: w.t, wind: [0, 0], ang: [null, null], tip0: [], dir0: [], top: [0, 0], named: {} };
     w.bladeBind.tLast = w.t;   // (quiet at the guards: kept alive, nothing named)
+    if (bt > 0 && !touching) biteIn(w, bt, vn, q, nrm);   // bench 38
     w.bladeBind.nrm = nrm;
     // Bench 11.8: where and how fast the steel slides, for the page's sparks and sound (presentation reads it; the
     // fight does not), and where the crossing started, for a slide down to the guards.
@@ -3067,8 +3075,8 @@ function contacts(w, prev, dt, memo) {
     }
     break;
   }
-  if (tBlade === 1 && v221(w) && !noSteel(A) && !noSteel(B) && !A.stuck && !B.stuck && !bothDown) tBlade = hiltMeets(w, segAt, vBlade, n);
-  if (v23(w) && !noSteel(A) && !noSteel(B) && !A.stuck && !B.stuck && !A.down && !B.down && !w.bindQuiet) tBlade = Math.min(tBlade, guardMeets(w, segAt, vBlade, n));
+  if (tBlade === 1 && !stay && v221(w) && !noSteel(A) && !noSteel(B) && !A.stuck && !B.stuck && !bothDown) tBlade = hiltMeets(w, segAt, vBlade, n);
+  if (v23(w) && !stay && !noSteel(A) && !noSteel(B) && !A.stuck && !B.stuck && !A.down && !B.down && !w.bindQuiet) tBlade = Math.min(tBlade, guardMeets(w, segAt, vBlade, n));
   // Blade on body: a driven cut with any part of the blade; a thrust or a held point with the point.
   for (let a = 0; a < 2; a++) {
     const f = w.f[a], o = w.f[1 - a];
@@ -3077,7 +3085,7 @@ function contacts(w, prev, dt, memo) {
     // Bench 17.2: a sword on the ground with its fighter cuts no one (it cut whoever fell on it, and two lying in each
     // other's blades cut each other). Bench 14 kept only the fall and the rise out.
     if (f.down || w.t - (f.upT === undefined ? -9 : f.upT) < 0.3) continue;   // (and a sword coming up with its fighter, 0.3 s)
-    const cutting = f.cutActive && !f.cutHit && !f.down, thrusting = f.thrust > 0.3 && !f.cutHit && !f.down;   // a sword falling with its fighter is not a cut
+    const cutting = f.cutActive && !f.cutHit && !f.down && !f.bitten, thrusting = f.thrust > 0.3 && !f.cutHit && !f.down;   // a sword falling with its fighter is not a cut
     if (!cutting && !thrusting && f.pointLatch) continue;
     const vols = M.vols(o, id[1 - a]), vo = [o.v[0], 0, o.v[1]], from = cutting ? 0 : P.point.from;
     let hit = null;
@@ -3541,6 +3549,7 @@ function setDown(w, i, how, slide, fall) {
   let dir = fall && fall.dir, pivot = fall && fall.pivot;
   if (!dir) { const sl = slide ? Math.hypot(slide[0], slide[1]) : 0; dir = sl > 1e-6 ? [slide[0] / sl, slide[1] / sl] : [Math.sin(f.yaw), Math.cos(f.yaw)]; }
   if (!pivot) pivot = [(f.feet[0].p[0] + f.feet[1].p[0]) / 2, (f.feet[0].p[1] + f.feet[1].p[1]) / 2];
+  if (v38(w) && !over && !back) { const d = fallsPast(dir, [o.p[0] - f.p[0], o.p[1] - f.p[1]]); if (slide) { const l = Math.hypot(slide[0], slide[1]); slide = [d[0] * l, d[1] * l]; } dir = d; }   // bench 38 (core-zu.js)
   f.down = { t: w.t, until: w.t + P.cq.down.dur, how, dir: dir.slice(), pivot: pivot.slice(), yaw: f.yaw, pivotOff: [pivot[0] - f.p[0], pivot[1] - f.p[1]] };   // bench 17.2: pivotOff
   if (over) f.down.over = over.over; else if (back) f.down.back = back.back; else if (toss) f.down.thrown = true;
   nearPivot(f);
@@ -3999,7 +4008,7 @@ function startAshi(w, i) {
     Math.hypot(o.feet[j].p[0] - f.feet[0].p[0], o.feet[j].p[1] - f.feet[0].p[1]) < Math.hypot(o.feet[j].p[0] - f.feet[1].p[0], o.feet[j].p[1] - f.feet[1].p[1]) ? 0 : 1;
   const ft = f.feet[k];
   if (ft.swing && ft.swing.cq) return;
-  const plan = drop || ashiFor(w, i, j), hit = v26(w) ? contactFor(plan) : 0, at = hit ? footThen(o.feet[j], hit) : o.feet[j].p;   // bench 26: where it will be
+  const plan = drop || ashiFor(w, i, j), hit = v26(w) ? contactFor(plan) : 0, at = hit ? beside(w, footThen(o.feet[j], hit), plan) : o.feet[j].p;   // bench 26: where it will be (bench 38: against it, on the side it comes from)
   let ext = [at[0] - ft.p[0], at[1] - ft.p[1]];
   if (f.two && plan && plan.turn) { const b = f.feet[1 - k].p, q = [at[0] - b[0], at[1] - b[1]], l = Math.hypot(q[0], q[1]) || 1, far = Math.max(l, Math.min(l + 0.22, P.thrower.wide)); ext = [b[0] + q[0] / l * far - ft.p[0], b[1] + q[1] / l * far - ft.p[1]]; }   // bench 30: across in front of it and past, his feet wide
   const el = Math.hypot(ext[0], ext[1]); if (el > A.reach) ext = [ext[0] * A.reach / el, ext[1] * A.reach / el];
@@ -4033,6 +4042,7 @@ function ashiContact(w, i) {
     cqEvent(w, "ashi", i, { waza: tech.waza, foot: j, state: footState(o, j, w.t) });
     const of = o.feet[j]; if (!of.swing || !of.swing.cq) of.swing = { from: of.p.slice(), to: v26(w) ? [of.p[0] + tech.sweep[0] * (tech.block ? P.held.block : P.held.carry), of.p[1] + tech.sweep[1] * (tech.block ? P.held.block : P.held.carry)] : [of.p[0] + tech.sweep[0] * 0.3, of.p[1] + tech.sweep[1] * 0.3], yaw0: of.yaw, yaw1: of.yaw, t: 0, dur: v26(w) ? P.held.carryT : 0.2, lift: 0.18, h: 0, toeUp: 0, heel0: of.heel, stamp: false };
     if (v26(w)) carryOn(f, a.foot, tech);
+    if (v38(w)) a.sweep = tech.sweep.slice();
     setDown(w, 1 - i, tech.waza, [tech.fall[0] * A.slide, tech.fall[1] * A.slide], { dir: tech.fall, pivot: pv.slice() });
   } else {
     addKuzushi(f, A.fail, towardOther(w, i)); addKuzushi(o, A.them, towardOther(w, 1 - i));
@@ -5423,6 +5433,7 @@ function throwFor(w, i, j) {
   if (st === "air" || K + drawn + P.injury.reap * limbHurt(o, "leg", j) < P.held.need) return null;
   // (Bench 30: a man goes to the side sooner than forward or back, his feet reaching less that way, so the corners are read wider.)
   const cn = f.v30 ? [15, 78, 102, 165] : [22, 67, 112, 157], lat = kz[0], fore = kz[1], a = Math.abs(Math.atan2(lat, fore)) / DEG, on = Math.sign(lat) === side, s = Math.sign(lat) || 1;
+  if (a > cn[3] && v38(w)) return load < 0.4 ? null : lead ? { waza: "ko-uchi-gari", foot: j, sweep: toW([0.3 * side, 1]), fall: toW([0, -1]) } : { waza: "o-uchi-gari", foot: j, sweep: toW([side * 0.8, 0.6]), fall: toW([side * 0.2, -1]) };   // bench 38: the foot goes the way its toes point and he the other way; it was pushed back under him
   if (a > cn[3]) return load < 0.4 ? null : lead ? { waza: "ko-uchi-gari", foot: j, sweep: toW([0.15 * side, -1]), fall: toW([0, -1]) } : { waza: "o-uchi-gari", foot: j, sweep: toW([side * 0.7, -0.4]), fall: toW([side * 0.2, -1]) };
   if (a > cn[2]) return !on || load < 0.45 ? null : elbow && close ? { waza: "o-soto-gari", foot: j, sweep: toW([s * 0.2, 1]), fall: toW([s * 0.6, -0.8]) } : { waza: "ko-soto-gari", foot: j, sweep: toW([-s * 0.3, 0.9]), fall: toW([s * 0.6, -0.8]) };
   if (a > cn[1]) return on || load > 0.6 ? null : { waza: "okuri-ashi-harai", foot: j, sweep: toW([s, 0]), fall: toW([s, 0]) };   // the light foot, sent after the other
@@ -6397,7 +6408,7 @@ function groundAI(w, i, out) {
     const tgt = groundTarget(o), d = Math.hypot(tgt[0] - f.p[0], tgt[2] - f.p[1]);
     out.receive = false; out.commit = 0;
     if (d < P.ground.reach * 0.9) { out.thrust = true; out.move = [0, 0]; }
-    else { out.move = [0, 0.7]; out.thrust = false; }
+    else { out.move = [0, v38(w) ? 1 : 0.7]; out.thrust = false; }   // (bench 38: his point is up at whoever comes, so they come round it first, and then have to hurry)
   }
   if (f.down && groundSettled(w, f)) {
     const d = separation(w);
@@ -7616,7 +7627,8 @@ function backGoes(w, i, how, fall) {
   const l = Math.hypot(fall.dir[0], fall.dir[1]) || 1, d = [fall.dir[0] / l, fall.dir[1] / l], c = d[0] * Math.sin(f.yaw) + d[1] * Math.cos(f.yaw); if (c < T.open) return null;
   const ps = pose(f), hip = ps.pelvis.slice(), taken = o.ashi ? o.ashi.target : 0, at = [hip[0] + d[0] * T.go, hip[2] + d[1] * T.go], bk = P.body.pelvisY * Math.sin(P.cq.fall.ang * DEG);
   f.yawRate = 0; f.v = [0, 0];
-  return { dir: d, pivot: f.p.slice(), back: { d, hip, taken, from: f.p.slice(), root: [at[0] - d[0] * bk, at[1] - d[1] * bk], feet: f.feet.map((ft) => [ft.p[0] - f.p[0], ft.p[1] - f.p[1]]), was: ps.leg.map((q) => q.ankle.slice()), lands: at } };
+  const sw = o.ashi && o.ashi.sweep, sl = sw ? Math.hypot(sw[0], sw[1]) : 0;   // bench 38: the foot that takes his goes on with it along the floor
+  return { dir: d, pivot: f.p.slice(), back: { ...(sl > 0 ? { reaped: [sw[0] / sl * P.reap.go, sw[1] / sl * P.reap.go] } : {}), d, hip, taken, from: f.p.slice(), root: [at[0] - d[0] * bk, at[1] - d[1] * bk], feet: f.feet.map((ft) => [ft.p[0] - f.p[0], ft.p[1] - f.p[1]]), was: ps.leg.map((q) => q.ankle.slice()), lands: at } };
 }
 // He is carried to where he lies.
 function backCarried(f, w) {
@@ -7638,9 +7650,9 @@ function satDown(f, ps) {
   o.leg = ps.leg.map((l, j) => {
     const S = j === b.taken ? T.taken : T.other, h = P3(l.hip), th = evened(T.at, S.hip, u) * DEG, kn = evened(T.at, S.knee, u) * DEG;
     const thigh = Q.rot(Q.axis(ax, th), rs), shin = Q.rot(Q.axis(ax, th - kn), rs), knee = V.madd(h, thigh, B.thigh), free = V.madd(knee, shin, B.shin);
-    const k = j === b.taken ? smooth(0, 0.4, u) : smooth(T.lifts[0], T.lifts[1], u), up = V.lerp(b.was[j], free, k), laid = [lie.leg[j].ankle[0] + shift[0], lie.leg[j].ankle[1], lie.leg[j].ankle[2] + shift[1]], to = V.lerp(laid, up, down);
-    to[1] = Math.max(to[1], 0.06);
-    const hint = V.lerp(V.sub(l.knee, l.hip), thigh, smooth(0, 0.3, u)), r = ik(h, to, B.thigh, B.shin, V.lerp(V.add(hint, [0, 0.6 * u, 0]), V.scale(V.norm(V.sub(lie.leg[j].knee, V.lerp(lie.leg[j].hip, lie.leg[j].ankle, 0.5))), 0.6), smooth(0.2, 1, 1 - down)));
+    const rp = j === b.taken && b.reaped, k = rp ? smooth(0.7 * P.reap.t, 2.1 * P.reap.t, t) : j === b.taken ? smooth(0, 0.4, u) : smooth(T.lifts[0], T.lifts[1], u), up = V.lerp(rp ? reapedTo(b, j, t) : b.was[j], free, k), laid = [lie.leg[j].ankle[0] + shift[0], lie.leg[j].ankle[1], lie.leg[j].ankle[2] + shift[1]], to = V.lerp(laid, up, down);
+    to[1] = Math.max(to[1], 0.06); const out = b.parts ? partedBy(b, j, to, V.sub(h, P3(ps.leg[1 - j].hip)), u) : null; if (out) { to[0] += out[0]; to[2] += out[2]; }
+    const hint = V.lerp(V.sub(l.knee, l.hip), thigh, smooth(0, 0.3, u)), r = ik(h, to, B.thigh, B.shin, V.lerp(V.add(hint, out ? [2 * out[0], 0.6 * u, 2 * out[2]] : [0, 0.6 * u, 0]), V.scale(V.norm(V.sub(lie.leg[j].knee, V.lerp(lie.leg[j].hip, lie.leg[j].ankle, 0.5))), 0.6), smooth(0.2, 1, 1 - down)));
     const toe = V.sub(l.ball, l.ankle), tq2 = Q.axis(ax, (evened(T.at, T.tilt, u) * DEG + (th - kn) * down * 0.6) * k); r.joint[1] = Math.max(r.joint[1], 0.07);
     return { hip: h, knee: r.joint, ankle: r.end, ball: V.add(r.end, Q.rot(tq2, toe)), footYaw: l.footYaw, footPitch: l.footPitch, planted: false };
   });
@@ -7680,13 +7692,15 @@ function backLunge(f, b, foot) {
   const L = P.sit.lunge, at = (m) => [b.lands[0] - b.d[0] * m, b.lands[1] - b.d[1] * m], front = f.feet[foot], hipTo = at(L.hip + 0.42), fr = at(L.front + 0.2);
   const side = [b.d[1], -b.d[0]], off = (ft, m) => { const q = (ft.p[0] - f.p[0]) * side[0] + (ft.p[1] - f.p[1]) * side[1]; return clamp(q, -m, m); }, o1 = Math.max(0.06, Math.abs(off(front, 0.1))) * Math.sign(off(front, 1) || 1);
   const hip = [hipTo[0], hipTo[1]], to = [fr[0] + side[0] * o1, fr[1] + side[1] * o1];
-  const ft = front, sw = ft.swing; if (sw) { sw.to = to.slice(); if (sw.ext) sw.ext = [sw.ext[0] * 0.45, sw.ext[1] * 0.45]; sw.dur = Math.max(sw.dur, sw.t + L.dur); } else { ft.swing = null; startStep(f, foot, to.slice(), f.yaw, L.lift, 0.4, false, L.dur); }
+  const ft = front, sw = ft.swing; if (b.reaped) { b.parts = to.slice(); ft.swing = null; startStep(f, foot, [ft.p[0] + b.reaped[0], ft.p[1] + b.reaped[1]], ft.yaw, 0.02, P.reap.go, false, P.reap.t); return { foot, to, hip, d: b.d.slice(), n: 0, reaps: true }; }   // bench 38: first his foot goes on with the one it took, against it all the way; then down in front
+  if (sw) { sw.to = to.slice(); if (sw.ext) sw.ext = [sw.ext[0] * 0.45, sw.ext[1] * 0.45]; sw.dur = Math.max(sw.dur, sw.t + L.dur); } else { ft.swing = null; startStep(f, foot, to.slice(), f.yaw, L.lift, 0.4, false, L.dur); }
   return { foot, to, hip, d: b.d.slice(), n: 0 };
 }
 function lungeStep(f, x) {
   const L = P.sit.lunge, g = x.lunge, m = [g.hip[0] - f.p[0], g.hip[1] - f.p[1]], l = Math.hypot(m[0], m[1]), go = l < 0.01 ? 0 : Math.min(L.v, l * 6);
   x.v = l < 0.01 ? [0, 0] : [m[0] / l * go, m[1] / l * go]; f.v = x.v.slice();
   const other = f.feet[1 - g.foot], a = f.feet[g.foot];
+  if (g.reaps && !a.swing) { g.reaps = false; startStep(f, g.foot, g.to.slice(), f.yaw, 0.06, 0.4, false, L.dur); }
   if (!g.n && !a.swing && !other.swing) { g.n = 1;
     const q = [other.p[0] - g.to[0], other.p[1] - g.to[1]], back = -(q[0] * g.d[0] + q[1] * g.d[1]), side = [q[0] + g.d[0] * back, q[1] + g.d[1] * back];
     if (Math.abs(back - L.behind) > 0.12) startStep(f, 1 - g.foot, [g.to[0] - g.d[0] * L.behind + side[0] * 0.8, g.to[1] - g.d[1] * L.behind + side[1] * 0.8], f.yaw, 0.04, Math.abs(back - L.behind), false, 0.24); }
@@ -8076,7 +8090,7 @@ function ukemiDown(w, i, how) {
 }
 // On his way up, or rolling: where his feet will be. As near as may be to where the way takes him; not on top of anyone standing.
 function standAt(w, f, F, x, s) {
-  let at = [F.o[0] + F.e[0] * x + F.r[0] * s, F.o[1] + F.e[1] * x + F.r[1] * s]; const R = P.ukemi.room;
+  let at = [F.o[0] + F.e[0] * x + F.r[0] * s, F.o[1] + F.e[1] * x + F.r[1] * s]; const R = f.v38 ? P.ukemi.room38 : P.ukemi.room;
   for (const o of w.allF || w.f) { if (o === f || o.down || o.disabled) continue; const v = [at[0] - o.p[0], at[1] - o.p[1]], l = Math.hypot(v[0], v[1]); if (l >= R) continue;
     const u = [F.o[0] - o.p[0], F.o[1] - o.p[1]], n = Math.hypot(u[0], u[1]), q = l > 0.2 && v[0] * u[0] + v[1] * u[1] > 0 ? [v[0] / l, v[1] / l] : n > 0.1 ? [u[0] / n, u[1] / n] : [-F.e[0], -F.e[1]]; at = [o.p[0] + q[0] * R, o.p[1] + q[1] * R]; }
   return at;
@@ -8087,11 +8101,11 @@ function wayUp(w, i, m, slow, through) {
   const live = clamp((d.carry === undefined ? G.carry.thrown : d.carry) * (1 - smooth(0.1, G.live, land)), 0, 1), out = -Math.min(...(w.allF || w.f).filter((o) => o !== f && !o.down && !o.disabled).map((o) => Math.hypot(o.p[0] - F.o[0], o.p[1] - F.o[1])), 9);
   let way, at, T, dir = null, side = 1;
   if (m) { const v = bodyToWorld2(f, m), l = Math.hypot(v[0], v[1]) || 1; dir = [v[0] / l, v[1] / l]; const a = dir[0] * F.e[0] + dir[1] * F.e[1], b = dir[0] * F.r[0] + dir[1] * F.r[1]; side = b >= 0 ? 1 : -1; way = F.prone ? "side" : a > 0.6 ? "on" : a < -0.6 ? "over" : "side"; if (F.prone && Math.abs(b) < 0.3) side = 1; if (through) { way = "through"; dir = d.dir.slice(); } }
-  else way = F.prone ? "hands" : slow || legs >= G.hurt ? "knee" : "rock";
-  const D = through ? G.through.go : P.cq.recover.rollDist, nat = way === "rock" ? 0.4 : way === "knee" ? 0.22 : way === "hands" ? 0.1 : 0;
+  else way = F.prone ? "hands" : legs >= G.hurt ? "knee" : slow ? (f.v38 ? "stand" : "knee") : "rock";
+  const D = through ? G.through.go : P.cq.recover.rollDist, nat = way === "rock" ? 0.4 : way === "knee" ? 0.22 : way === "hands" ? 0.1 : way === "stand" ? 0.14 : 0;
   at = dir ? standAt(w, f, { o: [F.o[0] + dir[0] * D, F.o[1] + dir[1] * D], e: F.e, r: F.r }, 0, 0) : standAt(w, f, F, nat, 0);
   let X = (at[0] - F.o[0]) * F.e[0] + (at[1] - F.o[1]) * F.e[1], Y = (at[0] - F.o[0]) * F.r[0] + (at[1] - F.o[1]) * F.r[1];
-  if (way === "rock" && (X < 0.2 || Math.abs(Y) > 0.35)) way = "knee";   // someone is standing where his feet would go
+  if (way === "rock" && (X < 0.2 || Math.abs(Y) > 0.35)) { way = f.v38 ? "stand" : "knee"; if (f.v38) { at = standAt(w, f, F, 0.14, 0); X = (at[0] - F.o[0]) * F.e[0] + (at[1] - F.o[1]) * F.e[1]; Y = (at[0] - F.o[0]) * F.r[0] + (at[1] - F.o[1]) * F.r[1]; } }   // someone is standing where his feet would go
   T = (way === "rock" ? G.rock.t + G.rock.dead * (1 - live) : way === "on" ? G.on + 0.2 * (1 - live) : way === "over" ? G.over + 0.15 * (1 - live) : through ? G.through.t : G[way]) * k;
   const yaw = w.round && w.f[1 - i] ? yawToward(at, w.f[1 - i].p) : f.yaw, tn = wrap(yaw - F.yaw), lead = f.leadFlip ? 0 : 1, rear = 1 - lead, g = rear ? 1 : -1;
   // Where each foot stands at the end, seen from here.
@@ -8172,7 +8186,7 @@ function ukemiStep(w, f, o, dt) {
   const t = w.t - d.t, fd = P.cq.fall.dur;
   if (!d.rising && throughWanted(w, f)) wayUp(w, i, d.want.m, false, true);
   if (!d.way && t >= fd) { const ps = pose(f), F = layFrame(f, ps); if (d.carry === undefined) d.carry = d.spin ? G.carry.blow : d.back ? G.carry.back : G.carry.thrown; d.lie = F.prone ? "prone" : d.lie === "side" ? "side" : "supine"; const limp = !!f.disabled;
-    wayStart(w, f, "lie", F, [...(F.prone || limp ? [] : [[0.24, { p: [0, 0.15, 0], phi: 84, curl: 24, tuck: 30, a: [[0.62, 0.36, -0.12], [0.5, 0.4, 0.12]], k: UP }]]), ...lieKeys(F.prone, limp, G.lie + (F.prone || limp ? 0 : 0.1))], { root: true }); }
+    wayStart(w, f, "lie", F, [...(F.prone || limp ? [] : [[0.24, { p: [0, 0.15, 0], phi: 84, curl: 24, tuck: 30, a: [[0.62, 0.36, -0.12], [0.5, 0.4, 0.12]], k: UP }]]), ...lieKeys(F.prone, limp, G.lie + (F.prone || limp ? 0 : 0.1))].map((q) => (f.v38 && !F.prone ? legsApart(w, f, F, q) : q)), { root: true }); }
   if (d.rising && d.lift) {                            // his feet are where he will stand on them; he goes there, turning to them
     const L = d.lift, u = clamp((w.t - L.t0) / L.T, 0, 1), k = smooth(0.05, 0.85, u), y = smooth(0.35, 1, u); f.p = V2lerp(L.from, L.at, k); f.v = [0, 0]; f.yaw = wrap(L.yaw0 + wrap(L.yaw - L.yaw0) * y); f.yawRate = 0;
     const tg = stanceTargets(f, blendPose(f.s)); f.feet.forEach((ft, j) => { ft.p = tg[j].p.slice(); ft.yaw = tg[j].yaw; ft.heel = tg[j].heel; ft.swing = null; }); return;
@@ -8238,7 +8252,8 @@ function up35(o) {
     K.push([0.61 * T, { p: L(0.5, 0.42), phi: -35, curl: 19, tuck: -13, a: two(fold(0.76), up), k: kd, toes: two(1, 0) }]);
     K.push([0.75 * T, { p: L(0.72, 0.54), phi: -25, curl: 16, tuck: -14, a: two(lerp3(fold(0.8), feet[rear], 0.2), up), k: kd, toes: two(1, 0) }]);
     K.push([0.88 * T, { p: L(0.92, 0.74), phi: -30, curl: 11, tuck: -16, a: feet, k: FW, toes }]);
-  } else if (way === "over") film(OVER35, 0.5);
+  } else if (way === "stand") standUp(o, K);             // bench 38 (core-zu.js)
+  else if (way === "over") film(OVER35, 0.5);
   else if (way === "through") {
     film(THROUGH35, 9); const B = (u, h) => L(lerp(0.74, 1, u), h);
     K.push([1.03, { p: B(0.25, 0.22), phi: 4, rol: -22, psi: -20, curl: 42, tuck: 8, a: [lerp3(feet[0], addV(B(0.25, 0), [0.3, 0.08, -0.2]), 0.4), lerp3(feet[1], addV(B(0.25, 0), [0.3, 0.08, 0]), 0.4)], k: FW, hand: addV(B(0.25, 0), [-0.12, 0.05, -0.44]), hold: 0.6 }]);
@@ -8376,7 +8391,7 @@ P.body36 = true;                                      // what a round that does 
 const v36 = (w) => !!w.rules && w.rules.v >= 36;
 const v372 = (w) => !!w.rules && w.rules.v >= 37.2;      // the left arm at the end of a cut (below)
 const SW36 = [["armWeight", "aw"], ["filmPosture", "fp"], ["filmArms", "fa"], ["filmHips", "fh"]];
-function stamp36(w, f) { const on = v36(w); if (v372(w)) f.v372 = true; else if (f.v372) f.v372 = false; for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
+function stamp36(w, f) { const on = v36(w); if (v372(w)) f.v372 = true; else if (f.v372) f.v372 = false; if (v38(w)) f.v38 = true; else if (f.v38) f.v38 = false; for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
 
 // ---- arms with weight
 // The fastest in the clips, smoothed over a sixth of a second as they are read: hands 4.1 m/s from the hips, pushed 41 m/s/s, an upper arm 555 degrees a second, a forearm 640.
@@ -8488,6 +8503,188 @@ function filmElbow(i, sh, hand, neckBase, qChest, was) {
   let dn = V.sub([0, -1, 0], V.scale(u, -u[1])), l = V.len(dn); if (l < 0.08) return was; dn = V.scale(dn, 1 / l);
   let out = V.cross(u, dn); if (V.dot(out, Q.rot(qChest, [side, 0, 0])) < 0) out = V.scale(out, -1);
   return V.norm(V.lerp(V.norm(was), V.add(V.scale(dn, Math.cos(a)), V.scale(out, Math.sin(a))), front * smooth(0.08, 0.25, l)));
+}
+// ---------------------------------------------------------------- bench 38: steel bites steel
+// Nathan (1 January): "swordToSwordPlusRecoil shows two swords clashing at real speeds, use this vid to improve sword to sword physics overall".
+// In it (frames 217 to 229, real speed) the cut stops dead on the other blade and keeps its angle; the two stay crossed and pressed for 0.35 to 0.4 s; the blade that was
+// hit gives about 35 degrees; nothing bounces; then one of them turns his blade over and slides off. Ours touched for 0.02 s: the cut was turned aside and ran on past.
+// So: two blades that meet hard and square bite. What speed the steel leaves each (as two weights that stick) is what each cut has left; one that is left little is over,
+// and its man leans on it until the bite lets go. He may leave it at any time: a flick, L1 or a step back is not held. A flat or a slanting meeting slides, as before.
+P.bite = {
+  from: [2.5, 4.5],                                     // m/s of closing: below the first it is a touch
+  square: [0.3, 0.5],                                   // how near to a right angle the blades cross (the sine)
+  into: [0.2, 0.4],                                     // how much of the speed is into the other blade and not along it
+  hold: [0.15, 0.36], hard: [4, 12],                   // s they stay, by how hard (m/s)
+  spent: 0.65,                                         // a cut left less of its speed than this is over
+  mu: 2.5,                                             // friction while they bite: the edges are in each other
+  lean: 0.16,                                          // of the path: how far past the crossing he who cut goes on leaning
+  set: 0.08,                                           // s: for this long neither springs off the other: no bounce
+  off: 0.03, slip: 0.09,                                // m: this far apart, or slid this far, and it has let go
+  home: 0.5,                                           // s: his sword going home from it is no cut (a new flick, or a thrust, is)
+  left: 0.15, step: 0.6                                // of what the meeting turned him by, kept; m/s: stepping back faster than this takes the blade away
+};
+const v38 = (w) => !!w.rules && w.rules.v >= 38;
+function biteOf(w, cr, vn, v, vs, ws, nrm) {
+  const B = P.bite, k = smooth(B.from[0], B.from[1], vn) * smooth(B.square[0], B.square[1], V.len(cr)) * smooth(B.into[0], B.into[1], vn / Math.max(1e-6, v));
+  if (k < 0.05) return 0;
+  const n = [-V.dot(vs[0], nrm), V.dot(vs[1], nrm)], both = (n[0] / ws[0] - n[1] / ws[1]) / (1 / ws[0] + 1 / ws[1]);   // (each one's speed toward the other; what the two go on with, the first one's way)
+  let stops = 0;
+  for (const i of [0, 1]) {
+    const f = w.f[i], c = isCutting(f) ? f.cut : null; if (!c) continue;
+    const left = n[i] > 0.5 ? clamp((i ? -both : both) / n[i], 0, 1) : 1;
+    if (isGreat(f) && !isCutting(w.f[1 - i])) return 0;   // (a great cut knocks a held sword aside)
+    c.biteLeft = left; if (left < B.spent) stops++;
+  }
+  return stops ? k : 0;
+}
+// The cuts it stopped are over (swordStep ends them), and the two stay. on: the two spots of steel that met, as shares of each blade; d0: one from the other as they met.
+function biteIn(w, k, vn, q, nrm) {
+  const B = P.bite, T = lerp(B.hold[0], B.hold[1], smooth(B.hard[0], B.hard[1], vn)) * (0.5 + 0.5 * k);
+  w.bladeBind.bite = { t0: w.t, until: w.t + T, k, on: [q.s, q.t], nrm: nrm.slice(), d0: V.sub(q.c1, q.c2) };
+  for (const f of w.f) if (isCutting(f) && f.cut.biteLeft < B.spent) { const c = f.cut; c.stopped = true; c.bite = T; f.defl.w = V.scale(f.defl.w, B.left); f.pointLatch = true; f.pointClear = -P.guard.spent; }
+}
+const stepsBack = (f) => f.v[0] * Math.sin(f.yaw) + f.v[1] * Math.cos(f.yaw) > P.bite.step;
+// How hard they hold each other now: whole, then easing off over the last third. Nothing if either has gone on to something else.
+function biting(w) {
+  const b = w.bladeBind && w.bladeBind.bite; if (!b) return 0;
+  if (w.t >= b.until || w.f.some((f) => noSteel(f) || stepsBack(f) || f.receive || f.down || f.stuck || f.thrust > 0.1 || (f.cut && !f.cut.stopped && f.cut.t0 > b.t0))) { w.bladeBind.bite = null; return 0; }
+  return b.k * (1 - smooth(b.until - (b.until - b.t0) / 3, b.until, w.t));
+}
+// The two spots that met stay together: pressed in, neither goes through; along each other, no slide while it holds; apart, either may go (off: m).
+// It is a helper: real edges are notched by each other, and it is the notch that holds. Returns whether it still does.
+function biteHolds(w, vBlade) {
+  const B = P.bite, k = biting(w); if (!(k > 0)) return false;
+  const bb = w.bladeBind, b = bb.bite, [A, C] = w.f, a = V.lerp(A.seg[0], A.seg[1], b.on[0]), c = V.lerp(C.seg[0], C.seg[1], b.on[1]), n = b.nrm;
+  const d = V.sub(V.sub(a, c), b.d0), apart = V.dot(d, n), slid = V.madd(d, n, -apart);
+  const fresh = w.t - b.t0 < B.set, in1 = (x) => (fresh ? x : Math.min(0, x));   // (at first they don't spring apart either)
+  if ((apart > B.off && !fresh) || V.len(slid) > B.slip) { bb.bite = null; return false; }
+  const rel = V.sub(V.lerp(vBlade[0][0], vBlade[0][1], b.on[0]), V.lerp(vBlade[1][0], vBlade[1][1], b.on[1])), vn = V.dot(rel, n), vt = V.madd(rel, n, -vn);
+  const wA = invMassAt(A, a, n, null, 1), wB = invMassAt(C, c, n, null, 1), sA = wA / (wA + wB), sB = 1 - sA;
+  const dv = V.madd(V.scale(vt, -k), n, -in1(vn)), dx = V.madd(V.scale(slid, -k), n, -in1(apart));
+  applyBladeDv(A, a, V.scale(dv, sA)); applyBladeDv(C, c, V.scale(dv, -sB));
+  nudgeBlade(A, a, V.scale(dx, sA)); nudgeBlade(C, c, V.scale(dx, -sB));
+  bb.tLast = w.t; bb.nrm = n; bb.point = V.lerp(a, c, 0.5); bb.vt = vt; bb.slideV = V.len(vt); bb.along = b.on.slice();
+  return true;
+}
+// Where he who cut holds his sword while it bites: leaning on, the way he was cutting.
+function biteHeld(f, w, left) {
+  const b = f.bite, B = P.bite;
+  if (left || w.t >= b.until || stepsBack(f)) { f.bite = null; if (!left) f.bitten = w.t + B.home; return null; }
+  const s = [b.at[0] + b.dir[0] * B.lean, b.at[1] + b.dir[1] * B.lean], l = Math.hypot(s[0], s[1]);
+  return l > 0.95 ? [s[0] / l * 0.95, s[1] / l * 0.95] : s;
+}
+// ---------------------------------------------------------------- bench 38: going to the floor with a hand free
+// Nathan (1 January, of the core): "the way the opp continues to hold his sword in a fixed way while falling and on ground looks unnatural", "opp raises like statue after
+// falling". He kept his guard, both hands on the hilt, all the way down and up again. In the film (technicalStand1 to 3, the Kodokan's ukemi) nobody does: the left hand lets go, meets
+// the floor and pushes off it; the sword goes with the right, held as a wrist holds one, between him and the other. From the core's C28 (Body/GroundArms.cpp; decision 130).
+// f.dn: where his hands and sword have got to, in his chest's own directions: h (from the base of the neck), q, u (which way each elbow stands out), p (which way it points, eased).
+P.downArms = {
+  quick: 0.045, turn: 14 * DEG, near: 0.25,            // m a hand goes in a step; rad his sword turns in one; m from his shoulder, at least
+  wrist: [35 * DEG, 115 * DEG],                        // between the forearm and the blade, with one hand on it
+  floor: 0.055, tip: 0.015, elbow: 0.05,               // m over the floor: a hand, the point, an elbow
+  clear: 0.45                                          // m: his point stays this far to the side of a man standing close
+};
+const chestAt = (o, p) => V.add(o.neckBase, Q.rot(o.qChest, p)), toChest = (o, p) => Q.rot(Q.conj(o.qChest), V.sub(p, o.neckBase));
+const elbowRound = (s, h, e, a) => { const ax = V.norm(V.sub(h, s)), c = V.madd(s, ax, V.dot(V.sub(e, s), ax)); return V.add(c, Q.rot(Q.axis(ax, a), V.sub(e, c))); };
+function armTo(o, i, to, turned) {
+  const B = P.body, side = i ? 1 : -1, sh = shoulderAt(i, o.neckBase, o.qChest, to), d = Q.rot(Q.conj(o.qChest), V.sub(to, sh)), up = smooth(-0.1, 0.25, d[1]);
+  const r = ik(sh, to, B.upperArm, B.forearm + 0.04, Q.rot(o.qChest, V.lerp([side * 0.6, -1, 0.3], [side * 0.9, -0.1, -0.5], up))), e = turned ? elbowRound(sh, r.end, r.joint, turned) : r.joint;
+  return { shoulder: sh, elbow: e, wrist: V.madd(e, V.norm(V.sub(r.end, e)), B.forearm), hand: r.end, short: r.short };
+}
+// A sword in the right hand there, pointing that way as near as the wrist lets it.
+function oneHanded(o, hand, point) {
+  const a = armTo(o, 1, hand), f = V.norm(V.sub(hand, a.elbow)), t = V.norm(point), W = P.downArms.wrist; let u = V.sub(t, V.scale(f, V.dot(t, f))); if (V.len(u) < 0.02) { u = Q.rot(o.qChest, [0, 1, 0]); u = V.sub(u, V.scale(f, V.dot(u, f))); }
+  const A = clamp(Math.acos(clamp(V.dot(t, f), -1, 1)), W[0], W[1]), b = V.add(V.scale(f, Math.cos(A)), V.scale(V.norm(u), Math.sin(A)));
+  return swordFrame(b, V.norm(V.sub(f, V.scale(b, V.dot(f, b)))));
+}
+// Where they are asked to be, this step.
+function downAsk(w, f, o, ps) {
+  const d = f.down, t = w.t - d.t, fd = P.cq.fall.dur, W = d.way, age = W ? w.t - W.t0 : 0, rising = !!(d.rising && d.lift), dur = rising ? d.lift.T : 0, D = P.downArms;
+  const left = (s) => (rising ? 1 - smooth(dur - s - 0.38, dur - s, w.t - d.lift.t0) : 1), R = W && W.roll, rolls = R && d.roll ? smooth(0, 0.2, age) * (1 - smooth(R[1] - 0.3, R[1], age)) : 0;
+  const face = smooth(-0.2, -0.6, Q.rot(ps.qChest, [0, 0, -1])[1]), falls = Math.max(1 - smooth(fd + 0.1, fd + 0.6, t), rolls);
+  let r = V.lerp([0.33, -0.34, -0.3], [0.47, -0.22, -0.18], falls), l = V.lerp([-0.24, -0.38, -0.2], [-0.46, -0.2, -0.16], falls);   // falling, out to his sides; then his right over his belly, his left beside him
+  if (rolls > 0) { r = V.lerp(r, [0.24, -0.34, -0.2], rolls); l = V.lerp(l, [-0.3, -0.26, -0.26], rolls); }   // rolling, in close to what he turns about
+  if (rising && W && W.name === "side" && d.lie === "prone") { r = [0.34, -0.1, -0.32]; l = [-0.34, -0.05, -0.3]; }
+  else { r = V.lerp(r, [0.34, 0.1, -0.3], face); l = V.lerp(l, [-0.34, 0.06, -0.3], face); }
+  if (f.disabled) { r = [0.45, -0.34, 0.05]; l = [-0.42, -0.4, 0.05]; }
+  let right = chestAt(ps, r), lw = chestAt(ps, l);
+  // The arm the thrower has hold of stays up with his hand, as far as both of them reach.
+  if (heldDown(w, f, o)) { const s = ps.arm[1].shoulder, x = V.sub(pose(o).arm[0].shoulder, s), g = Math.max(V.len(x), 1e-6); right = V.lerp(right, V.madd(s, x, clamp(g - 0.45, 0.22, 0.5) / g), o.toss.k * smooth(0, 0.2, t)); }
+  // He lands with his left arm flat on the floor beside him; getting up he pushes off it.
+  const slap = W ? 0 : smooth(0.5 * fd, 0.95 * fd, t); if (slap > 0) { const on = chestAt(ps, [-0.48, -0.36, 0.05]); on[1] = 0.05; lw = V.lerp(lw, on, slap); }
+  if (W && !f.disabled) { const a = wayAt(W, W.ends ? wayFlat(ps) : null, age), k = clamp(a[46], 0, 1), m = W.root ? f.p : [0, 0]; if (k > 0) lw = V.lerp(lw, [a[43] + m[0], a[44], a[45] + m[1]], k); }
+  // His sword points at the other, turned out to his own right as far as it takes to be clear of him up close; rolling, along the line he turns about.
+  const x = [o.p[0] - right[0], o.p[1] - right[2]], L = Math.hypot(x[0], x[1]), rt = Q.rot(ps.qChest, [1, 0, 0]), turn = (L < D.clear ? 1.9 : Math.asin(D.clear / L) + 0.1) * (1 - smooth(0.95, 1.25, L)), out = x[0] * rt[2] - x[1] * rt[0] > 0 ? -1 : 1;
+  let p = V.norm(V.add(Q.rot(Q.axis([0, 1, 0], turn * out), V.norm([x[0], 0, x[1]])), [0, f.disabled ? 0 : 0.3, 0])); if (rolls > 0) p = V.norm(V.lerp(p, R[2], rolls));
+  return { right, left: lw, point: p, k: smooth(0, 0.22, t) * left(0.06), lk: smooth(0, 0.16, t) * left(0.02) };
+}
+function reachable(ps, i, p, low) { const B = P.body, q = [p[0], Math.max(p[1], low), p[2]], s = shoulderAt(i, ps.neckBase, ps.qChest, q), d = V.sub(q, s), l = V.len(d), m = (B.upperArm + B.forearm + 0.04) * 0.95, n = P.downArms.near; return l > m ? V.madd(s, d, m / l) : l < n ? V.madd(s, d, n / Math.max(l, 1e-6)) : q; }
+// How far round the arm's line an elbow is from where that arm would have it by itself.
+function elbowOff(a, e) { const ax = V.norm(V.sub(a.hand, a.shoulder)), flat = (v) => V.sub(v, V.scale(ax, V.dot(v, ax))), x = flat(V.sub(e, a.shoulder)), y = flat(V.sub(a.elbow, a.shoulder)); return V.len(x) > 1e-3 && V.len(y) > 1e-3 ? Math.atan2(V.dot(V.cross(y, x), ax), V.dot(y, x)) : 0; }
+// Which way an elbow stands out from its arm's line, in his chest's directions. (Kept as that, it swings round and doesn't change sides.)
+function outOf(o, a) { const ax = V.norm(V.sub(a.hand, a.shoulder)), d = V.sub(a.elbow, a.shoulder), x = V.sub(d, V.scale(ax, V.dot(d, ax))); return Q.rot(Q.conj(o.qChest), V.len(x) > 1e-4 ? V.norm(x) : Q.rot(o.qChest, [0, -1, 0])); }
+function downStep(w, f, o) {
+  if (!f.down || !f.down.dir || f.iai || f.stuck) { if (f.dn) f.dn = null; return; }
+  const was = f.dn; f.dn = null; const ps = pose(f); f.dn = was;                       // him with his arms as they would be
+  const A = downAsk(w, f, o, ps), D = P.downArms, r5 = (x) => Math.round(x * 1e6) / 1e6, sw = ps.sword, has = !sw.dropped, B = P.body;
+  const g = smooth(0, 1, f.gIn || 0) * smooth(0, 1, f.gUp || 0), ks = [A.lk * (1 - g), A.k * (1 - g)];   // (L1: both hands on it, over him)
+  const n0 = was || { h: ps.arm.map((a) => toChest(ps, a.hand)), q: has ? Q.mul(Q.conj(ps.qChest), sw.q) : [1, 0, 0, 0], u: ps.arm.map((a) => outOf(ps, a)), p: A.point }, n = n0;
+  const goes = (i, to) => { const q = toChest(ps, V.lerp(ps.arm[i].hand, reachable(ps, i, to, i ? D.floor : 0.045), ks[i])), d = V.sub(q, n.h[i]), l = V.len(d), m = Math.min(D.quick, 0.25 * l + 0.004); return l > m && ks[i] > 0 ? V.madd(n.h[i], d, m / l) : q; };
+  const h = [goes(0, A.left), goes(1, A.right)], p = V.norm(V.lerp(n.p, A.point, 20 * P.dt)); let q = n.q;
+  if (has) { const to = Q.mul(Q.conj(ps.qChest), slerp(sw.q, oneHanded(ps, chestAt(ps, h[1]), p), ks[1])), v = Q.toRotVec(Q.mul(to, Q.conj(n.q))), l = V.len(v); q = Q.norm(l > D.turn ? Q.mul(Q.fromRotVec(V.scale(v, D.turn / l)), n.q) : to); }
+  // His elbows: round to where the arm has them by itself, from his guard's; and out of the floor, a little further each step, back when there is room.
+  const u = [0, 1].map((i) => { const a = armTo(ps, i, chestAt(ps, h[i])), now = elbowOff(a, V.add(a.shoulder, Q.rot(ps.qChest, n.u[i]))), y = (x) => elbowRound(a.shoulder, a.hand, a.elbow, x)[1], s = 5 * DEG, own = ks[i] < 1 ? elbowOff(a, ps.arm[i].elbow) * (1 - ks[i]) : 0; let to = own;
+    if (y(own) < D.elbow) { to = now; if (y(to) >= D.elbow) { const b = wrap(to - own) > 0 ? -s : s; while (Math.abs(wrap(to - own)) > s && y(to + b) >= D.elbow) to += b; } else for (let k = 1; k < 37; k++) { if (y(now + k * s) >= D.elbow) { to = now + k * s; break; } if (y(now - k * s) >= D.elbow) { to = now - k * s; break; } } }
+    const most = (13 + 9 * smooth(0.03, -0.05, y(now))) * DEG;   // (the deeper in, the sooner out)
+    const el = elbowRound(a.shoulder, a.hand, a.elbow, now + clamp(wrap(to - now), -most, most)); return outOf(ps, Object.assign({}, a, { elbow: el })); });
+  f.dn = { h: h.map((x) => x.map(r5)), q: q.map(r5), u: u.map((x) => x.map(r5)), p: p.map(r5) };
+}
+// Laid on the body as it lies: part of pose().
+function downArms(f, o) {
+  const n = f.dn; if (!n) return o; const D = P.downArms, s = o.sword;
+  const arm = [0, 1].map((i) => { const at = chestAt(o, n.h[i]); at[1] = Math.max(at[1], i ? D.floor : 0.045); const a = armTo(o, i, at), r = armTo(o, i, at, elbowOff(a, V.add(a.shoulder, Q.rot(o.qChest, n.u[i])))); if (r.elbow[1] < 0.045) { r.elbow[1] = 0.045; r.wrist = V.madd(r.elbow, V.norm(V.sub(r.hand, r.elbow)), P.body.forearm); } return r; }), out = Object.assign({}, o, { arm }); if (s.dropped) return out;
+  const S = P.sword, q = Q.mul(o.qChest, n.q), hand = arm[1].hand; let b = Q.rot(q, [0, 1, 0]), Qs = q; const long = S.rightHand + S.nagasa;
+  if (hand[1] + b[1] * long < D.tip) { const y = clamp((D.tip - hand[1]) / long, -0.99, 0.99), c = Math.hypot(b[0], b[2]) || 1, z = Math.sqrt(1 - y * y), m = [b[0] / c * z, y, b[2] / c * z]; Qs = Q.mul(recvTurn(b, m), q); b = m; }
+  const ts = V.madd(hand, b, S.rightHand);
+  out.sword = Object.assign({}, s, { tsuba: ts, q: Qs, tip: V.madd(ts, b, S.nagasa), kashira: V.madd(ts, b, -S.tsuka), blade: b, edge: Q.rot(Qs, [1, 0, 0]), omote: Q.rot(Qs, [0, 0, -1]) });
+  return out;
+}
+// ---------------------------------------------------------------- bench 38: the sweep that takes the foot with it; room on the floor; the technical stand-up
+// Nathan (1 January, of the core): "limbs passing through eachother", "when the sweep occurs the actual foot to body part contact point looks like there is no impact". Settled in the
+// core first this time (C28, decision 130), because that is where he saw it; here it is the same.
+P.reap = { go: 0.28, t: 0.2, beside: 0.12, clear: 0.2 };   // m the two feet go on together along the floor, and s; m mine meets his beside, not in it; m each of his legs keeps from mine between them
+// Against it, on the side the sweep comes from.
+function beside(w, at, plan) { if (!v38(w) || !plan || plan.turn) return at; const l = Math.hypot(plan.sweep[0], plan.sweep[1]) || 1, k = P.reap.beside / l; return [at[0] - plan.sweep[0] * k, at[1] - plan.sweep[1] * k]; }
+const reapedTo = (b, j, t) => { const k = smooth(0, P.reap.t, t); return [b.was[j][0] + b.reaped[0] * k, b.was[j][1] + 0.03 * k, b.was[j][2] + b.reaped[1] * k]; };
+// His legs go down either side of the one that comes between them. hip: this one from the other.
+function partedBy(b, j, to, hip, u) {
+  const s = [b.d[1], -b.d[0]], on = hip[0] * s[0] + hip[2] * s[1] > 0 ? 1 : -1, off = ((to[0] - b.parts[0]) * s[0] + (to[2] - b.parts[1]) * s[1]) * on, k = on * Math.max(0, P.reap.clear - off) * smooth(0.05, 0.35, u);
+  return [s[0] * k, 0, s[1] * k];
+}
+// Going down toward the other, he goes past him, not through him.
+function fallsPast(way, to) {
+  const far = 1.8, clear = 0.5, l = Math.hypot(to[0], to[1]), side = way[0] * to[1] - way[1] * to[0], dot = way[0] * to[0] + way[1] * to[1]; if (l > far || dot <= 0 || Math.abs(side) >= clear) return way.slice();
+  const need = Math.asin(Math.min(1, clear / Math.max(l, clear))), has = Math.atan2(side, dot), turn = (side < 0 ? 1 : -1) * (need - Math.abs(has)), c = Math.cos(turn), s = Math.sin(turn);
+  return [way[0] * c - way[1] * s, way[0] * s + way[1] * c];
+}
+// Lying, his legs go to either side of a foot that stands between them.
+function legsApart(w, f, F, [t, q]) {
+  const clear = 0.19, a = q.a.map((x) => x.slice());
+  for (const o of w.allF || w.f) { if (o === f || o.down || o.disabled) continue;
+    for (let j = 0; j < 2; j++) for (const ft of o.feet) { const d = [ft.p[0] - F.o[0], ft.p[1] - F.o[1]], x = d[0] * F.e[0] + d[1] * F.e[1], z = d[0] * F.r[0] + d[1] * F.r[1], s = j ? 1 : -1; if (x < 0.1 || x > a[j][0] + 0.12 || (a[j][2] - z) * s > clear || z * s > 0.3) continue; a[j][2] = z + s * clear; } }
+  return [t, Object.assign({}, q, { a })];
+}
+// The technical stand-up (Footage/technicalStand1 to 3, read by eye until their poses are in: pose run 6): back on his left hand, one foot down, the hips lifted, the other leg drawn back
+// under him. He leans away from whoever is over him and his sword stays between them. It is the slow way, and the way with no room for his feet in front.
+P.ukemi.stand = 1.15; P.ukemi.after.stand = 0.15; P.ukemi.room38 = 1.25;
+function standUp(o, K) {
+  const { T, X, Y, feet } = o, l = feet[1], foot = [Math.max(l[0], 0.3), 0.062, lerp(0.13, l[2], 0.5)], hand = [-0.32, 0.05, -0.34], kr = [0.35, 1, 0.15], kl = [0.5, 1, -0.35], H = (u, h) => [X * u, h, Y * u];
+  K.push([0.19 * T, { p: [0, 0.155, 0], phi: 50, curl: 32, tuck: 24, psi: 18, a: [[0.6, 0.12, -0.16], [0.4, 0.062, 0.13]], k: [kl, kr], hand: [hand[0] + 0.06, hand[1], hand[2]] }]);
+  K.push([0.35 * T, { p: [-0.02, 0.17, 0], phi: 26, curl: 24, tuck: 12, psi: 14, rol: -6, a: [[0.52, 0.15, -0.17], foot], k: [kl, kr], hand }]);
+  K.push([0.51 * T, { p: [-0.02, 0.31, -0.02], phi: 40, curl: 16, tuck: 14, psi: 12, rol: -26, a: [[0.2, 0.17, -0.17], foot], k: [[1, 0.7, -0.5], kr], hand }]);
+  K.push([0.65 * T, { p: [X * 0.12, 0.4, Y * 0.12 - 0.02], phi: 22, curl: 20, tuck: 6, psi: 8, rol: -30, a: [lerp3(feet[0], [0, 0.17, -0.16], 0.35), foot], k: [[1, 0.3, -0.4], [1, 0.7, 0.1]], hand, hold: 0.9, toes: [1, 0] }]);
+  K.push([0.79 * T, { p: H(0.8, 0.6), phi: -22, curl: 14, tuck: -12, a: [feet[0], lerp3(foot, l, 0.35)], k: FW, toes: [1, 0] }]);
+  K.push([0.91 * T, { p: H(0.97, 0.77), phi: -16, curl: 8, tuck: -12, a: [feet[0], l], k: FW, toes: [1, 0] }]);
 }
 
 // ---------------------------------------------------------------- scripted opponent
@@ -9283,6 +9480,24 @@ const ROCK = (() => {
   const boulders = () => pile(77, (rnd, stone) => { for (const t of towers()) { const R = outline(t); for (let n = 0; n < 16; n++) { const a = rnd() * 28, i = Math.floor(a), s = 0.06 + 0.5 * rnd() ** 3, r = R[i] * (1 - a + i) + R[(i + 1) % 28] * (a - i) + 0.1 - 0.5 * s; stone(t.at[0] + Math.cos(a / 28 * TAU) * r, 0, t.at[2] + Math.sin(a / 28 * TAU) * r, s); } } });
   return { N, HALF, MAX, h, foot, ground, stones, boulders, outline, towers, get data() { return field(); } };
 })();
+// ---------------------------------------------------------------- bench 38: the blade bends. Only drawn.
+// Nathan: "also notice the sword flex some on impact" (Docs/frames/swordToSwordPlusRecoil_frames, 538 to 548: the last third trails as it is swung, and comes back as it stops).
+// A bar held at the guard: its point hangs back when the sword speeds up and runs on when it stops, then swings to and fro, smaller each time. The fight's blade is straight.
+const FLEX = { hz: 13, fade: 0.13, share: 0.34, most: 0.06, last: [] };   // swings a second; how quickly it dies; how much of the point's own weight is in it; m at the point
+function bladeFlex(i, t, base, tip) {
+  let s = FLEX.last[i]; const dt = s ? t - s.t : 0;
+  if (!s || dt < 0 || dt > 0.1) { FLEX.last[i] = { t, tip: tip.slice(), v: null, x: [0, 0, 0], u: [0, 0, 0] }; return null; }
+  if (dt < 1e-5) return s.x;
+  const v = V.scale(V.sub(tip, s.tip), 1 / dt), b = V.norm(V.sub(tip, base));
+  if (s.v && V.len(v) < 60) {
+    const w = TAU * FLEX.hz, n = Math.max(1, Math.ceil(dt / 0.002)), h = dt / n, a = V.scale(V.sub(v, s.v), -FLEX.share / dt);   // (pushed back by how fast the point is being sped up)
+    for (let k = 0; k < n; k++) { s.u = V.madd(V.madd(V.madd(s.u, a, h), s.x, -w * w * h), s.u, -2 * FLEX.fade * w * h); s.x = V.madd(s.x, s.u, h); }
+    s.x = V.madd(s.x, b, -V.dot(s.x, b)); s.u = V.madd(s.u, b, -V.dot(s.u, b));
+    const l = V.len(s.x); if (l > FLEX.most) s.x = V.scale(s.x, FLEX.most / l);
+  } else { s.x = [0, 0, 0]; s.u = [0, 0, 0]; }
+  s.v = v; s.tip = tip.slice(); s.t = t;
+  return s.x;
+}
 // ---------------------------------------------------------------- renderer (WebGL2, no libraries)
 // Bench 16.2: consistent colours across screens. The host side wears the cool ones (indigo, then pine green, then slate), the
 // other side the warm ones (madder red, then rust, then plum); everyone for themselves, each the next in turn. The
@@ -9372,13 +9587,13 @@ const R3 = (() => {
   // ---- shaders
   const VS = `#version 300 es
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUv;
-  uniform mat4 uModel, uVP, uLightVP; uniform mat3 uNM; uniform highp sampler2D uRelief; uniform float uDrape; uniform vec3 uSink;
+  uniform mat4 uModel, uVP, uLightVP; uniform mat3 uNM; uniform highp sampler2D uRelief; uniform float uDrape; uniform vec3 uSink; uniform vec3 uFlex;
   out vec3 vW; out vec3 vN; out vec2 vUv; out vec4 vL; out vec3 vLocal;
   // Bench 26.2: marks on the ground lie on the drawn relief (badlands.js: the same heights, read the same way as ROCK.h).
   float relief(vec2 p){ vec2 q = (p + ${ROCK.HALF.toFixed(1)}) * ${((ROCK.N - 1) / (2 * ROCK.HALF)).toFixed(6)}; q = mod(q, ${(ROCK.N - 1).toFixed(1)}); ivec2 i = min(ivec2(floor(q)), ivec2(${ROCK.N - 2})); vec2 f = q - floor(q);
     float a = texelFetch(uRelief, i, 0).r, b = texelFetch(uRelief, i + ivec2(1,0), 0).r, c = texelFetch(uRelief, i + ivec2(0,1), 0).r, d = texelFetch(uRelief, i + ivec2(1,1), 0).r;
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }   // (bench 33.1: over and over, as ROCK.h)
-  void main(){ vec4 w = uModel * vec4(aPos,1.0); if (uSink.z > 0.5) w.y = mix(min(w.y, 0.02), w.y, smoothstep(5.0, 11.0, distance(w.xz, uSink.xy))); if (uDrape > 0.5) w.y += relief(w.xz) + 0.0015; vW = w.xyz; vN = normalize(uNM * aNrm); vUv = aUv; vL = uLightVP * w; vLocal = aPos; gl_Position = uVP * w; }`;
+  void main(){ vec4 w = uModel * vec4(aPos,1.0); w.xyz += uFlex * aPos.y * aPos.y; if (uSink.z > 0.5) w.y = mix(min(w.y, 0.02), w.y, smoothstep(5.0, 11.0, distance(w.xz, uSink.xy))); if (uDrape > 0.5) w.y += relief(w.xz) + 0.0015; vW = w.xyz; vN = normalize(uNM * aNrm); vUv = aUv; vL = uLightVP * w; vLocal = aPos; gl_Position = uVP * w; }`;
   const FS = `#version 300 es
   precision highp float;
   in vec3 vW; in vec3 vN; in vec2 vUv; in vec4 vL; in vec3 vLocal;
@@ -9487,7 +9702,7 @@ const R3 = (() => {
     base *= 1.0 + 0.30*(b0 - 0.5); return sqrt(clamp(base, 0.0, 1.0));
   }`;
   const VS_DEPTH = `#version 300 es
-  layout(location=0) in vec3 aPos; uniform mat4 uModel, uLightVP; void main(){ gl_Position = uLightVP * uModel * vec4(aPos,1.0); }`;
+  layout(location=0) in vec3 aPos; uniform mat4 uModel, uLightVP; uniform vec3 uFlex; void main(){ vec4 w = uModel * vec4(aPos,1.0); w.xyz += uFlex * aPos.y * aPos.y; gl_Position = uLightVP * w; }`;
   const FS_DEPTH = `#version 300 es
   precision mediump float; out vec4 o; void main(){ o = vec4(1.0); }`;
   const VS_SKY = `#version 300 es
@@ -9803,6 +10018,7 @@ const R3 = (() => {
     const sq = ps.sword.q, ts = ps.sword.tsuba; tag = "sword";
     if (!(ps.saya && ps.saya.in)) {                     // (in the saya, only the guard and the hilt show)
       put("blade", sq, V.add(ts, Q.rot(sq, [0, 0.0, 0])), MAT.steel);
+      const bend = bladeFlex(i, f.tNow || 0, ts, ps.sword.tip); if (bend) draws[draws.length - 1].flex = V.scale(bend, 1 / (S.nagasa * S.nagasa));   // bench 38 (flex.js)
       put("habaki", sq, ts, MAT.habaki);
     }
     put("tsuba", sq, ts, MAT.tsuba);
@@ -9896,7 +10112,7 @@ const R3 = (() => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFB); gl.viewport(0, 0, SHADOW, SHADOW);
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     gl.useProgram(progD); gl.uniformMatrix4fv(U.d.uLightVP, false, lightVP);
-    for (const d of draws) { if (!shadowed(d)) continue; gl.uniformMatrix4fv(U.d.uModel, false, d.m); gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0); }
+    for (const d of draws) { if (!shadowed(d)) continue; gl.uniformMatrix4fv(U.d.uModel, false, d.m); if (d.flex) gl.uniform3fv(U.d.uFlex, d.flex); gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0); if (d.flex) gl.uniform3f(U.d.uFlex, 0, 0, 0); }
     const proj = M.persp(cam.fov, W / H, 0.05, 300), view = M.look(cam.pos, cam.look, [0, 1, 0]), vp = M.mul(proj, view);
     const u = U.main;
     // The shared shader's settings for a view (bench 22.1: the view itself, or the water's mirror of it).
@@ -9923,7 +10139,8 @@ const R3 = (() => {
       const drape = !wet && (d.g === G.disc || (d.fx && d.pos && d.pos[1] < 0.01)) ? 1 : 0; if (drape !== draped) gl.uniform1f(u.uDrape, draped = drape);   // bench 26.2: blood and prints on the ground
       if (d.g === G.rushes) gl.uniform3f(u.uSink, mid[0], mid[2], 1);   // bench 33.1: the mass under a rush bed gives way round the fight: they wade among the stems
       gl.uniform1f(u.uSpec, mat.s); gl.uniform1f(u.uShin, mat.sh); gl.uniform1i(u.uPat, mat.pat);
-      gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0); if (d.g === G.rushes) gl.uniform3f(u.uSink, 0, 0, 0);
+      if (d.flex) gl.uniform3fv(u.uFlex, d.flex);
+      gl.bindVertexArray(d.g.vao); gl.drawElements(gl.TRIANGLES, d.g.count, gl.UNSIGNED_SHORT, 0); if (d.g === G.rushes) gl.uniform3f(u.uSink, 0, 0, 0); if (d.flex) gl.uniform3f(u.uFlex, 0, 0, 0);
     };
     const full = STAGE.full, mirrored = wet && (full || STAGE.lite < 3);   // bench 29: Stage detail, Full: nothing of the marsh held back
     if (mirrored) {
@@ -9964,8 +10181,8 @@ const R3 = (() => {
     gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error("WebGL2 is not available in this browser.");
     prog = compile(VS, FS); progD = compile(VS_DEPTH, FS_DEPTH); progSky = compile(VS_SKY, FS_SKY); progTrail = compile(VS_TRAIL, FS_TRAIL);
-    U.main = uniforms(prog, ["uModel", "uVP", "uLightVP", "uNM", "uColor", "uColor2", "uSun", "uSunCol", "uCam", "uFog", "uSpec", "uShin", "uAlpha", "uFogD", "uPat", "uShadow", "uShadowTexel", "uAmbS", "uAmbG", "uLod", "uSink", "uFlip", "uClip", "uFull", "uMist", "uDrape", "uRelief", "uRockN", "uRockF", "uGrain"]);
-    U.d = uniforms(progD, ["uModel", "uLightVP"]);
+    U.main = uniforms(prog, ["uModel", "uFlex", "uVP", "uLightVP", "uNM", "uColor", "uColor2", "uSun", "uSunCol", "uCam", "uFog", "uSpec", "uShin", "uAlpha", "uFogD", "uPat", "uShadow", "uShadowTexel", "uAmbS", "uAmbG", "uLod", "uSink", "uFlip", "uClip", "uFull", "uMist", "uDrape", "uRelief", "uRockN", "uRockF", "uGrain"]);
+    U.d = uniforms(progD, ["uModel", "uFlex", "uLightVP"]);
     U.sky = uniforms(progSky, ["uInvVP", "uSun", "uCam", "uFog"]);
     U.trail = uniforms(progTrail, ["uVP", "uCol"]);
     shadowTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
@@ -11071,7 +11288,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "37.2";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "38";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -12042,7 +12259,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "37.1" || file.bench === "37" || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "37.2" || file.bench === "37.1" || file.bench === "37" || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
