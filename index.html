@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Katana duel, bench 38</title>
+<title>Katana duel, bench 39</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#1a1714">
@@ -776,7 +776,7 @@ const flat = (v) => [v[0], v[2]];
 // bench 21's recordings that way). Every round's rules carry the version they were made with (w.rules.v, saved in the
 // replay); a changed rule asks fixed(w). Recordings from 21 and 21.2 have none and play on the old rules, bit for bit
 // (Tests/replay-compat-21.3.js). Change a rule that affects a fight: raise RULES_V and ask for the new number.
-const RULES_V = 38;   // (bench 38: steel bites steel, and the ground with a hand free, core-zs.js; bench 37.2: the left arm at the end of a cut, core-zr.js; bench 37.1 changes no rule: recorded steel, only heard; bench 37 none either: where the belly cut is drawn, and the feet following the guard and the grappling start on)
+const RULES_V = 39;   // (bench 39: a man on the floor gives way, core-zv.js; bench 38: steel bites steel, and the ground with a hand free, core-zs.js; bench 37.2: the left arm at the end of a cut, core-zr.js; bench 37.1 changes no rule: recorded steel, only heard; bench 37 none either: where the belly cut is drawn, and the feet following the guard and the grappling start on)
 const fixed = (w) => !!w.rules && w.rules.v >= 21.3;
 // Bench 22: the hands in a cut, L2's timing in it, and the guards from footage. The sword's pose is asked for by fighter, not by
 // fight, so each fighter carries it (f.v22, set as a step begins).
@@ -887,6 +887,7 @@ function afterStep(w, f, o, dt) {
   }
   if (f.v34 && f.down) ukemiStep(w, f, o, dt);           // bench 34 (core-zn.js)
   if (f.v29) tossStep(w, f, o, dt);                      // bench 29 (core-zg.js)
+  giveStep(w, f, o);   // bench 39 (core-zv.js)
   if (v38(w)) downStep(w, f, o); else if (f.dn) f.dn = null;   // bench 38 (core-zt.js)
   f.seg = bladeWorld(f);
 }
@@ -1415,7 +1416,7 @@ function pose(f) {                                   // world positions and fram
     reachShort: Math.max(arm[0].short, arm[1].short)
   };
   if (saya) out.saya = saya;
-  return f.down && f.down.dir ? groundKickLeg(f, downArms(f, toppled(f, out))) : stompLeg(f, out);   // bench 17.3: the stomp
+  return f.down && f.down.dir ? groundKickLeg(f, downArms(f, gaveWay(f, toppled(f, out)))) : stompLeg(f, out);   // bench 17.3: the stomp
 }
 // Bench 14: a fighter going down goes over: the whole body turns about the foot that stayed (down.pivot), toward
 // where its balance went (down.dir), and is lifted clear of the ground. Rudimentary on purpose: it shows which way
@@ -2557,7 +2558,7 @@ function rightHand(f, dt) {
     if (c.off0 === undefined || u < F.after[0]) c.off0 = off;           // what it was given as it began is only aim
     c.wrench = Math.max(c.wrench || 0, smooth(F.wrench[0], F.wrench[1], Math.abs(off - c.off0) * smooth(F.after[0], F.after[1], u)));
   }
-  if (c && c.dir) { const k = smooth(P.swing.level.from[0], P.swing.level.from[1], Math.abs(c.dir[0])); r = Math.min(1, dt / 0.04); f.levelK = (f.levelK || 0) + (k - (f.levelK || 0)) * r; f.acrossK = (f.acrossK || 0) + (Math.abs(c.dir[0]) - (f.acrossK || 0)) * r; }
+  if (c && c.dir) { const k = smooth(P.swing.level.from[0], P.swing.level.from[1], Math.abs(c.dir[0])); const r = Math.min(1, dt / 0.04); f.levelK = (f.levelK || 0) + (k - (f.levelK || 0)) * r; f.acrossK = (f.acrossK || 0) + (Math.abs(c.dir[0]) - (f.acrossK || 0)) * r; }
   const want = c ? Math.max(c.wrench || 0, F.oneHand * (f.katate || 0)) : 0;
   if (f.v23) { const k = c ? risingOf(c) : 0; f.riseK = (f.riseK || 0) + (k - (f.riseK || 0)) * Math.min(1, dt / (k > (f.riseK || 0) ? 0.04 : 0.2)); }
   f.rightK = (f.rightK || 0) + (want - (f.rightK || 0)) * Math.min(1, dt / (want > (f.rightK || 0) ? F.ease : 0.2));
@@ -2621,6 +2622,7 @@ function bodyStep(f, dt) {
   if (f.v28) cutStands(f, t, cb, sp, dt);              // bench 28: he cuts standing up (core-y.js)
   if (f.v33) settles(f, t, cb, sp, st, load, dt);      // bench 33 (core-zl.js)
   if (f.fp || f.fh) filmBody(f, t, bp, dt);            // bench 36 (core-zr.js)
+  if (f.v39) forceBody(f, t, dt);                      // bench 39 (core-zx.js)
   // Second-order: the body moves into a stance with a little follow, not in a straight snap.
   const w0 = TAU * 3.2, z = 0.8;
   // Bench 21: the hips go first and the chest follows them: it heads for where the hips and the turn over them will have it,
@@ -2646,6 +2648,7 @@ function bodyStep(f, dt) {
 
 // ---------------------------------------------------------------- contact geometry
 // (Bench 31: the same sums in the same order, to the last bit, without an array for each: eight fighters ask for it 6400 times a step.)
+P.cutBounce = 0.1;                                     // of its speed, at most, a cut comes back off steel (bench 39)
 function closestSegSeg(p1, q1, p2, q2) {
   const p10 = p1[0], p11 = p1[1], p12 = p1[2], p20 = p2[0], p21 = p2[1], p22 = p2[2];
   const u0 = q1[0] - p10, u1 = q1[1] - p11, u2 = q1[2] - p12, w0 = q2[0] - p20, w1 = q2[1] - p21, w2 = q2[2] - p22, r0 = p10 - p20, r1 = p11 - p21, r2 = p12 - p22;
@@ -2720,7 +2723,8 @@ function applyBladeDv(f, c, dvc) {
     let dvAlong = 0;
     if (tl > 1e-6) {
       dvAlong = V.dot(dvc, t) / tl;
-      const ds = clamp((dvAlong / tl) * k, -12, 12);
+      // Bench 39: a knock can stop a cut, not throw it back the way it came: in the film nothing bounces (several knocks in one step sent a sword up over his head at 25 m/s).
+      const ds = clamp((dvAlong / tl) * k, f.v39 ? -Math.min(12, Math.max(0, f.vs[0] * cd[0] + f.vs[1] * cd[1]) * (1 + P.cutBounce)) : -12, 12);
       f.vs[0] += cd[0] * ds; f.vs[1] += cd[1] * ds;
     }
     turn(V.scale(tl > 1e-6 ? V.sub(dvc, V.scale(t, dvAlong / tl)) : dvc, k));
@@ -7316,8 +7320,10 @@ function goneOver(f, ps) {
   const turnAt = (x) => { const [k, a] = seg(clamp(x, 0, 1)); return slerp(as(k - 1), as(k), a); };
   const h = G === T ? T.hips[v.kind] : G.hips, drop = lie.pelvis[1] - v.hip[1], high = (x) => { const [k, a] = seg(clamp(x, 0, 1)), y = (n) => (n < h.length ? h[n] : drop); return lerp(y(k - 1), y(k), a); };
   // Between the poses taken from the clips, evened over a tenth of the fall (at its ends not at all).
-  const e = Math.min(0.07, u, 1 - u), q = slerp(turnAt(u - e), turnAt(u + e), 0.5), k = smooth(0, 1, u);
+  const e = Math.min(0.07, u, 1 - u), q0 = slerp(turnAt(u - e), turnAt(u + e), 0.5), k = smooth(0, 1, u), ro = f.v39 && v.kind === "hip" ? P.rollsOff : null, rb = ro ? smooth(ro.at[0], ro.at[1], u) * (1 - smooth(ro.at[2], ro.at[3], u)) : 0;
+  const q = rb ? Q.mul(yawQ(ro.turn * rb * Math.sign(v.s[1] * v.d[0] - v.s[0] * v.d[1])), q0) : q0;
   const at = [lerp(v.hip[0], lie.pelvis[0], k), v.hip[1] + 0.5 * (high(u - e) + high(u + e)), lerp(v.hip[2], lie.pelvis[2], k)];
+  if (rb) { at[0] -= v.s[0] * ro.out * rb; at[2] -= v.s[1] * ro.out * rb; }   // bench 39: off the side of the hip, his head down in front of it (core-zv.js)
   if (G !== T) { const b = -4 * k * (1 - k) * v.round; at[0] += v.s[0] * b; at[2] += v.s[1] * b; }   // bench 31: round him
   const c = ps.pelvis, P3 = (p) => V.add(at, Q.rot(q, V.sub(p, c))), R = (r) => Q.mul(q, r);
   const t = f.tNow - f.down.t, fd = P.cq.fall.dur, fold = T.fold[0] * smooth(0.15, 0.4, u) + (T.fold[1] - T.fold[0]) * smooth(0.6, 0.85, u), leg = (fold) * (1 - smooth(fd * 0.95, T.legs, t));
@@ -7692,7 +7698,7 @@ function backLunge(f, b, foot) {
   const L = P.sit.lunge, at = (m) => [b.lands[0] - b.d[0] * m, b.lands[1] - b.d[1] * m], front = f.feet[foot], hipTo = at(L.hip + 0.42), fr = at(L.front + 0.2);
   const side = [b.d[1], -b.d[0]], off = (ft, m) => { const q = (ft.p[0] - f.p[0]) * side[0] + (ft.p[1] - f.p[1]) * side[1]; return clamp(q, -m, m); }, o1 = Math.max(0.06, Math.abs(off(front, 0.1))) * Math.sign(off(front, 1) || 1);
   const hip = [hipTo[0], hipTo[1]], to = [fr[0] + side[0] * o1, fr[1] + side[1] * o1];
-  const ft = front, sw = ft.swing; if (b.reaped) { b.parts = to.slice(); ft.swing = null; startStep(f, foot, [ft.p[0] + b.reaped[0], ft.p[1] + b.reaped[1]], ft.yaw, 0.02, P.reap.go, false, P.reap.t); return { foot, to, hip, d: b.d.slice(), n: 0, reaps: true }; }   // bench 38: first his foot goes on with the one it took, against it all the way; then down in front
+  const ft = front, sw = ft.swing; if (b.reaped) { b.parts = to.slice(); ft.swing = null; const on = f.v39 ? reapOn(ft, b) : b.reaped; startStep(f, foot, [ft.p[0] + on[0], ft.p[1] + on[1]], ft.yaw, 0.02, Math.hypot(on[0], on[1]), false, P.reap.t); return { foot, to, hip, d: b.d.slice(), n: 0, reaps: true }; }   // bench 38: first his foot goes on with the one it took, against it all the way; then down in front
   if (sw) { sw.to = to.slice(); if (sw.ext) sw.ext = [sw.ext[0] * 0.45, sw.ext[1] * 0.45]; sw.dur = Math.max(sw.dur, sw.t + L.dur); } else { ft.swing = null; startStep(f, foot, to.slice(), f.yaw, L.lift, 0.4, false, L.dur); }
   return { foot, to, hip, d: b.d.slice(), n: 0 };
 }
@@ -7973,7 +7979,9 @@ function wayBody(f, ps, a, roll, elb) {
   let [waist, neckBase, neckTop, head] = up(pel); const low = Math.min(pel[1] - 0.13, neckBase[1] - 0.13, head[1] - 0.11); if (low < 0) { pel[1] -= low; [waist, neckBase, neckTop, head] = up(pel); }
   // The legs; and a knee pressed on the floor holds the hips up.
   const legsAt = () => [0, 1].map((i) => { const hip = V.add(pel, Q.rot(qP, hipR[i])), a0 = v3(23 + 3 * i), qT = q4(35 + 4 * i); return { hip, r: ik(hip, [a0[0], Math.max(a0[1], 0.055), a0[2]], B.thigh, B.shin, sideOf(V.add(hip, Q.rot(qT, [0, -1, 0])), hip, [a0[0], Math.max(a0[1], 0.055), a0[2]], Q.rot(qT, [0.25, 0, 0]))) }; });
-  let legs = legsAt(); for (let n = 0; n < 6; n++) { const m = 0.05 - Math.min(legs[0].r.joint[1], legs[1].r.joint[1]); if (m < 0.001) break; pel[1] += m * 1.1; legs = legsAt(); }
+  const limp = f.v39 && f.down && f.down.way && f.down.way.name === "lie";   // bench 39: going limp on the way up, his knees turn up as they meet the floor (they held his hips up, and threw him 14 cm in a step)
+  let legs = legsAt(); if (limp) for (const g of legs) if (g.r.joint[1] < 0.05) { const u = V.norm(V.sub(g.r.end, g.hip)), c = V.madd(g.hip, u, V.dot(V.sub(g.r.joint, g.hip), u)); g.r.joint = V.add(c, kneeOver(c, V.sub(g.r.joint, c), u, 0.05, g === legs[1] ? 1 : -1)); }
+  for (let n = 0; n < (limp ? 0 : 6); n++) { const m = 0.05 - Math.min(legs[0].r.joint[1], legs[1].r.joint[1]); if (m < 0.001) break; pel[1] += m * 1.1; legs = legsAt(); }
   [waist, neckBase, neckTop, head] = up(pel);
   const o = { root: ps.root, pelvis: pel, qPelvis: qP, waist, qWaist: qW, neckBase, qChest: qC, neckTop, head, qHead: qH, reachShort: ps.reachShort };
   o.leg = legs.map(({ hip, r }, i) => { const bl = v3(29 + 3 * i), ball = V.add(r.end, bl); r.joint[1] = Math.max(r.joint[1], 0.045); ball[1] = Math.max(ball[1], 0.015);
@@ -8022,7 +8030,7 @@ function wayPose(f, ps) {
 }
 // Begin one: from the pose he has, at the speed he has. keys: [s, shape]...; ends: the last of them is his own stance as it is then.
 function wayStart(w, f, name, F, keys, o) {
-  const P0 = pose(f), PA = f.noSword && !f.noSword.k ? pose(Object.assign({}, f, { noSword: null })) : P0, th = PA.arm.map((x, i) => { const q = elbAng(PA.qChest, x, i); return q ? q[1] : 0; }), a = wayFlat(P0), b = f.down.way || f.down.over || f.down.back || w.t - f.down.t > 0.02 ? wayFlat(pose(Object.assign({}, f, { tNow: f.tNow - 1 / 120 }))) : a, sub = !!(o && o.root), off = [f.p[0], f.p[1]];
+  const P0 = ownPose(f), PA = f.noSword && !f.noSword.k ? ownPose(Object.assign({}, f, { noSword: null })) : P0, th = PA.arm.map((x, i) => { const q = elbAng(PA.qChest, x, i); return q ? q[1] : 0; }), a = wayFlat(P0), b = f.down.way || f.down.over || f.down.back || w.t - f.down.t > 0.02 ? wayFlat(ownPose(Object.assign({}, f, { tNow: f.tNow - 1 / 120 }))) : a, sub = !!(o && o.root), off = [f.p[0], f.p[1]];
   for (const j of wayQs) if (a[j] * b[j] + a[j + 1] * b[j + 1] + a[j + 2] * b[j + 2] + a[j + 3] * b[j + 3] < 0) for (let x = 0; x < 4; x++) b[j + x] = -b[j + x];
   const v0 = a.map((x, j) => (j >= 43 ? 0 : clamp((x - b[j]) * 120, -8, 8)));
   if (f.down.way) { const u = f.tNow - f.down.way.t0, h = wayAt(f.down.way, f.down.way.ends ? wayFlat(P0) : null, u); for (let j = 43; j < 47; j++) a[j] = h[j]; if (f.down.way.root && a[46] > 0) { a[43] += off[0]; a[45] += off[1]; } }
@@ -8097,7 +8105,7 @@ function standAt(w, f, F, x, s) {
 }
 // Which way up, and start it. m: the left stick (a roll that way), or null. slow: nothing was pressed.
 function wayUp(w, i, m, slow, through) {
-  const f = w.f[i], d = f.down, G = P.ukemi, ps = pose(f), F = through ? wayFrame([ps.pelvis[0], ps.pelvis[2]], d.dir.slice(), ps) : layFrame(f, ps), k = d.k || 1, land = w.t - d.t - P.cq.fall.dur, legs = Math.max(limbHurt(f, "leg", 0), limbHurt(f, "leg", 1));
+  const f = w.f[i], d = f.down, G = P.ukemi, ps = ownPose(f), F = through ? wayFrame([ps.pelvis[0], ps.pelvis[2]], d.dir.slice(), ps) : layFrame(f, ps), k = d.k || 1, land = w.t - d.t - P.cq.fall.dur, legs = Math.max(limbHurt(f, "leg", 0), limbHurt(f, "leg", 1));
   const live = clamp((d.carry === undefined ? G.carry.thrown : d.carry) * (1 - smooth(0.1, G.live, land)), 0, 1), out = -Math.min(...(w.allF || w.f).filter((o) => o !== f && !o.down && !o.disabled).map((o) => Math.hypot(o.p[0] - F.o[0], o.p[1] - F.o[1])), 9);
   let way, at, T, dir = null, side = 1;
   if (m) { const v = bodyToWorld2(f, m), l = Math.hypot(v[0], v[1]) || 1; dir = [v[0] / l, v[1] / l]; const a = dir[0] * F.e[0] + dir[1] * F.e[1], b = dir[0] * F.r[0] + dir[1] * F.r[1]; side = b >= 0 ? 1 : -1; way = F.prone ? "side" : a > 0.6 ? "on" : a < -0.6 ? "over" : "side"; if (F.prone && Math.abs(b) < 0.3) side = 1; if (through) { way = "through"; dir = d.dir.slice(); } }
@@ -8106,7 +8114,7 @@ function wayUp(w, i, m, slow, through) {
   at = dir ? standAt(w, f, { o: [F.o[0] + dir[0] * D, F.o[1] + dir[1] * D], e: F.e, r: F.r }, 0, 0) : standAt(w, f, F, nat, 0);
   let X = (at[0] - F.o[0]) * F.e[0] + (at[1] - F.o[1]) * F.e[1], Y = (at[0] - F.o[0]) * F.r[0] + (at[1] - F.o[1]) * F.r[1];
   if (way === "rock" && (X < 0.2 || Math.abs(Y) > 0.35)) { way = f.v38 ? "stand" : "knee"; if (f.v38) { at = standAt(w, f, F, 0.14, 0); X = (at[0] - F.o[0]) * F.e[0] + (at[1] - F.o[1]) * F.e[1]; Y = (at[0] - F.o[0]) * F.r[0] + (at[1] - F.o[1]) * F.r[1]; } }   // someone is standing where his feet would go
-  T = (way === "rock" ? G.rock.t + G.rock.dead * (1 - live) : way === "on" ? G.on + 0.2 * (1 - live) : way === "over" ? G.over + 0.15 * (1 - live) : through ? G.through.t : G[way]) * k;
+  T = (way === "rock" ? G.rock.t + G.rock.dead * (1 - live) : way === "on" ? G.on + 0.2 * (1 - live) : way === "over" ? (f.v39 ? G.over39 : G.over) + 0.15 * (1 - live) : through ? G.through.t : way === "stand" && f.v39 ? G.stand39 : G[way]) * k;
   const yaw = w.round && w.f[1 - i] ? yawToward(at, w.f[1 - i].p) : f.yaw, tn = wrap(yaw - F.yaw), lead = f.leadFlip ? 0 : 1, rear = 1 - lead, g = rear ? 1 : -1;
   // Where each foot stands at the end, seen from here.
   const st = (j) => { const x = j === lead ? 0.17 : -0.2, s = j ? 0.1 : -0.1, c = Math.cos(yaw), n = Math.sin(yaw), q = [at[0] + s * c - x * n, at[1] - s * n - x * c]; return [(q[0] - F.o[0]) * F.e[0] + (q[1] - F.o[1]) * F.e[1], j === lead ? 0.06 : 0.09, (q[0] - F.o[0]) * F.r[0] + (q[1] - F.o[1]) * F.r[1]]; };
@@ -8118,7 +8126,7 @@ function wayUp(w, i, m, slow, through) {
     K.push([t0 + 0.4 * n, { p: B(0.6, 0.3), phi: -24, curl: 34, tuck: 0, a: feet, k: FW, toes: [1, 1] }]);
     K.push([t0 + 0.62 * n, { p: B(0.88, 0.5), phi: -38, curl: 24, tuck: -14, a: feet, k: FW, toes }]);
     K.push([t0 + 0.8 * n, { p: B(0.98, 0.72), phi: -24, curl: 12, tuck: -10, a: feet, k: FW, toes }]); };
-  const K35 = f.v35 ? up35({ way, T, X, Y, feet, lead, rear, toes, F, tn, side, live, k }) : null;
+  const K35 = f.v35 ? up35({ way, T, X, Y, feet, lead, rear, toes, F, tn, side, live, k, v39: f.v39 }) : null;
   if (K35) K.push(...K35);
   else if (way === "rock") {
     const n = G.rock.t * k * 0.94, t0 = T - n; if (t0 > 0.12) K.push([t0 * 0.68, { p: [-0.03, 0.17, 0], phi: 90, curl: 42, tuck: 36, a: [[0.2, 0.68, -0.1], [0.26, 0.7, 0.1]], k: FW }]); rockUp(Math.max(0.09, t0), 0, 0, n);
@@ -8185,7 +8193,7 @@ function ukemiStep(w, f, o, dt) {
   const d = f.down, G = P.ukemi, i = w.f.indexOf(f); if (!d || !d.dir) return;
   const t = w.t - d.t, fd = P.cq.fall.dur;
   if (!d.rising && throughWanted(w, f)) wayUp(w, i, d.want.m, false, true);
-  if (!d.way && t >= fd) { const ps = pose(f), F = layFrame(f, ps); if (d.carry === undefined) d.carry = d.spin ? G.carry.blow : d.back ? G.carry.back : G.carry.thrown; d.lie = F.prone ? "prone" : d.lie === "side" ? "side" : "supine"; const limp = !!f.disabled;
+  if (!d.way && t >= fd) { const ps = ownPose(f), F = layFrame(f, ps); if (d.carry === undefined) d.carry = d.spin ? G.carry.blow : d.back ? G.carry.back : G.carry.thrown; d.lie = F.prone ? "prone" : d.lie === "side" ? "side" : "supine"; const limp = !!f.disabled;
     wayStart(w, f, "lie", F, [...(F.prone || limp ? [] : [[0.24, { p: [0, 0.15, 0], phi: 84, curl: 24, tuck: 30, a: [[0.62, 0.36, -0.12], [0.5, 0.4, 0.12]], k: UP }]]), ...lieKeys(F.prone, limp, G.lie + (F.prone || limp ? 0 : 0.1))].map((q) => (f.v38 && !F.prone ? legsApart(w, f, F, q) : q)), { root: true }); }
   if (d.rising && d.lift) {                            // his feet are where he will stand on them; he goes there, turning to them
     const L = d.lift, u = clamp((w.t - L.t0) / L.T, 0, 1), k = smooth(0.05, 0.85, u), y = smooth(0.35, 1, u); f.p = V2lerp(L.from, L.at, k); f.v = [0, 0]; f.yaw = wrap(L.yaw0 + wrap(L.yaw - L.yaw0) * y); f.yawRate = 0;
@@ -8198,7 +8206,7 @@ function ukemiStep(w, f, o, dt) {
   else if (t >= G.auto * (d.k || 1) + (f.groundGuard ? G.wait : 0)) wayUp(w, i, null, true);   // by himself, in the end, whatever is over him (behind L1 he waits a little longer)
 }
 // Killed on the way up, or on the floor: he goes down from where he is.
-function ukemiDead(w, f) { const d = f.down, ps = pose(f), F = layFrame(f, ps); d.rising = false; d.comeUp = false; d.roll = null; d.lift = null; d.until = w.t + 1e6; if (d.t > w.t - P.cq.fall.dur - 0.01 && d.way && !d.way.ends) { return; }
+function ukemiDead(w, f) { const d = f.down, ps = ownPose(f), F = layFrame(f, ps); d.rising = false; d.comeUp = false; d.roll = null; d.lift = null; d.until = w.t + 1e6; if (d.t > w.t - P.cq.fall.dur - 0.01 && d.way && !d.way.ends) { return; }
   const h = ps.pelvis[1]; wayStart(w, f, "lie", F, [...(h > 0.3 ? [[0.22, { p: [0, 0.3, 0], phi: F.prone ? -50 : 36, curl: 26, tuck: 8, a: ps.leg.map((l, j) => [(l.ankle[0] - F.o[0]) * F.e[0] + (l.ankle[2] - F.o[1]) * F.e[1], 0.08, (l.ankle[0] - F.o[0]) * F.r[0] + (l.ankle[2] - F.o[1]) * F.r[1]]), k: F.prone ? [[1, -0.4, 0], [1, -0.4, 0]] : FW }]] : []), ...lieKeys(F.prone, true, h > 0.3 ? 0.55 : 0.4)], { root: true }); }
 // ================================================================ bench 35: the falls and ways up put right from the poses (Footage/poses/run5, Tools/Motion/pose_shapes.py; Docs/UKEMI.md)
 const v35 = (w) => !!w.rules && w.rules.v >= 35;
@@ -8252,12 +8260,12 @@ function up35(o) {
     K.push([0.61 * T, { p: L(0.5, 0.42), phi: -35, curl: 19, tuck: -13, a: two(fold(0.76), up), k: kd, toes: two(1, 0) }]);
     K.push([0.75 * T, { p: L(0.72, 0.54), phi: -25, curl: 16, tuck: -14, a: two(lerp3(fold(0.8), feet[rear], 0.2), up), k: kd, toes: two(1, 0) }]);
     K.push([0.88 * T, { p: L(0.92, 0.74), phi: -30, curl: 11, tuck: -16, a: feet, k: FW, toes }]);
-  } else if (way === "stand") standUp(o, K);             // bench 38 (core-zu.js)
-  else if (way === "over") film(OVER35, 0.5);
+  } else if (way === "stand") (o.v39 ? standFilm : standUp)(o, K);             // bench 38 (core-zu.js), 39 (core-zw.js)
+  else if (way === "over") film(o.v39 ? OVER39 : OVER35, o.v39 ? 0.7 : 0.5);
   else if (way === "through") {
-    film(THROUGH35, 9); const B = (u, h) => L(lerp(0.74, 1, u), h);
-    K.push([1.03, { p: B(0.25, 0.22), phi: 4, rol: -22, psi: -20, curl: 42, tuck: 8, a: [lerp3(feet[0], addV(B(0.25, 0), [0.3, 0.08, -0.2]), 0.4), lerp3(feet[1], addV(B(0.25, 0), [0.3, 0.08, 0]), 0.4)], k: FW, hand: addV(B(0.25, 0), [-0.12, 0.05, -0.44]), hold: 0.6 }]);
-    K.push([1.13, { p: B(0.7, 0.42), phi: -27, rol: -12, psi: -10, curl: 36, tuck: -6, a: feet, k: FW, toes: [1, 1] }]); K.push([1.24, { p: B(0.95, 0.68), phi: -29, curl: 18, tuck: -14, a: feet, k: FW, toes }]);
+    film(o.v39 ? THROUGH39 : THROUGH35, 9); const s39 = o.v39 ? -1 : 1, B = (u, h) => L(lerp(0.74, 1, u), h);
+    K.push([1.03, { p: B(0.25, 0.22), phi: 4, rol: -22, psi: -20 * s39, curl: 42, tuck: 8, a: [lerp3(feet[0], addV(B(0.25, 0), [0.3, 0.08, -0.2]), 0.4), lerp3(feet[1], addV(B(0.25, 0), [0.3, 0.08, 0]), 0.4)], k: FW, hand: addV(B(0.25, 0), [-0.12, 0.05, -0.44]), hold: 0.6 }]);
+    K.push([1.13, { p: B(0.7, 0.42), phi: -27, rol: -12, psi: -10 * s39, curl: 36, tuck: -6, a: feet, k: FW, toes: [1, 1] }]); K.push([1.24, { p: B(0.95, 0.68), phi: -29, curl: 18, tuck: -14, a: feet, k: FW, toes }]);
     for (const q of K) q[0] *= T / 1.5; for (let i = 0; i < THROUGH35.length; i++) K[i][0] = THROUGH35[i][0] * T / 1.5;
   } else if (way === "side" && !F.prone) {
     // Off his back onto a side, his head left trailing; over that hip and his left hand; bowed over his feet; and up.
@@ -8391,7 +8399,7 @@ P.body36 = true;                                      // what a round that does 
 const v36 = (w) => !!w.rules && w.rules.v >= 36;
 const v372 = (w) => !!w.rules && w.rules.v >= 37.2;      // the left arm at the end of a cut (below)
 const SW36 = [["armWeight", "aw"], ["filmPosture", "fp"], ["filmArms", "fa"], ["filmHips", "fh"]];
-function stamp36(w, f) { const on = v36(w); if (v372(w)) f.v372 = true; else if (f.v372) f.v372 = false; if (v38(w)) f.v38 = true; else if (f.v38) f.v38 = false; for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
+function stamp36(w, f) { const on = v36(w); if (v372(w)) f.v372 = true; else if (f.v372) f.v372 = false; if (v38(w)) f.v38 = true; else if (f.v38) f.v38 = false; if (v39(w)) f.v39 = true; else if (f.v39) f.v39 = false; for (const [r, k] of SW36) { const x = on && (w.rules[r] === undefined ? P.body36 : !!w.rules[r]); if (x) f[k] = true; else if (f[k]) f[k] = false; } }
 
 // ---- arms with weight
 // The fastest in the clips, smoothed over a sixth of a second as they are read: hands 4.1 m/s from the hips, pushed 41 m/s/s, an upper arm 555 degrees a second, a forearm 640.
@@ -8420,7 +8428,7 @@ function armRates(f, d) {
 // (Not a drawn cut, nor a great one: those are the whole body's, not the arms'. Held to arms' speed a great cut's point went 14 m/s for 27, and it hardly ever decided.)
 // What the stroke asked for (want: path velocity; lim: how much it may change by in this step), held to what arms can do. left: how much of the way there is to go.
 function armHold(f, want, lim, left, dir, dt) {
-  const A = P.arms, sp = Math.hypot(f.vs[0], f.vs[1]), d = sp > 0.5 ? [f.vs[0] / sp, f.vs[1] / sp] : dir[0] || dir[1] ? dir : [0, 1], r = armRates(f, d);
+  const A = f.v39 ? forceArms(f) : P.arms, sp = Math.hypot(f.vs[0], f.vs[1]), d = sp > 0.5 ? [f.vs[0] / sp, f.vs[1] / sp] : dir[0] || dir[1] ? dir : [0, 1], r = armRates(f, d);
   const g = f.cut ? [1, 1] : A.guard, ch = Math.min(0.45 * A.upper, Math.abs(f.bdV.hanmi + f.bdV.twist));   // (the chest turning under them is part of how fast they go)
   const top = g[0] * Math.max(A.least, Math.min(A.hand / (r.h + 1e-6), (A.upper - ch) / (r.u + 1e-6), (A.fore - ch) / (r.l + 1e-6))), a = g[1] * Math.max(A.leastA, Math.min(A.push / (r.h + 1e-6), A.turn / (r.u + 1e-6))), stop = a * A.stop;
   const wl = Math.hypot(want[0], want[1]), m = Math.min(top, Math.sqrt(2 * stop * Math.max(0, left)) + stop * dt); if (wl > m) want = [want[0] * m / wl, want[1] * m / wl];
@@ -8490,7 +8498,7 @@ function hipsDrive(f, t, bp, k) {
 
 // Nor does he spin: in the clips a chest turns at most 330 degrees a second (the rising cut out of waki), ours went at 600.
 function hipsPace(f) {
-  const m = P.hips36.pace, h = f.bdV.hanmi, c = h + f.bdV.twist, h1 = clamp(h, -m, m), c1 = clamp(c, -m, m); f.bdV.hanmi = h1; f.bdV.twist = c1 - h1;
+  const m = f.v39 ? lerp(P.hips36.pace, P.force.pace, forceOf(f)) : P.hips36.pace, h = f.bdV.hanmi, c = h + f.bdV.twist, h1 = clamp(h, -m, m), c1 = clamp(c, -m, m); f.bdV.hanmi = h1; f.bdV.twist = c1 - h1;
 }
 
 // ---- the elbows
@@ -8613,6 +8621,7 @@ function downAsk(w, f, o, ps) {
   // He lands with his left arm flat on the floor beside him; getting up he pushes off it.
   const slap = W ? 0 : smooth(0.5 * fd, 0.95 * fd, t); if (slap > 0) { const on = chestAt(ps, [-0.48, -0.36, 0.05]); on[1] = 0.05; lw = V.lerp(lw, on, slap); }
   if (W && !f.disabled) { const a = wayAt(W, W.ends ? wayFlat(ps) : null, age), k = clamp(a[46], 0, 1), m = W.root ? f.p : [0, 0]; if (k > 0) lw = V.lerp(lw, [a[43] + m[0], a[44], a[45] + m[1]], k); }
+  if (v39(w) && !o.down) right = offHim(o, right);
   // His sword points at the other, turned out to his own right as far as it takes to be clear of him up close; rolling, along the line he turns about.
   const x = [o.p[0] - right[0], o.p[1] - right[2]], L = Math.hypot(x[0], x[1]), rt = Q.rot(ps.qChest, [1, 0, 0]), turn = (L < D.clear ? 1.9 : Math.asin(D.clear / L) + 0.1) * (1 - smooth(0.95, 1.25, L)), out = x[0] * rt[2] - x[1] * rt[0] > 0 ? -1 : 1;
   let p = V.norm(V.add(Q.rot(Q.axis([0, 1, 0], turn * out), V.norm([x[0], 0, x[1]])), [0, f.disabled ? 0 : 0.3, 0])); if (rolls > 0) p = V.norm(V.lerp(p, R[2], rolls));
@@ -8630,8 +8639,8 @@ function downStep(w, f, o) {
   const g = smooth(0, 1, f.gIn || 0) * smooth(0, 1, f.gUp || 0), ks = [A.lk * (1 - g), A.k * (1 - g)];   // (L1: both hands on it, over him)
   const n0 = was || { h: ps.arm.map((a) => toChest(ps, a.hand)), q: has ? Q.mul(Q.conj(ps.qChest), sw.q) : [1, 0, 0, 0], u: ps.arm.map((a) => outOf(ps, a)), p: A.point }, n = n0;
   const goes = (i, to) => { const q = toChest(ps, V.lerp(ps.arm[i].hand, reachable(ps, i, to, i ? D.floor : 0.045), ks[i])), d = V.sub(q, n.h[i]), l = V.len(d), m = Math.min(D.quick, 0.25 * l + 0.004); return l > m && ks[i] > 0 ? V.madd(n.h[i], d, m / l) : q; };
-  const h = [goes(0, A.left), goes(1, A.right)], p = V.norm(V.lerp(n.p, A.point, 20 * P.dt)); let q = n.q;
-  if (has) { const to = Q.mul(Q.conj(ps.qChest), slerp(sw.q, oneHanded(ps, chestAt(ps, h[1]), p), ks[1])), v = Q.toRotVec(Q.mul(to, Q.conj(n.q))), l = V.len(v); q = Q.norm(l > D.turn ? Q.mul(Q.fromRotVec(V.scale(v, D.turn / l)), n.q) : to); }
+  const h = [goes(0, A.left), goes(1, A.right)], p = V.norm(V.lerp(n.p, v39(w) && has && !f.disabled ? clearOf(o, ps, chestAt(ps, h[1]), A.point, n.p) : A.point, 20 * P.dt)); let q = n.q;
+  if (has) { const to = Q.mul(Q.conj(ps.qChest), slerp(sw.q, oneHanded(ps, chestAt(ps, h[1]), p), ks[1])), v = Q.toRotVec(Q.mul(to, Q.conj(n.q))), l = V.len(v); q = Q.norm(l > D.turn ? Q.mul(Q.fromRotVec(V.scale(v, D.turn / l)), n.q) : to); if (v39(w)) q = Q.norm(offFloor(ps, chestAt(ps, h[1]), q)); }
   // His elbows: round to where the arm has them by itself, from his guard's; and out of the floor, a little further each step, back when there is room.
   const u = [0, 1].map((i) => { const a = armTo(ps, i, chestAt(ps, h[i])), now = elbowOff(a, V.add(a.shoulder, Q.rot(ps.qChest, n.u[i]))), y = (x) => elbowRound(a.shoulder, a.hand, a.elbow, x)[1], s = 5 * DEG, own = ks[i] < 1 ? elbowOff(a, ps.arm[i].elbow) * (1 - ks[i]) : 0; let to = own;
     if (y(own) < D.elbow) { to = now; if (y(to) >= D.elbow) { const b = wrap(to - own) > 0 ? -s : s; while (Math.abs(wrap(to - own)) > s && y(to + b) >= D.elbow) to += b; } else for (let k = 1; k < 37; k++) { if (y(now + k * s) >= D.elbow) { to = now + k * s; break; } if (y(now - k * s) >= D.elbow) { to = now - k * s; break; } } }
@@ -8642,7 +8651,7 @@ function downStep(w, f, o) {
 // Laid on the body as it lies: part of pose().
 function downArms(f, o) {
   const n = f.dn; if (!n) return o; const D = P.downArms, s = o.sword;
-  const arm = [0, 1].map((i) => { const at = chestAt(o, n.h[i]); at[1] = Math.max(at[1], i ? D.floor : 0.045); const a = armTo(o, i, at), r = armTo(o, i, at, elbowOff(a, V.add(a.shoulder, Q.rot(o.qChest, n.u[i])))); if (r.elbow[1] < 0.045) { r.elbow[1] = 0.045; r.wrist = V.madd(r.elbow, V.norm(V.sub(r.hand, r.elbow)), P.body.forearm); } return r; }), out = Object.assign({}, o, { arm }); if (s.dropped) return out;
+  const arm = [0, 1].map((i) => { const at = chestAt(o, n.h[i]); if (f.gw) for (let c = 0; c < 3; c++) at[c] += f.gw.h[i][c]; at[1] = Math.max(at[1], i ? D.floor : 0.045); const a = armTo(o, i, at), r = armTo(o, i, at, elbowOff(a, V.add(a.shoulder, Q.rot(o.qChest, n.u[i])))); if (r.elbow[1] < 0.045) { r.elbow[1] = 0.045; r.wrist = V.madd(r.elbow, V.norm(V.sub(r.hand, r.elbow)), P.body.forearm); } return r; }), out = Object.assign({}, o, { arm }); if (s.dropped) return out;
   const S = P.sword, q = Q.mul(o.qChest, n.q), hand = arm[1].hand; let b = Q.rot(q, [0, 1, 0]), Qs = q; const long = S.rightHand + S.nagasa;
   if (hand[1] + b[1] * long < D.tip) { const y = clamp((D.tip - hand[1]) / long, -0.99, 0.99), c = Math.hypot(b[0], b[2]) || 1, z = Math.sqrt(1 - y * y), m = [b[0] / c * z, y, b[2] / c * z]; Qs = Q.mul(recvTurn(b, m), q); b = m; }
   const ts = V.madd(hand, b, S.rightHand);
@@ -8685,6 +8694,192 @@ function standUp(o, K) {
   K.push([0.65 * T, { p: [X * 0.12, 0.4, Y * 0.12 - 0.02], phi: 22, curl: 20, tuck: 6, psi: 8, rol: -30, a: [lerp3(feet[0], [0, 0.17, -0.16], 0.35), foot], k: [[1, 0.3, -0.4], [1, 0.7, 0.1]], hand, hold: 0.9, toes: [1, 0] }]);
   K.push([0.79 * T, { p: H(0.8, 0.6), phi: -22, curl: 14, tuck: -12, a: [feet[0], lerp3(foot, l, 0.35)], k: FW, toes: [1, 0] }]);
   K.push([0.91 * T, { p: H(0.97, 0.77), phi: -16, curl: 8, tuck: -12, a: [feet[0], l], k: FW, toes: [1, 0] }]);
+}
+// ---------------------------------------------------------------- bench 39: on the floor, he gives way where the other man is
+// Nathan (1 January): "limbs passing through eachother"; the laptop, of C28: the thrower's shin 10 cm into the lying man's leg for a quarter of the time, as he straightens and stands on it;
+// over the hip, trunk 20 cm in trunk. Shaping each throw by hand never covered every distance and every step the other takes. So: whatever shape he falls, lies or gets up in, his limbs
+// are moved out of the other's, as a man's are who is stood over: a leg is pushed aside or folded, an arm drawn in, and the whole of him carried clear of the other's trunk.
+// Only he gives. The one on his feet has his weight on them.
+// f.gw: how far he has given: r (all of him), a and k (each ankle and knee), h (each hand). m, in the world; a little more each step, and back when there is room.
+P.gives = {
+  body: 0.13, head: 0.1, thigh: 0.07, shin: 0.05, foot: 0.035, upper: 0.045, fore: 0.035,   // how thick he is there
+  press: 0.02, trunk: 0.05,                                 // m: this deep is touching: flesh gives (and two trunks more)
+  quick: 0.03, slow: 0.965,                                 // m in a step, at most; what is left of it after a step with room again
+  tries: 5, most: 0.45, mostBody: 0.45, slide: 0.014, round: 0.2                       // times over in a step; m he gives at all; m in a step the whole of him goes, lying; rad in a step a knee goes round
+};
+const v39 = (w) => !!w.rules && w.rules.v >= 39;
+function bodyParts(o) {
+  const G = P.gives, L = [];
+  L.push({ k: "trunk", a: o.pelvis, b: o.neckBase, r: G.body }, { k: "trunk", a: o.head, b: o.head, r: G.head });
+  for (let j = 0; j < 2; j++) { const l = o.leg[j]; L.push({ k: "thigh", j, a: l.hip, b: l.knee, r: G.thigh }, { k: "shin", j, a: l.knee, b: l.ankle, r: G.shin }, { k: "foot", j, a: l.ankle, b: l.ball, r: G.foot }); }
+  for (let j = 0; j < 2; j++) { const a = o.arm[j]; L.push({ k: "upper", j, a: a.shoulder, b: a.elbow, r: G.upper }, { k: "fore", j, a: a.elbow, b: a.hand, r: G.fore }); }
+  return L;
+}
+// How far round that line (u) it is from `now` back to `old`: the short way, or, where that goes through the floor, over the top.
+function roundBy(hip, u, x, now, old) {
+  const up = V.madd([0, 1, 0], u, -u[1]), l = V.len(up), low = hip[1] + u[1] * V.dot(x, u) - V.len(now) * l; if (l < 1e-3 || low > 0.045) return Math.atan2(V.dot(V.cross(now, old), u), V.dot(now, old));
+  const at = (v) => Math.atan2(V.dot(V.cross(up, v), u), V.dot(up, v)); return at(old) - at(now);
+}
+// A knee in the floor turned up about the line from hip to ankle (u) until it is out, to the side it is on. e: from its place on that line.
+function kneeOver(c, e, u, low, side) {
+  if (c[1] + e[1] >= low) return e;
+  const h = V.len(e), up = V.madd([0, 1, 0], u, -u[1]), l = V.len(up); if (h < 1e-4 || l < 1e-3) return e;
+  const x = V.scale(up, 1 / l), z = V.cross(u, x), need = clamp((low - c[1]) / (h * l), -1, 1), a = V.dot(e, z), s = (Math.abs(a) > 1e-3 ? a : side) < 0 ? -1 : 1;
+  return V.add(V.scale(x, h * need), V.scale(z, s * h * Math.sqrt(1 - need * need)));
+}
+// The scabbard lies along the floor, not through it.
+function sayaOver(y) {
+  const long = 0.77, at = [y.at[0], Math.max(y.at[1], 0.03), y.at[2]], d = Q.rot(y.q, [0, 1, 0]), up = clamp((0.022 - at[1]) / long, -1, 1); if (d[1] >= up) return Object.assign({}, y, { at });
+  const c = Math.hypot(d[0], d[2]) || 1, z = Math.sqrt(1 - up * up); return Object.assign({}, y, { at, q: Q.mul(recvTurn(d, [d[0] / c * z, up, d[2] / c * z]), y.q) });
+}
+const ownPose = (f) => { const g = f.gw; if (!g) return pose(f); f.gw = null; const p = pose(f); f.gw = g; return p; };   // without what he has given: where his way up is reckoned from
+// The body with that much given.
+function gaveWay(f, o) {
+  const g = f.gw; if (!g) return o; const B = P.body, R = (p) => V.add(p, g.r), out = Object.assign({}, o);
+  for (const k of ["pelvis", "waist", "neckBase", "neckTop", "head"]) out[k] = R(o[k]);
+  out.arm = o.arm.map((a) => Object.assign({}, a, { shoulder: R(a.shoulder), elbow: R(a.elbow), wrist: R(a.wrist), hand: R(a.hand) }));
+  const s = o.sword; if (!s.dropped) out.sword = Object.assign({}, s, { tsuba: R(s.tsuba), tip: R(s.tip), kashira: R(s.kashira) });
+  if (o.saya) out.saya = sayaOver(Object.assign({}, o.saya, { at: R(o.saya.at) }));
+  out.leg = o.leg.map((l, j) => {
+    const hip = R(l.hip), to = V.add(R(l.ankle), g.a[j]); to[1] = Math.max(to[1], Math.min(l.ankle[1], 0.062));
+    const r = ik(hip, to, B.thigh, B.shin, V.sub(R(l.knee), hip)), ankle = r.end, u = V.norm(V.sub(ankle, hip)), c = V.madd(hip, u, V.dot(V.sub(r.joint, hip), u)), e = V.sub(r.joint, c), h = V.len(e), n = V.cross(u, h > 1e-5 ? V.scale(e, 1 / h) : [0, 0, 0]);
+    const by = clamp(V.dot(g.k[j], n) / Math.max(h, 0.12), -1.3, 1.3), low = Math.min(l.knee[1], 0.045), e1 = kneeOver(c, V.add(V.scale(e, Math.cos(by)), V.scale(n, h * Math.sin(by))), u, low, j ? 1 : -1), t = g.t ? g.t[j] : 0;   // (pushed aside, the knee goes round the line from hip to ankle)
+    const knee = V.add(c, t ? Q.rot(Q.axis(u, t), e1) : e1); knee[1] = Math.max(knee[1], low);
+    const turn = V.sub(l.ball, l.ankle), ball = V.add(ankle, turn); ball[1] = Math.max(ball[1], Math.min(l.ball[1], 0.02));
+    return Object.assign({}, l, { hip, knee, ankle, ball });
+  });
+  return out;
+}
+function giveStep(w, f, o) {
+  const was = f.gw, G = P.gives, d = f.down;
+  if (!v39(w) || !d || !d.dir || f.iai || f.stuck || o === f) { if (was) f.gw = null; return; }
+  const W = d.way, dur = d.rising && d.lift ? d.lift.T : 0, left = dur ? 1 - smooth(dur - 0.4, dur - 0.05, w.t - d.lift.t0) : 1;   // (standing, he is where his feet are)
+  const g = was ? { r: V.scale(was.r, G.slow), a: was.a.map((x) => V.scale(x, G.slow)), k: was.k.map((x) => V.scale(x, G.slow)), h: was.h.map((x) => V.scale(x, G.slow)), t: was.t } : { r: [0, 0, 0], a: [[0, 0, 0], [0, 0, 0]], k: [[0, 0, 0], [0, 0, 0]], h: [[0, 0, 0], [0, 0, 0]] };
+  const n0 = f.dn; f.gw = null; const op = o.down || o.disabled ? null : pose(o), other = op ? bodyParts(op) : [], under = op && op.pelvis;
+  if (other.length && left > 0) for (let n = 0; n < G.tries; n++) {
+    f.gw = g; f.dn = null; const mine = bodyParts(pose(f)); f.dn = n0; let any = false;
+    if (n0) { const q = pose(f); for (let j = 0; j < 2; j++) { mine[8 + 2 * j].a = q.arm[j].shoulder; mine[8 + 2 * j].b = q.arm[j].elbow; mine[9 + 2 * j].a = q.arm[j].elbow; mine[9 + 2 * j].b = q.arm[j].hand; } }
+    for (const m of mine) for (const t of other) {
+      const arm = m.k === "upper" || m.k === "fore"; if (t.k === "fore" || t.k === "upper") continue;   // (his arms have hold of him)
+      const q = closestSegSeg(m.a, m.b, t.a, t.b), soft = m.k === "trunk" && t.k === "trunk" ? G.trunk : G.press, deep = m.r + t.r - soft - q.dist; if (deep <= 0) continue;
+      any = true; let nrm = V.sub(q.c1, q.c2); nrm = V.len(nrm) > 1e-4 ? V.norm(nrm) : V.norm([m.a[0] - t.a[0], 0.01, m.a[2] - t.a[2]]);
+      if (nrm[1] < 0) { nrm = [nrm[0], 0, nrm[2]]; const l = V.len(nrm); nrm = l > 0.2 ? V.scale(nrm, 1 / l) : V.norm([q.c1[0] - t.b[0] || 0.01, 0, q.c1[2] - t.b[2]]); }   // (never into the floor)
+      // (His trunk or head between the other's legs: out from under him, one way, not first off one leg and then off the other.)
+      if (m.k === "trunk" && t.k !== "trunk") { const c = m.a[1] < m.b[1] + 0.3 ? V.lerp(m.a, m.b, 0.5) : m.a, x = V.norm([c[0] - under[0], 0.001, c[2] - under[2]]); nrm = V.norm(V.madd(V.scale(nrm, 0.25), x, 1)); }
+      const by = V.scale(nrm, deep * 0.7), s = q.s;
+      if (m.k === "trunk") g.r = V.add(g.r, by);
+      else if (m.k === "shin") { g.a[m.j] = V.madd(g.a[m.j], by, 0.25 + 0.75 * s); g.k[m.j] = V.madd(g.k[m.j], by, 1 - 0.75 * s); }
+      else if (m.k === "foot") g.a[m.j] = V.add(g.a[m.j], by);
+      else if (m.k === "thigh") { g.k[m.j] = V.madd(g.k[m.j], by, 0.3 + s); g.a[m.j] = V.madd(g.a[m.j], by, 0.5 * s); if (s < 0.4) g.r = V.madd(g.r, by, 0.6 * (1 - s)); }
+      else if (arm) g.h[m.j] = V.madd(g.h[m.j], by, m.k === "fore" ? 0.3 + 0.7 * s : 0.6);
+    }
+    if (!any) break;
+  }
+  f.gw = null; f.dn = n0;
+  const at = (x, y, most, quick = G.quick) => { let z = V.scale(x, left); const l = V.len(z); if (l > most) z = V.scale(z, most / l); const dd = V.sub(z, y), m = V.len(dd); return (m > quick ? V.madd(y, dd, quick / m) : z).map((v) => Math.round(v * 1e6) / 1e6); }, O = [0, 0, 0];
+  const r = at(g.r, was ? was.r : O, G.mostBody, w.t - d.t > P.cq.fall.dur ? G.slide : G.quick), pick = (k) => [0, 1].map((j) => at(g[k][j], was ? was[k][j] : O, G.most));
+  const a = pick("a"), k = pick("k"), h = pick("h");
+  // A knee drawn up tight can lie to either side of the line from hip to ankle, and changed sides between two steps. It goes round, no faster than that.
+  f.gw = { r, a, k, h, t: [0, 0], e: [null, null] };
+  const legs = pose(f).leg, t = [0, 0], e = [null, null];
+  for (let j = 0; j < 2; j++) {
+    const l = legs[j], u = V.norm(V.sub(l.ankle, l.hip)), x = V.sub(l.knee, l.hip), flat = (v) => V.madd(v, u, -V.dot(v, u)), now = flat(x), old = was && was.e && was.e[j] ? flat(was.e[j]) : null; if (V.len(now) < 0.01) continue;
+    if (old && V.len(old) > 0.1) { const ang = roundBy(l.hip, u, x, now, old), off = Math.abs(ang) > G.round ? ang - Math.sign(ang) * G.round : 0; t[j] = Math.round(off * 1e6) / 1e6; }
+    e[j] = V.norm(t[j] ? Q.rot(Q.axis(u, t[j]), now) : now).map((v) => Math.round(v * 1e6) / 1e6);
+  }
+  f.gw = { r, a, k, h, t, e };
+}
+// Over a hip he had gone through the thrower's waist: lying across his back with his head to the left, he cannot come round in front of him without passing through. Off the clips his trunk's
+// line was read, but not what side of the other's it went by. He goes off the side of the hip the throw turns on: his head down in front of it, his hips and legs after, round that side.
+P.rollsOff = { turn: 0.95, out: 0.14, at: [0, 0.35, 0.6, 1] };   // rad his trunk points further ahead on the way, and m further out; shares of the fall it comes and goes over
+// The whole blade clear of the other man, and of his own legs: the way it is asked to point, or the nearest to that (and to where it points now) that goes through nobody. (His point was kept
+// to the side of a man standing close, but not the rest of it: sitting up, it went through the thrower's hip.)
+P.clears = { most: 1.9, step: 0.19, up: [0, 0.35, 0.8], room: 0.03, stays: 0.45, deep: 14 };   // rad it looks to either side, and up; m to spare; how much it would rather stay; what a m inside counts, in rad
+function clearOf(o, ps, hand, want, now) {
+  const C = P.clears, S = P.sword, mine = bodyParts(ps).filter((x) => x.k === "thigh" || x.k === "shin"), his = o.down ? [] : bodyParts(pose(o)).filter((x) => x.k !== "fore" && x.k !== "upper"), all = [...his, ...mine].filter((x) => V.len(V.sub(V.lerp(x.a, x.b, 0.5), hand)) < S.nagasa + 0.5);
+  if (!all.length) return want; let best = want, least = Infinity; const n = Math.round(C.most / C.step);
+  for (const up of C.up) for (let k = -n; k <= n; k++) {
+    const d = V.norm(V.add(Q.rot(Q.axis([0, 1, 0], k * C.step), want), [0, up, 0])), turned = Math.acos(clamp(V.dot(d, want), -1, 1)) + C.stays * Math.acos(clamp(V.dot(d, now), -1, 1)); if (turned >= least) continue;
+    const b = Q.rot(oneHanded(ps, hand, d), [0, 1, 0]), tip = V.madd(hand, b, S.rightHand + S.nagasa), from = V.madd(hand, b, S.rightHand); let cost = turned;
+    for (const x of all) { const z = x.r + C.room - closestSegSeg(from, tip, x.a, x.b).dist; if (z > 0) cost += C.deep * z + 0.3; if (cost >= least) break; }
+    if (cost < least) { least = cost; best = d; }
+  }
+  return best;
+}
+// The point comes up against the floor and slides along it from there. (It was lifted only as it was drawn: under the floor the sword went on turning, and the point flew round in one step.)
+function offFloor(ps, hand, q) {
+  const S = P.sword, long = S.rightHand + S.nagasa, w = Q.mul(ps.qChest, q), b = Q.rot(w, [0, 1, 0]), y = clamp((P.downArms.tip - Math.max(hand[1], P.downArms.floor)) / long, -0.99, 0.99); if (b[1] >= y) return q;
+  const c = Math.hypot(b[0], b[2]) || 1, z = Math.sqrt(1 - y * y); return Q.mul(Q.conj(ps.qChest), Q.mul(recvTurn(b, [b[0] / c * z, y, b[2] / c * z]), w));
+}
+// His sword hand keeps an arm's thickness and more from the other man's body.
+function offHim(o, p) { const r = 0.42, d = [p[0] - o.p[0], p[2] - o.p[1]], l = Math.hypot(d[0], d[1]); return l >= r || l < 1e-3 ? p : [o.p[0] + d[0] / l * r, p[1], o.p[1] + d[1] / l * r]; }
+// From wherever it met him the sweeping foot closes on the one it takes, as the two go on along the floor: a sweep that had him by the edge never touched him.
+function reapOn(ft, b) {
+  const l = Math.hypot(b.reaped[0], b.reaped[1]) || 1, k = 1 - P.reap.beside / l, to = [0, 1].map((c) => b.from[c] + b.feet[b.taken][c] + b.reaped[c] * k - ft.p[c]), d = Math.hypot(to[0], to[1]), most = l + 0.25; return d > most ? [to[0] * most / d, to[1] * most / d] : to;
+}
+// ---------------------------------------------------------------- bench 39: the ways up, from their own poses (pose run 6)
+// Nathan (1 January): "opp raises like statue after falling", and a clip "to improve backward roll". Until now the stand-up was read by eye and the backward roll was the forward one run
+// backwards. Footage/poses/run6: stand1 (frames 86 to 131) and backroll1 (185 to 245), read by Tools/Motion/pose_ways.py. And the forward roll had its twist the wrong way round: half way
+// over he lay chest up where she (rollfast) has her chest to the floor.
+// A row: share of the time, the trunk (phi, rol, psi, curl, tuck), his hips' height, how far they have come, ankles from his hips, knees, the left hand from his hips.
+const OVER39 = [
+  [0.12, 78, -42, -66, 50, 42, 0.26, 0.03, [[0.18, 0.72, -0.06], [0.12, 0.64, 0.2]], [[-0.89, 0.44, -0.11], [-0.95, 0.31, 0.02]], null],
+  [0.22, 56, -102, -120, 50, 46, 0.34, 0.16, [[0, 0.74, -0.04], [-0.44, 0.74, 0.22]], [[-0.89, 0.13, -0.44], [-0.75, -0.6, -0.27]], null],
+  [0.31, 41, -116, -135, 48, 46, 0.4, 0.27, [[0.02, 0.8, -0.02], [-0.72, 0.6, 0.2]], [[-0.89, 0.16, -0.43], [-0.38, -0.81, -0.45]], null],
+  [0.39, 14, -128, -152, 47, 40, 0.45, 0.42, [[-0.02, 0.88, -0.02], [-0.8, 0.34, 0.06]], [[-0.8, -0.03, -0.6], [0.06, -0.83, -0.55]], null],
+  [0.48, -26, -129, -175, 43, 40, 0.48, 0.66, [[-0.3, 0.86, 0], [-0.57, 0.14, 0.02]], [[-0.43, -0.23, -0.87], [0.35, -0.75, -0.56]], [0.3, 0.05, -0.34]],
+  [0.58, -52, -118, 167, 42, 38, 0.44, 0.88, [[-0.5, 0.46, -0.2], [-0.36, 0.1, 0.02]], [[0.3, -0.35, -0.88], [0.52, -0.6, -0.61]], [0.36, 0.05, -0.34]],
+  [0.68, -66, -66, 112, 42, 22, 0.42, 0.98, [[-0.16, 0.16, -0.32], [-0.3, 0.1, 0.06]], [[0.77, 0.3, -0.5], [0.71, -0.59, -0.3]], [0.42, 0.05, -0.3]],
+  [0.78, -60, -10, 24, 38, 12, 0.46, 1, null, null, [0.42, 0.05, -0.26]],
+  [0.88, -38, 0, 3, 22, -6, 0.68, 1, null, null, null]];
+const THROUGH39 = THROUGH35.map((r) => { const q = r.slice(); q[3] = -q[3]; return q; });
+// Sitting up with one leg long and a hand beside him (stand1); then the hips go up over that hand and the other foot, his head away to the side from whoever is in front (stand3side, the teacher's:
+// stand1 bows straight at him), the long leg goes through under him and back, and he comes up over it, his chest round to the front last.
+const STAND39 = [
+  // share, phi, rol, psi, curl, tuck, hips from his right foot, which stands where it came down (along, up, right), the left ankle from the hips (and how much of that is where it will stand), knees
+  [0.1, 62, -12, 4, 42, 34, [-0.42, 0.15, -0.12], [0.55, 0.3, -0.12], 0, [[-0.1, 0.85, -0.45], [0.05, 1, 0]]],
+  [0.23, 24, -18, 6, 38, 32, [-0.3, 0.15, -0.14], [0.78, 0.2, -0.1], 0, [[0.1, 0.8, -0.6], [0.3, 0.94, -0.1]]],
+  [0.35, 6, -30, 10, 34, 26, [-0.26, 0.19, -0.18], [0.68, 0.14, -0.04], 0, [[0.2, 0.7, -0.68], [0.55, 0.83, 0]]],
+  [0.44, -18, -38, 4, 30, 18, [-0.21, 0.32, -0.24], [0.42, 0.11, 0.06], 0, [[0.55, 0.3, -0.78], [0.67, 0.7, 0.2]]],
+  [0.53, -38, -60, 36, 32, 13, [-0.18, 0.5, -0.27], [0.1, 0.17, 0.04], 0, [[0.7, 0, -0.7], [0.87, 0.43, 0.2]]],
+  [0.62, -45, -86, 70, 32, 12, [-0.16, 0.64, -0.26], [-0.18, 0.24, -0.02], 0.15, [[0.5, -0.33, -0.78], [0.98, 0.2, 0.05]]],
+  [0.71, -50, -92, 82, 31, 12, [-0.18, 0.68, -0.25], [-0.34, 0.18, -0.22], 0.6, [[0.55, 0, -0.83], [0.98, 0.16, 0]]],
+  [0.78, -53, -66, 58, 25, 10, [-0.24, 0.67, -0.22], null, 1, [[0.7, 0.2, -0.65], [0.93, 0.38, 0]]],
+  [0.85, -42, -32, 32, 18, 4, [-0.22, 0.69, -0.18], null, 1, [[0.8, 0.15, -0.5], [0.93, 0.35, 0]]],
+  [0.92, -20, -8, 9, 9, -4, [-0.18, 0.77, -0.13], null, 1, [[0.9, 0.1, -0.3], [0.95, 0.3, 0.05]]]];
+function standFilm(o, K) {
+  const { T, X, Y, feet } = o, l = feet[1], foot = [Math.max(l[0], 0.3), 0.062, lerp(0.13, l[2], 0.5)], hand = [foot[0] - 0.28, 0.05, foot[2] - 0.73];
+  for (const [t, phi, rol, psi, curl, tuck, h, an, on, k] of STAND39) {
+    const ft = lerp3(foot, l, smooth(0.7, 0.93, t)), p = lerp3(addV(ft, h), [X, h[1], Y], 0.85 * smooth(0.72, 1, t)), to = an ? addV(p, an) : feet[0];
+    K.push([t * T, { p, phi, rol, psi, curl, tuck, a: [on ? lerp3(to, feet[0], on) : to, ft], k, toes: on > 0 ? [1, 0] : [0, 0], hand: t > 0.15 && t < 0.75 ? hand : null, hold: t > 0.7 ? 0.7 : 1 }]);
+  }
+}
+P.ukemi.stand39 = 1.45; P.ukemi.over39 = 1.15;
+// ---------------------------------------------------------------- bench 39: a cut with everything in it
+// Nathan (31 December): speed where a man's goes, "the men 'fighting for their lives' <- this seems particularly important". Pose run 6 has them: examination cuts through bamboo and straw,
+// and kata done at full force (thirteen cuts down, six men; Tools/Motion/pose_force.py). Against the men who show a cut, by the same measure:
+//   it takes them as long (0.33 s), and the hands' speed rises and falls at the same places (a fifth, half, nine tenths, eight, half, a fifth of the most);
+//   but the hands go 5.1 m/s, not 3.6, an upper arm 715 degrees a second, not 540, a forearm 850, not 600;
+//   and that is the body: the chest turns 363 degrees a second, not 121, and the hips 266, not 76. They wind it back first, the chest 13 to 40 degrees behind the hips, and it turns 80 to 120
+//   degrees through the cut.
+// Here a cut without R2 was a shown one, and so was one with it: same hands, same chest. Now R2 is that cut. Held before the flick it winds him back (and can be seen); in the cut the body turns
+// through, and the arms may go as fast as theirs.
+P.force = {
+  arms: { hand: 1.3, upper: 1.33, fore: 1.35, push: 1.3, turn: 1.3 },   // of a shown cut's most
+  pace: 560 * DEG,                                     // a chest's most, in a second (350)
+  hips: 0.2, chest: 0.38, through: 0.16,               // rad: wound back, the hips and the chest over them; and on past where the hands are, at the end
+  from: [0.15, 0.6], wind: 0.16, go: [0.02, 0.5], home: 0.3   // how far to a side the sword is held for it; s to wind; shares of the cut it is let go over; s to come back from the end
+};
+const forceOf = (f) => { const c = f.cut; return isGreat(f) || f.wind || (c && c.kind !== "cut") ? 0 : c ? Math.max(f.commit, c.r2 || 0) : 0; };
+function forceArms(f) { const k = forceOf(f), A = P.arms, F = P.force.arms; if (k < 0.01) return A; const o = Object.assign({}, A); for (const x in F) o[x] = A[x] * lerp(1, F[x], k); return o; }
+function forceBody(f, t, dt) {
+  const F = P.force, c = f.cut && f.cut.kind === "cut" && f.cut.h !== undefined && !f.cut.great && !f.cut.drawn ? f.cut : null, off = f.down || f.disabled || f.grab || f.heldBy || f.two || f.kick || f.iai || f.noSword || (f.katate || 0) > 0.5 || f.receive || isGreat(f) || f.wind;
+  const u = c ? cutU({ s0: c.sStart, s1: c.s1b }, f.s) : 0; let to = 0, on = 0;
+  if (!off && c) { to = (f.coilOn || 0) * (1 - smooth(F.go[0], F.go[1], u)); on = forceOf(f) * smooth(0.45, 0.95, u) * -clamp(c.dir ? c.dir[0] : 0, -1, 1); }
+  else if (!off && f.commit > 0.05) to = f.commit * Math.sign(f.s[0]) * smooth(F.from[0], F.from[1], Math.abs(f.s[0]));
+  const was = f.coil || 0; f.coil = c ? (Math.abs(to) < Math.abs(was) ? to : was) : was + (to - was) * Math.min(1, dt / F.wind); if (!c) f.coilOn = f.coil;
+  f.goThru = (f.goThru || 0) + (on - (f.goThru || 0)) * Math.min(1, dt / (Math.abs(on) > Math.abs(f.goThru || 0) ? 0.03 : F.home));
+  t.hanmi -= F.hips * f.coil; t.twist += F.through * f.goThru - F.chest * f.coil;
 }
 
 // ---------------------------------------------------------------- scripted opponent
@@ -11288,7 +11483,7 @@ function netInputAt(pl, dtMs, nowMs) {
 // fightLogSummary turns the lines into a dozen lines of text, from `me`'s side: that is what is pasted back for
 // reading. Plain JS with no page or DOM, so Tools/fight-log.js runs it under Node on a downloaded log.
 const FIGHT_LOG_V = 1;
-const BENCH_V = "38";   // this bench, sent with each online snapshot so a guest on another bench is told
+const BENCH_V = "39";   // this bench, sent with each online snapshot so a guest on another bench is told
 // 16.1: long rounds can exceed the storage budget. Encode repeated cut labels only
 // in local storage. These indices are persistent, so append new labels at the end.
 const LOG_LABELS = ["head", "neck", "torso", "upper arm", "forearm", "leg", "deep", "shallow",
@@ -12259,7 +12454,7 @@ const rsGetNow = (id) => rsReq(RSTORE.db.transaction("text").objectStore("text")
   }
   function recWatch(file) {
     if (!file || file.format !== "katana-duel-replay") { say("That isn't a katana duel replay"); return; }
-    const compatible = file.bench === BENCH_V || file.bench === "37.2" || file.bench === "37.1" || file.bench === "37" || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
+    const compatible = file.bench === BENCH_V || file.bench === "38" || file.bench === "37.2" || file.bench === "37.1" || file.bench === "37" || file.bench === "36" || file.bench === "35.2" || file.bench === "35.1" || file.bench === "35" || file.bench === "34" || file.bench === "33.1" || file.bench === "33" || file.bench === "32" || file.bench === "31" || file.bench === "30" || file.bench === "29" || file.bench === "28" || file.bench === "27.1" || file.bench === "27" || file.bench === "26.2" || file.bench === "26.1" || file.bench === "26" || file.bench === "21" || file.bench === "21.2" || file.bench === "21.3" || file.bench === "22" || file.bench === "22.1" || file.bench === "23" || file.bench === "24" || file.bench === "25" || file.bench === "25.1";
     // Bench 14.2: the fight being fought is kept aside, not ended: the replay plays in a world of its own, and ending it
     // goes back to the fight where it was (online it waits for you: see netPause).
     if (!REC.liveWorld) { REC.liveWorld = world; REC.liveCur = REC.cur; REC.liveEvents = lastEvents; if (KC.on) kcEnd(); }
